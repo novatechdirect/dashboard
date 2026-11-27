@@ -2707,6 +2707,23 @@ window.ntBootSignIn = function(){
   .ord-batch-dot{ color:var(--faint); }
   /* the logo identifies the number, so the two never wrap apart */
   .ord-trk-grp{ display:inline-flex; align-items:center; gap:8px; min-width:0; }
+  /* shipping speed on a batch: Ground, 3-Day, 2-Day, Next Day */
+  .spd{ display:inline-flex; align-items:center; flex:0 0 auto; height:18px; padding:0 7px; border-radius:999px;
+    font-family:var(--font-ui); font-size:11px; font-weight:600; line-height:1; letter-spacing:.01em; white-space:nowrap;
+    color:color-mix(in oklch, var(--spd) 72%, var(--ink)); background:color-mix(in oklch, var(--spd) 13%, transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--spd) 30%, transparent); }
+  .spd-ground{ --spd:oklch(0.62 0.02 260); }
+  .spd-3day{ --spd:oklch(0.62 0.14 250); }
+  .spd-2day{ --spd:oklch(0.62 0.14 70); }
+  .spd-nextday{ --spd:oklch(0.62 0.15 150); }
+  /* the speed picker in the batch windows: the same tags, the chosen one lit */
+  .ord-spd-pick{ display:flex; flex-wrap:wrap; gap:6px; }
+  .ord-spd-pick label{ display:inline-flex; margin:0; font-weight:inherit; cursor:pointer; position:relative; }
+  .ord-spd-pick input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .ord-spd-pick .spd{ height:30px; padding:0 14px; font-size:12.5px; opacity:.5; transition:opacity var(--t); }
+  .ord-spd-pick label:hover .spd{ opacity:.8; }
+  .ord-spd-pick input:checked + .spd{ opacity:1; box-shadow:inset 0 0 0 1.5px var(--spd); }
+  .ord-spd-pick input:focus-visible + .spd{ box-shadow:inset 0 0 0 1.5px var(--spd), var(--ring); }
   @media (max-width:700px){ .ord-batch-ship{ justify-content:flex-start; } }
   .ord-batch-btns{ display:flex; gap:var(--s2); margin-left:var(--s4); }
   /* full-width cards: Created and units/tracking sit in fixed, ruled columns and
@@ -7883,6 +7900,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       db.ss_platform_state = [{ id: 1, last_ok_at: new Date(Date.now() - 6 * 60000).toISOString(),
                                 last_error: null, last_error_at: null, history_to: null }];
     })();
+    db.batches.forEach(function(b, i){ b.ship_speed = ['ground', 'ground', '2day', 'ground', '3day', 'ground', 'nextday', 'ground'][i % 8]; });
     db._me = ME; db._cust = CUST;
     return db;
   }
@@ -15660,6 +15678,17 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* Carrier mark. Looks for a real logo at carriers/<slug>.png and falls back to
      the typographic badge when the file is absent — so Freight and Other, which
      have no logo, keep reading as text. */
+  /* shipping speed on a batch */
+  const ORD_SPEEDS = { ground:'Ground', '3day':'3-Day', '2day':'2-Day', nextday:'Next Day' };
+  function ordSpeedTag(s){ return ORD_SPEEDS[s] ? '<span class="spd spd-' + s + '" title="Shipping speed">' + ORD_SPEEDS[s] + '</span>' : ''; }
+  function ordSpeedPick(cur){
+    return '<div class="field" style="margin-top:var(--s3);"><label id="ordBSpeedLbl">Shipping speed</label>' +
+      '<div class="ord-spd-pick" role="radiogroup" aria-labelledby="ordBSpeedLbl">' +
+      Object.keys(ORD_SPEEDS).map(function(k){
+        return '<label><input type="radio" name="ordBSpeed" value="' + k + '"' + (k === cur ? ' checked' : '') + '>' + ordSpeedTag(k) + '</label>';
+      }).join('') + '</div>' +
+      '<p class="muted-sm" style="margin:6px 0 0;">Sent through ShipStation? The speed bought for the label replaces this within 10 minutes.</p></div>';
+  }
   function ordCarrierBadge(carrier){
     const c = String(carrier || '').trim();
     if (!c) return '';
@@ -16046,13 +16075,13 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
               (b.ship_date ? '' : '<span class="ord-sub" style="font-family:var(--font-ui);"> \u00b7 not shipped</span>') + '</div>' +
             '<div class="ord-sub ord-batch-ship">' +
               (batchWide.length
-                ? '<span class="ord-trk-grp">' + ordCarrierBadge(b.carrier) +
+                ? '<span class="ord-trk-grp">' + ordCarrierBadge(b.carrier) + ordSpeedTag(b.ship_speed) +
                   ordTrackHtml(b.carrier, [batchWide[0]]) +
                   (batchWide.length > 1
                     ? '<span class="ord-trk-hint">+' + ordNum(batchWide.length - 1) + '</span>'
                     : '') +
                   '</span>'
-                : ordCarrierBadge(b.carrier)) +
+                : ordCarrierBadge(b.carrier) + ordSpeedTag(b.ship_speed)) +
               '</div>' +
               (upsBit ? '<div class="ord-sub ord-batch-upsd">' + esc(upsBit) + '</div>' : '') +
           '</div>' +
@@ -16708,6 +16737,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<div class="field"><label for="ordBDate">Ship date <span class="muted-sm">optional</span></label>' +
             '<input id="ordBDate" type="date"></div>' +
         '</div>' +
+        ordSpeedPick('ground') +
         '<h3 class="ord-tools-h" style="margin-top:var(--s5);">Tracking <span class="card-sub">optional \u2014 you can add it later with Edit</span></h3>' +
         '<div class="ord-track-mode">' +
           '<label><input type="radio" name="ordTrkMode" value="unit"> One per unit</label>' +
@@ -16795,6 +16825,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           order_id: o.id, batch_no: batchNo, location_id: locId || null,
           carrier: bg.querySelector('#ordBCarrier').value || null,
           ship_date: bg.querySelector('#ordBDate').value || null,
+          ship_speed: (bg.querySelector('[name="ordBSpeed"]:checked') || {}).value || null,
           status: 'open', created_by: session.user.id
         }).select().limit(1);
         if (ins.error) throw ins.error;
@@ -17153,6 +17184,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<div class="field"><label for="ordBDate">Ship date</label>' +
             '<input id="ordBDate" type="date" value="' + esc(b.ship_date || '') + '"></div>' +
         '</div>' +
+        ordSpeedPick(b.ship_speed) +
         '<h3 class="ord-tools-h" style="margin-top:var(--s5);">Tracking ' +
           '<span class="card-sub">' + ordNum(bUnits.length) + ' unit' + (bUnits.length === 1 ? '' : 's') + ' in this batch</span></h3>' +
         '<div class="ord-track-mode">' +
@@ -17222,7 +17254,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         const u = await SB.from('batches').update({
           location_id: locId || null,
           carrier: bg.querySelector('#ordBCarrier').value || null,
-          ship_date: bg.querySelector('#ordBDate').value || null
+          ship_date: bg.querySelector('#ordBDate').value || null,
+          ship_speed: (bg.querySelector('[name="ordBSpeed"]:checked') || {}).value || b.ship_speed || null
         }).eq('id', b.id);
         if (u.error) throw u.error;
 

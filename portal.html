@@ -909,7 +909,8 @@
   .bhead{
     cursor:pointer;
     transition:background var(--t);
-    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+    /* the tracking column stops at 260px and wraps there, so it never squeezes the store */
+    display:grid; grid-template-columns:auto minmax(0,1fr) fit-content(260px) auto;
     gap:var(--s3) var(--s4); align-items:center; padding:var(--s4);
   }
   /* the action sits at the right edge of the header at every width */
@@ -928,7 +929,8 @@
      Keyed to the card's own width, so a narrow window falls back to the flowing layout. */
   .batch{ container:pbatch / inline-size; }
   @container pbatch (min-width:900px){
-    .bhead{ grid-template-columns:160px minmax(0,1fr) 280px 210px; min-height:84px; }
+    /* the tracking column fits the carrier, the speed tag, the number and the date on one line */
+    .bhead{ grid-template-columns:160px minmax(0,1fr) 330px 210px; min-height:84px; }
     /* the batch over its status, so a long status never wraps the number */
     .bhead > .bno{ flex-direction:column; align-items:flex-start; justify-content:center; gap:6px; }
     .bhead > .mono{ text-align:left; white-space:nowrap; overflow:hidden; }
@@ -936,7 +938,7 @@
     .bhead .bacts{ flex-wrap:nowrap; white-space:nowrap; }
   }
   @container pbatch (min-width:1100px){
-    .bhead{ grid-template-columns:190px minmax(0,1fr) 320px 210px; }
+    .bhead{ grid-template-columns:190px minmax(0,1fr) 340px 210px; }
   }
   /* sits over the serial column, so it reads as "copy this list" */
   .bbar{ display:flex; margin-bottom:var(--s3); }
@@ -1055,6 +1057,17 @@
   .ups-mini.b{ --dot:var(--bad); color:var(--bad-ink); }
   /* the logo identifies the number, so the two never wrap apart */
   .trk-grp{ display:inline-flex; align-items:center; gap:8px; min-width:0; flex:0 0 auto; }
+  /* with the speed tag, the number may drop under the logo when the column is narrow */
+  .trk-grp{ flex-wrap:wrap; row-gap:4px; }
+  /* shipping speed on a batch: Ground, 3-Day, 2-Day, Next Day */
+  .spd{ display:inline-flex; align-items:center; flex:0 0 auto; height:18px; padding:0 7px; border-radius:999px;
+    font-family:var(--font-ui); font-size:11px; font-weight:600; line-height:1; letter-spacing:.01em; white-space:nowrap;
+    color:color-mix(in oklch, var(--spd) 72%, var(--ink)); background:color-mix(in oklch, var(--spd) 13%, transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--spd) 30%, transparent); }
+  .spd-ground{ --spd:oklch(0.62 0.02 260); }
+  .spd-3day{ --spd:oklch(0.62 0.14 250); }
+  .spd-2day{ --spd:oklch(0.62 0.14 70); }
+  .spd-nextday{ --spd:oklch(0.62 0.15 150); }
   .carrier{
     display:inline-flex; align-items:center; flex:0 0 auto;
     height:17px; padding:0 8px; border-radius:var(--r-pill);
@@ -1336,7 +1349,8 @@
     }
     .bhead > .bno{ flex-wrap:nowrap; }
     /* tracking is a tap away in the details; up here it only crowds the units */
-    .bhead > .mono .trk-grp, .bhead > .mono .bdot{ display:none; }
+    /* ...but the shipping speed stays */
+    .bhead > .mono .trk-grp > :not(.spd), .bhead > .mono .bdot{ display:none; }
     .bhead > .bno{ grid-area:no; }
     .bhead > div:nth-child(2){ grid-area:dest; }
     .bhead > div:nth-child(2) .sub{ display:none; }
@@ -2717,6 +2731,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       { id: 4, kind: 'order', to_addrs: 'dana@demogaming.example', subject: 'Order complete \u00b7 DG001', state: 'delivered', status_code: 200, created_at: demoStamp(-70), customer_id: CUST }
     ];
     db._me = ME; db._cust = CUST;
+    db.batches.forEach(function(b, i){ b.ship_speed = ['ground', 'ground', '2day', 'ground', '3day', 'ground', 'nextday', 'ground'][i % 8]; });
     return db;
   }
 
@@ -3678,6 +3693,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* Carrier mark. Looks for a real logo at carriers/<slug>.png and falls back to
      the typographic badge when the file is absent — so Freight and Other, which
      have no logo, keep reading as text. */
+  /* shipping speed on a batch */
+  const SPEEDS = { ground:'Ground', '3day':'3-Day', '2day':'2-Day', nextday:'Next Day' };
+  function speedTag(s){ return SPEEDS[s] ? '<span class="spd spd-' + s + '" title="Shipping speed">' + SPEEDS[s] + '</span>' : ''; }
   function carrierBadge(carrier){
     const c = String(carrier || '').trim();
     if (!c) return '';
@@ -5385,11 +5403,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
               (b.ship_date ? '' : '<span class="muted" style="font-family:var(--font-ui);font-size:12px;"> \u00b7 not yet shipped</span>') +
               '<div class="sub bship">' +
               (wide.length
-                ? '<span class="trk-grp">' + carrierBadge(b.carrier) +
+                ? '<span class="trk-grp">' + carrierBadge(b.carrier) + speedTag(b.ship_speed) +
                   trackHtml(b.carrier, [wide[0]]) +
                   (wide.length > 1 ? '<span class="muted">+' + num(wide.length - 1) + '</span>' : '') +
                   '</span>' + (b.ship_date ? '<span class="bdot">&middot;</span>' : '')
-                : carrierBadge(b.carrier)) +
+                : carrierBadge(b.carrier) + speedTag(b.ship_speed)) +
               (b.ship_date ? '<span>' + esc(fmtDate(b.ship_date)) + '</span>' : '') +
               '</div>' +
               (bit ? '<div class="sub ups-d">' + esc(bit) + '</div>' : '') + '</div>' +
