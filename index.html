@@ -573,6 +573,10 @@ window.ntBootSignIn = function(){
     --hue-rma:oklch(0.595 0.143 249.0);
     --hue-gov:oklch(0.595 0.129 266.0);          /* federal blue */
     --hue-build:oklch(0.595 0.112 195.0);        /* Build Rate, platform orders */
+    --hue-ads:oklch(0.595 0.160 22.0);           /* Ads */
+    /* Ads chart: one colour per ad platform, equal lightness so none shouts */
+    --ad-meta:oklch(0.595 0.170 265.0); --ad-google:oklch(0.595 0.175 25.0); --ad-amazon:oklch(0.595 0.135 65.0);
+    --ad-walmart:oklch(0.595 0.110 215.0); --ad-chatgpt:oklch(0.595 0.130 155.0);
   }
   @media (pointer:coarse){ :root{ --h-xs:40px; --h-sm:40px; --h-md:44px; --h-lg:44px; } }
   :root[data-demo]{ --dock:calc(76px + var(--demo-bar, 44px) + env(safe-area-inset-bottom)); }
@@ -624,7 +628,8 @@ window.ntBootSignIn = function(){
     --tab-chip:rgba(255,255,255,.16); --tab-chip-ink:#ececec;
     --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
     --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
-    --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0);
+    --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
+    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0);
     --ring:0 0 0 2px rgba(35,131,226,.45);
   }
   @media (prefers-color-scheme:dark){
@@ -674,7 +679,8 @@ window.ntBootSignIn = function(){
       --tab-chip:rgba(255,255,255,.16); --tab-chip-ink:#ececec;
       --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
       --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
-      --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0);
+      --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
+    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0);
       --ring:0 0 0 2px rgba(35,131,226,.45);
     }
   }
@@ -1008,6 +1014,7 @@ window.ntBootSignIn = function(){
   #navBilling{ --nav-hue:var(--hue-billing); }
   #navAdmin{ --nav-hue:var(--hue-admin); }
   #navBuildrate{ --nav-hue:var(--hue-build); }
+  #navAds{ --nav-hue:var(--hue-ads); }
   @supports not (color: color-mix(in srgb, red, blue)){
     .nav-item.active{ background:var(--accent-soft); color:var(--accent-fg); }
   }
@@ -3690,6 +3697,29 @@ window.ntBootSignIn = function(){
     .br-kpis, .br-kpis.four{ grid-template-columns:1fr; gap:var(--s4); }
     .br-cols{ height:160px; gap:1px; }
   }
+  /* ---- Ads ---- */
+  .ad-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+  .ad-name{ display:inline-flex; align-items:center; gap:var(--s2); font-weight:600; }
+  .ad-plot .br-col{ gap:1px; }
+  .ad-tbl td.n, .ad-tbl th.n{ text-align:right; font-variant-numeric:tabular-nums; }
+  .ad-tbl td.n b{ font-weight:600; }
+  .ad-grp + .ad-grp{ margin-top:var(--s5); padding-top:var(--s5); border-top:1px solid var(--line); }
+  .ad-grp-h{ margin:0 0 var(--s3); font-size:13.5px; font-weight:600; }
+  .ad-grp-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:var(--s3); }
+  .ad-camp{ min-width:0; padding:var(--s3) var(--s4); border:1px solid var(--line); border-radius:var(--r-md); background:var(--paper); }
+  .ad-camp-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s3); }
+  .ad-camp-top .ord-chip{ flex:0 0 auto; }
+  .ad-camp-n{ min-width:0; font-size:13.5px; font-weight:600; }
+  .ad-camp-m{ display:flex; flex-wrap:wrap; gap:2px var(--s3); margin-top:var(--s1); font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .ad-camp-m b{ color:var(--ink); font-weight:600; }
+  .ad-camp-t{ margin:var(--s2) 0 0; font-size:13px; line-height:1.45; }
+  .ad-camp-t .muted-sm{ display:block; font-size:11.5px; }
+  .ad-camp-x{ margin:var(--s2) 0 0; font-size:12.5px; line-height:1.45; color:var(--muted); }
+  @media (max-width:700px){
+    .ad-grp-list{ grid-template-columns:1fr; }
+    #adKpis.br-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4) var(--s3); }
+    #adKpis .br-kpi-v{ font-size:26px; }
+  }
   .ch-skel{ width:100%; padding:var(--s4) 0; }
   .pipe-bar{ display:flex; height:12px; border-radius:var(--r-pill); overflow:hidden; background:var(--soft); margin-top:var(--s4); gap:2px; }
   .pipe-bar i{ display:block; height:100%; transition:width var(--t-slow); }
@@ -5982,7 +6012,8 @@ window.ntBootSignIn = function(){
       --tab-chip:rgba(255,42,138,.24); --tab-chip-ink:#fff2fb;
 
       --hue-orders:#00e5ff; --hue-inventory:#ffd23f; --hue-timeclock:#ff10f0; --hue-margins:#ff8a3d;
-      --hue-billing:#2bffa8; --hue-admin:#c0c0c0; --hue-rma:#1a8cff; --hue-gov:#7aa7ff; --hue-build:#3dffe0;
+      --hue-billing:#2bffa8; --hue-admin:#c0c0c0; --hue-rma:#1a8cff; --hue-gov:#7aa7ff; --hue-build:#3dffe0; --hue-ads:#ff5470;
+      --ad-meta:#7a8cff; --ad-google:#ff5470; --ad-amazon:#ffb13d; --ad-walmart:#3dc8ff; --ad-chatgpt:#3dffa0;
 
       --dk-rim-top:rgba(0,229,255,.42); --dk-rim-bot:rgba(255,16,240,.3); --dk-bg:rgba(20,16,44,.9);
       --dk-solid:#16122e; --dk-line:rgba(0,229,255,.14); --dk-pill:rgba(255,42,138,.28); --dk-pill-drag:rgba(255,42,138,.4);
@@ -6382,6 +6413,7 @@ window.ntBootSignIn = function(){
       <a class="nav-item" href="#" id="navTimeclock"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8V12L14.5 14.5"/></g></svg><span class="nav-lbl">Timeclock</span></a>
       <a class="nav-item" href="#" id="navBuildrate" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l3.5-4.5"/><path d="M6.4 11.4l1.1.9M12 8.5v1.4M17.6 11.4l-1.1.9"/></g></svg><span class="nav-lbl">Build Rate</span></a>
       <a class="nav-item" href="#" id="navMargins" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 22H21"/><path d="M3 11C3 10.0572 3 9.58579 3.29289 9.29289C3.58579 9 4.05719 9 5 9C5.94281 9 6.41421 9 6.70711 9.29289C7 9.58579 7 10.0572 7 11V17C7 17.9428 7 18.4142 6.70711 18.7071C6.41421 19 5.94281 19 5 19C4.05719 19 3.58579 19 3.29289 18.7071C3 18.4142 3 17.9428 3 17V11Z"/><path d="M10 7C10 6.05719 10 5.58579 10.2929 5.29289C10.5858 5 11.0572 5 12 5C12.9428 5 13.4142 5 13.7071 5.29289C14 5.58579 14 6.05719 14 7V17C14 17.9428 14 18.4142 13.7071 18.7071C13.4142 19 12.9428 19 12 19C11.0572 19 10.5858 19 10.2929 18.7071C10 18.4142 10 17.9428 10 17V7Z"/><path d="M17 4C17 3.05719 17 2.58579 17.2929 2.29289C17.5858 2 18.0572 2 19 2C19.9428 2 20.4142 2 20.7071 2.29289C21 2.58579 21 3.05719 21 4V17C21 17.9428 21 18.4142 20.7071 18.7071C20.4142 19 19.9428 19 19 19C18.0572 19 17.5858 19 17.2929 18.7071C17 18.4142 17 17.9428 17 17V4Z"/></g></svg><span class="nav-lbl">Margins</span></a>
+      <a class="nav-item" href="#" id="navAds" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5v3l15 4.5v-12z"/><path d="M11.4 15.9a3 3 0 1 1-5.7-1.7"/><path d="M21 10v4"/></g></svg><span class="nav-lbl">Ads</span></a>
       <a class="nav-item" href="#" id="navBilling" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2.5V21.5"/><path d="M15.8 7.2C15.3 5.8 13.9 5 12 5C9.7 5 8.1 6.2 8.1 8C8.1 9.8 9.5 10.7 12 11.2C14.6 11.7 16.2 12.6 16.2 14.6C16.2 16.5 14.5 17.8 12 17.8C9.8 17.8 8.3 16.9 7.8 15.3"/></g></svg><span class="nav-lbl">Billing</span></a>
       <a class="nav-item" href="#" id="navGov" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7"/><path d="M3.5 20.5h17"/></g></svg><span class="nav-lbl">Gov Bids</span><span class="nav-badge" id="navGovBadge" style="display:none;"></span></a>
       <a class="nav-item" href="#" id="navAdmin" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z"/></g></svg><span class="nav-lbl">Admin</span></a>
@@ -6397,7 +6429,7 @@ window.ntBootSignIn = function(){
         <span class="rt-lbl">Retro</span>
         <span class="rt-track rr-track"><span class="rt-knob rr-knob"></span></span>
       </button>
-      <span class="version" id="version">v3.11.0</span>
+      <span class="version" id="version">v3.12.0</span>
     </div>
   </aside>
 
@@ -6483,6 +6515,7 @@ window.ntBootSignIn = function(){
 <div class="tab-more-sheet" id="tabMoreSheet">
   <button type="button" id="tabMoreBilling" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2.5V21.5"/><path d="M15.8 7.2C15.3 5.8 13.9 5 12 5C9.7 5 8.1 6.2 8.1 8C8.1 9.8 9.5 10.7 12 11.2C14.6 11.7 16.2 12.6 16.2 14.6C16.2 16.5 14.5 17.8 12 17.8C9.8 17.8 8.3 16.9 7.8 15.3"/></g></svg>Billing</button>
   <button type="button" id="tabMoreMargins"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 22H21"/><path d="M3 11C3 10.0572 3 9.58579 3.29289 9.29289C3.58579 9 4.05719 9 5 9C5.94281 9 6.41421 9 6.70711 9.29289C7 9.58579 7 10.0572 7 11V17C7 17.9428 7 18.4142 6.70711 18.7071C6.41421 19 5.94281 19 5 19C4.05719 19 3.58579 19 3.29289 18.7071C3 18.4142 3 17.9428 3 17V11Z"/><path d="M10 7C10 6.05719 10 5.58579 10.2929 5.29289C10.5858 5 11.0572 5 12 5C12.9428 5 13.4142 5 13.7071 5.29289C14 5.58579 14 6.05719 14 7V17C14 17.9428 14 18.4142 13.7071 18.7071C13.4142 19 12.9428 19 12 19C11.0572 19 10.5858 19 10.2929 18.7071C10 18.4142 10 17.9428 10 17V7Z"/><path d="M17 4C17 3.05719 17 2.58579 17.2929 2.29289C17.5858 2 18.0572 2 19 2C19.9428 2 20.4142 2 20.7071 2.29289C21 2.58579 21 3.05719 21 4V17C21 17.9428 21 18.4142 20.7071 18.7071C20.4142 19 19.9428 19 19 19C18.0572 19 17.5858 19 17.2929 18.7071C17 18.4142 17 17.9428 17 17V4Z"/></g></svg>Cost &amp; Margins</button>
+  <button type="button" id="tabMoreAds" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5v3l15 4.5v-12z"/><path d="M11.4 15.9a3 3 0 1 1-5.7-1.7"/><path d="M21 10v4"/></g></svg>Ads</button>
   <button type="button" id="tabMoreGov" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7"/><path d="M3.5 20.5h17"/></g></svg>Gov Bids</button>
   <button type="button" id="tabMoreBuildrate" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l3.5-4.5"/><path d="M6.4 11.4l1.1.9M12 8.5v1.4M17.6 11.4l-1.1.9"/></g></svg>Build Rate</button>
   <button type="button" id="tabMoreAdmin"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z"/></g></svg>Admin</button>
@@ -7050,6 +7083,58 @@ window.ntBootSignIn = function(){
       <div id="brDays"></div>
     </section>
   </div><!-- /toolBuildrate -->
+
+  <div id="toolAds" style="display:none;">
+    <header class="app-header">
+      <div class="brand page-brand">
+        <div>
+          <h1>Ads</h1>
+          <p class="tagline">Spend, clicks and sales on Meta, Google, Amazon, Walmart and ChatGPT, and what each campaign is aimed at</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="br-kpis four" id="adKpis"></div>
+      <p class="muted-sm br-note" id="adUpd"></p>
+    </section>
+
+    <section class="card chart-card" style="margin-bottom:var(--s5);">
+      <div class="chart-head">
+        <div class="chart-kpi">
+          <h2 class="card-title">Spend per day</h2>
+          <div class="chart-sub" id="adSub"></div>
+        </div>
+        <div class="chart-tabs" id="adTabs">
+          <button type="button" class="chart-tab" data-adr="14" aria-pressed="false" title="14 days">14D</button>
+          <button type="button" class="chart-tab" data-adr="30" aria-pressed="false" title="30 days">30D</button>
+          <button type="button" class="chart-tab" data-adr="60" aria-pressed="false" title="60 days">60D</button>
+        </div>
+      </div>
+      <div class="br-legend" id="adLegend"></div>
+      <div id="adChart"></div>
+    </section>
+
+    <section class="card">
+      <div class="chart-kpi" style="margin-bottom:var(--s3);">
+        <h2 class="card-title">By platform, last 7 days</h2>
+        <div class="chart-sub">Sales for Meta, Google and ChatGPT are website orders that came from their ads. Amazon and Walmart sell on their own sites, so theirs are the orders those platforms credit to their ads.</div>
+      </div>
+      <div id="adPlat"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">What’s running</h2>
+      <p class="muted-sm" style="margin:0 0 var(--s4);">Every campaign: its daily budget, its dates, who it is aimed at and where the clicks go</p>
+      <div id="adCamps"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Website orders and where they came from</h2>
+      <p class="muted-sm" style="margin:0 0 var(--s3);" id="adOrdSub"></p>
+      <div id="adOrders"></div>
+    </section>
+  </div><!-- /toolAds -->
 
   <div id="toolGov" style="display:none;">
     <div id="govListPane">
@@ -8493,6 +8578,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       var _ba = document.getElementById('tabAdmin'); if (_ba) _ba.style.display = 'none';
       ['navGov', 'tileGov', 'tabGov', 'homeGovTile'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       ['navBuildrate', 'tabMoreBuildrate'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
+      ['navAds', 'tabMoreAds'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
+      adCamps = null; adDaily = []; adOrders = []; adState = null; adAt = 0;
       brPlat = null; brState = null; brHoursOk = false; brHours = null;
       govInited = false; govStat = null; govOpps = []; govSeenAt = null; govCurrentId = null; govOnSettings = false;
       ordPerm = { view:false, manage:false, admin:false, catalog:false, rma:false, gov:false };
@@ -8566,6 +8653,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   const toolGov = document.getElementById('toolGov');
   const navBuildrate = document.getElementById('navBuildrate');
   const toolBuildrate = document.getElementById('toolBuildrate');
+  const navAds = document.getElementById('navAds');
+  const toolAds = document.getElementById('toolAds');
   /* declared here, not in the orders module below, so showTool() and
      renderAuth() can touch them no matter when they first run */
   let ordInited = false, admInited = false, ordCurrentId = null;
@@ -8575,7 +8664,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   let ordShipWatch;
   let ordPerm = { view:false, manage:false, admin:false, catalog:false, gov:false };
   function showTool(which){
-    const views = { home: [navHome, toolHome], orders: [navOrders, toolOrders], inventory: [navInventory, toolInventory], timeclock: [navTimeclock, toolTimeclock], margins: [navMargins, toolMargins], billing: [navBilling, toolBilling], admin: [navAdmin, toolAdmin], rma: [navRma, toolRma], gov: [navGov, toolGov], buildrate: [navBuildrate, toolBuildrate] };
+    const views = { home: [navHome, toolHome], orders: [navOrders, toolOrders], inventory: [navInventory, toolInventory], timeclock: [navTimeclock, toolTimeclock], margins: [navMargins, toolMargins], billing: [navBilling, toolBilling], admin: [navAdmin, toolAdmin], rma: [navRma, toolRma], gov: [navGov, toolGov], buildrate: [navBuildrate, toolBuildrate], ads: [navAds, toolAds] };
     if (!views[which]) which = 'home';
     if (which === 'orders') ordClearLinkParams('order');
     else if (which === 'rma') ordClearLinkParams('rma');
@@ -8597,6 +8686,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (which === 'rma' && SB && session){ rmaOpen(); }
     if (which === 'gov' && SB && session){ govOpen(); }
     if (which === 'buildrate' && SB && session){ brOpen(); }
+    if (which === 'ads' && SB && session){ adOpen(); }
     liveSoon(1200);
     try { mgRenderBar(); } catch(e){}
     if (which === 'home'){
@@ -8605,7 +8695,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (window.ntCountUp) window.ntCountUp(document.getElementById('statBldVal'));
     }
     /* the top bar and the browser tab both name the tool, in the rail's words */
-    var TT = { home:'Home', orders:'B2B Orders', rma:'RMA', inventory:'Inventory', timeclock:'Timeclock', margins:'Cost & Margins', billing:'Billing', admin:'Admin', gov:'Gov Bids', buildrate:'Build Rate' };
+    var TT = { home:'Home', orders:'B2B Orders', rma:'RMA', inventory:'Inventory', timeclock:'Timeclock', margins:'Cost & Margins', billing:'Billing', admin:'Admin', gov:'Gov Bids', buildrate:'Build Rate', ads:'Ads' };
     var _tt = document.getElementById('topTitle');
     if (_tt) _tt.textContent = TT[which] || 'Home';
     document.title = (TT[which] || 'Home') + ' \u00b7 Novatech';
@@ -8615,9 +8705,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     var moreBtn = document.getElementById('tabMore');
-    if (moreBtn) moreBtn.classList.toggle('active', which === 'margins' || which === 'admin' || which === 'billing' || which === 'gov' || which === 'buildrate');
+    if (moreBtn) moreBtn.classList.toggle('active', which === 'margins' || which === 'admin' || which === 'billing' || which === 'gov' || which === 'buildrate' || which === 'ads');
     /* the More sheet marks the page you are on */
-    ['Billing', 'Margins', 'Admin', 'Gov', 'Buildrate'].forEach(function(k){
+    ['Billing', 'Margins', 'Admin', 'Gov', 'Buildrate', 'Ads'].forEach(function(k){
       var b = document.getElementById('tabMore' + k);
       if (!b) return;
       var on = which === k.toLowerCase();
@@ -9174,6 +9264,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       var mgv = document.getElementById('tabMoreGov');
       if (mgv) mgv.style.display = gv ? '' : 'none';
       document.getElementById('tabMoreMargins').style.display = m ? '' : 'none';
+      /* Ads goes to the same people as Margins */
+      var na = document.getElementById('navAds'), mad = document.getElementById('tabMoreAds');
+      if (mad) mad.style.display = (m && na && na.style.display !== 'none') ? '' : 'none';
       document.getElementById('tabMoreAdmin').style.display = ad ? '' : 'none';
       var mb = document.getElementById('tabMoreBilling');
       if (mb) mb.style.display = bl ? '' : 'none';
@@ -9256,6 +9349,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   navGov.addEventListener('click', function(e){ e.preventDefault(); showTool('gov'); });
   navBuildrate.addEventListener('click', function(e){ e.preventDefault(); showTool('buildrate'); });
   document.getElementById('tabMoreBuildrate').addEventListener('click', function(){ showTool('buildrate'); });
+  navAds.addEventListener('click', function(e){ e.preventDefault(); showTool('ads'); });
+  document.getElementById('tabMoreAds').addEventListener('click', function(){ showTool('ads'); });
 
   /* ================= INVENTORY ================= */
   /* Solar category marks. Source set: assets/solar-icons.json */
@@ -10263,6 +10358,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       mgIsAdmin = !r.error && r.data === true;
     } catch(e){ mgIsAdmin = false; }
     navMargins.style.display = mgIsAdmin ? '' : 'none';
+    /* Ads: the same people as Margins, as the database checks it (is_margin_admin).
+       Demo mode has no ad numbers to show, so the page stays hidden there. */
+    navAds.style.display = (mgIsAdmin && !DEMO.on) ? '' : 'none';
     document.getElementById('tileMargins').style.display = mgIsAdmin ? '' : 'none';
     var tb = document.getElementById('tabMargins'); if (tb) tb.style.display = mgIsAdmin ? '' : 'none';
     if (mgIsAdmin && !mgInited){ mgInited = true; await mgLoad(); }
@@ -11810,6 +11908,285 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const b = e.target.closest('[data-brr]'); if (!b) return;
     brRange = b.getAttribute('data-brr');
     brRender();
+  });
+
+  /* ================= ADS =================
+     Ad spend across Meta, Google, Amazon, Walmart and ChatGPT, what each campaign is
+     aimed at, and the website orders each channel brought in. None of it is live from
+     the ad platforms: a scheduled task on the owner's Mac reads every ad account about
+     8:40 AM and 8:40 PM Eastern and writes ad_campaigns, ad_daily, ad_orders and
+     ad_state. Only people with Margins access can read those tables.
+     Days are Eastern-time dates. A platform with no row for a day was not read that
+     day, so it shows a dash, never $0. */
+  const AD_PLAT = [
+    { k:'meta',    n:'Meta',    c:'var(--ad-meta)' },
+    { k:'google',  n:'Google',  c:'var(--ad-google)' },
+    { k:'amazon',  n:'Amazon',  c:'var(--ad-amazon)' },
+    { k:'walmart', n:'Walmart', c:'var(--ad-walmart)' },
+    { k:'chatgpt', n:'ChatGPT', c:'var(--ad-chatgpt)' }
+  ];
+  /* website orders: the channel the buyer came from (the last visit, or the first
+     one when the last was direct). Amazon and Walmart sell on their own sites, so
+     their sales are the orders those platforms report. */
+  const AD_CH = { meta:'Meta ads', google_ads:'Google ads', chatgpt:'ChatGPT ads', google_free:'Google free listings', social:'Social, not ads', email:'Email', direct:'Direct', other:'Other' };
+  const AD_PAID = { meta:'meta', google_ads:'google', chatgpt:'chatgpt' };
+  let adCamps = null, adDaily = [], adOrders = [], adState = null, adErr = '', adAt = 0;
+  let adRange = '14', adItems = [];
+  const AD_FMT = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' });
+  function adDayKey(d){ return AD_FMT.format(d); }
+  /* a YYYY-MM-DD key as a local date at noon, so no time zone moves it a day */
+  function adDate(k){ return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), 12); }
+  function adShift(k, n){ const d = adDate(k); d.setDate(d.getDate() + n); return brKey(d); }
+  function adMoney(v, cents){
+    if (v == null || isNaN(v)) return '—';
+    const n = +v;
+    if (cents) return '$' + n.toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:2 });
+    return '$' + Math.round(n).toLocaleString();
+  }
+  function adNum(v){ return v == null ? '—' : (Math.round(+v * 10) / 10).toLocaleString(); }
+  function adFmtDay(k){ return adDate(k).toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }); }
+  function adShort(k){ return k ? adDate(k).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : ''; }
+  function adPlat(k){ return AD_PLAT.find(function(p){ return p.k === k; }) || { k:k, n:k, c:'var(--muted)' }; }
+  function adDot(p){ return '<i class="ad-dot" style="background:' + p.c + '"></i>'; }
+  async function adOpen(){
+    if (!adCamps){ ['adKpis', 'adChart', 'adPlat', 'adCamps', 'adOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = chSkel(); }); }
+    if (!adCamps || Date.now() - adAt > 5 * 60000) await adLoad();
+    adRender();
+  }
+  async function adLoad(){
+    const from = adShift(adDayKey(new Date()), -70);
+    const res = await Promise.all([
+      sbSoft(SB.from('ad_campaigns').select('*').order('sort')),
+      sbSoft(sbAll(function(){ return SB.from('ad_daily').select('day,campaign_key,spend,impressions,clicks,conversions,conv_value').gte('day', from).order('day').order('campaign_key'); })),
+      sbSoft(SB.from('ad_orders').select('*').gte('created_at', from).order('created_at', { ascending:false }).limit(500)),
+      sbSoft(SB.from('ad_state').select('last_run_at,last_run_note').limit(1))
+    ]);
+    const bad = res.find(function(r){ return r.error; });
+    adErr = bad ? (bad.error.message || String(bad.error)) : '';
+    adCamps = res[0].data || []; adDaily = res[1].data || []; adOrders = res[2].data || [];
+    adState = (res[3].data && res[3].data[0]) || null;
+    adAt = Date.now();
+  }
+  /* is a campaign spending today? */
+  function adLive(c, today){
+    return c.status === 'on' && (!c.starts || c.starts <= today) && (!c.ends || c.ends >= today);
+  }
+  function adChip(c, today){
+    if (c.ends && c.ends < today) return '<span class="ord-chip neutral">Ended ' + esc(adShort(c.ends)) + '</span>';
+    if (c.status === 'on' && c.starts && c.starts > today) return '<span class="ord-chip info">Starts ' + esc(adShort(c.starts)) + '</span>';
+    if (c.status === 'on') return '<span class="ord-chip ok">Running</span>';
+    if (c.status === 'scheduled') return '<span class="ord-chip info">Starts ' + esc(adShort(c.starts)) + '</span>';
+    if (c.status === 'review') return '<span class="ord-chip warn">Waiting on approval</span>';
+    if (c.status === 'paused') return '<span class="ord-chip neutral">Paused</span>';
+    return '<span class="ord-chip neutral">' + esc(c.status || '—') + '</span>';
+  }
+  function adRender(){
+    const kp = document.getElementById('adKpis');
+    if (!kp || !adCamps) return;
+    const today = adDayKey(new Date()), yday = adShift(today, -1), wk0 = adShift(today, -6);
+    if (adErr && !adCamps.length){
+      kp.innerHTML = '<div class="chart-empty">Couldn’t load the ad numbers: ' + esc(adErr) + '</div>';
+      ['adChart', 'adPlat', 'adCamps', 'adOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = ''; });
+      return;
+    }
+    const camp = {}; adCamps.forEach(function(c){ camp[c.key] = c; });
+    /* day -> platform -> totals; a platform is "read" on a day once it has a row */
+    const byDay = {};
+    adDaily.forEach(function(r){
+      const c = camp[r.campaign_key]; if (!c) return;
+      const d = byDay[r.day] || (byDay[r.day] = {});
+      const p = d[c.platform] || (d[c.platform] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false });
+      p.spend += +r.spend || 0; p.clicks += +r.clicks || 0; p.impr += +r.impressions || 0;
+      if (r.conversions != null){ p.conv += +r.conversions; p.hasConv = true; }
+    });
+    const spendOn = function(k){ const d = byDay[k]; return d ? Object.keys(d).reduce(function(a, p){ return a + d[p].spend; }, 0) : 0; };
+    const clicksOn = function(k){ const d = byDay[k]; return d ? Object.keys(d).reduce(function(a, p){ return a + d[p].clicks; }, 0) : 0; };
+    const readOn = function(k){ return byDay[k] ? Object.keys(byDay[k]).length : 0; };
+    const sumDays = function(f, from, to){ let s = 0; for (let k = from; k <= to; k = adShift(k, 1)) s += f(k); return s; };
+    const budgetNow = adCamps.filter(function(c){ return adLive(c, today); }).reduce(function(a, c){ return a + (+c.daily_budget || 0); }, 0);
+    const onCount = adCamps.filter(function(c){ return adLive(c, today); }).length;
+
+    /* sales from ads, last 7 days: website orders from an ad channel, plus the
+       orders Amazon and Walmart report for their own ads */
+    const ordDay = function(o){ return adDayKey(new Date(o.created_at)); };
+    const webSales = {}; AD_PLAT.forEach(function(p){ webSales[p.k] = 0; });
+    adOrders.forEach(function(o){ const k = ordDay(o); if (k >= wk0 && k <= today && AD_PAID[o.channel]) webSales[AD_PAID[o.channel]]++; });
+    const plat7 = {};
+    AD_PLAT.forEach(function(p){ plat7[p.k] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 }; });
+    for (let k = wk0; k <= today; k = adShift(k, 1)){
+      const d = byDay[k] || {};
+      Object.keys(d).forEach(function(pk){
+        const t = plat7[pk] || (plat7[pk] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 });
+        t.spend += d[pk].spend; t.clicks += d[pk].clicks; t.impr += d[pk].impr; t.days++;
+        if (d[pk].hasConv){ t.conv += d[pk].conv; t.hasConv = true; }
+      });
+    }
+    const salesFor = function(pk){ return (pk === 'amazon' || pk === 'walmart') ? (plat7[pk].hasConv ? plat7[pk].conv : null) : webSales[pk]; };
+    const spend7 = sumDays(spendOn, wk0, today), clicks7 = sumDays(clicksOn, wk0, today);
+    const sales7 = AD_PLAT.reduce(function(a, p){ return a + (salesFor(p.k) || 0); }, 0);
+
+    kp.innerHTML =
+      '<div class="br-kpi"><div class="br-kpi-l">Today, so far</div>' +
+        '<div class="br-kpi-v">' + adMoney(spendOn(today)) + '<small>of ' + adMoney(budgetNow) + ' a day</small></div>' +
+        '<div class="br-kpi-s">' + readOn(today) + ' of 5 platforms read · ' + onCount + ' campaigns running</div></div>' +
+      '<div class="br-kpi"><div class="br-kpi-l">Yesterday</div>' +
+        '<div class="br-kpi-v">' + (readOn(yday) ? adMoney(spendOn(yday)) : '—') + '</div>' +
+        '<div class="br-kpi-s">' + (readOn(yday) ? CH.nf(clicksOn(yday)) + ' clicks' : 'not read') + '</div></div>' +
+      '<div class="br-kpi"><div class="br-kpi-l">Last 7 days</div>' +
+        '<div class="br-kpi-v">' + adMoney(spend7) + '</div>' +
+        '<div class="br-kpi-s">' + CH.nf(clicks7) + ' clicks' + (clicks7 ? ' · ' + adMoney(spend7 / clicks7, true) + ' a click' : '') + '</div></div>' +
+      '<div class="br-kpi"><div class="br-kpi-l">Sales from ads, last 7 days</div>' +
+        '<div class="br-kpi-v">' + CH.nf(sales7) + '</div>' +
+        '<div class="br-kpi-s">' + (sales7 ? adMoney(spend7 / sales7) + ' of ads per sale' : 'none yet') + '</div></div>';
+
+    const upd = document.getElementById('adUpd');
+    if (upd){
+      let t = adState && adState.last_run_at ? 'Updated ' + brAgo(adState.last_run_at) + '. ' : 'Not updated yet. ';
+      t += 'The numbers are read from each ad account about 8:40 AM and 8:40 PM, so today’s spend lags behind.';
+      if (adState && adState.last_run_note) t += ' Last update: ' + adState.last_run_note;
+      if (adErr) t += ' Some numbers didn’t load: ' + adErr;
+      upd.textContent = t;
+      upd.classList.toggle('bad', !!adErr);
+    }
+
+    /* ---- spend per day, stacked by platform ---- */
+    const span = parseInt(adRange, 10);
+    const items = [];
+    for (let k = adShift(today, 1 - span); k <= today; k = adShift(k, 1)){
+      const d = byDay[k] || {};
+      items.push({ k:k, h:adFmtDay(k) + (k === today ? ', so far' : ''), x:adShort(k), part:k === today, read:Object.keys(d).length,
+        v:AD_PLAT.map(function(p){ return d[p.k] ? d[p.k].spend : null; }),
+        t:Object.keys(d).reduce(function(a, pk){ return a + d[pk].spend; }, 0),
+        c:Object.keys(d).reduce(function(a, pk){ return a + d[pk].clicks; }, 0) });
+    }
+    adItems = items;
+    document.querySelectorAll('#adTabs .chart-tab').forEach(function(b){
+      const on = b.getAttribute('data-adr') === adRange;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const shown = items.reduce(function(a, it){ return a + it.t; }, 0);
+    document.getElementById('adSub').textContent = adMoney(shown) + ' spent in the last ' + span + ' days';
+    document.getElementById('adLegend').innerHTML = AD_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
+    adPlot(document.getElementById('adChart'), items);
+
+    /* ---- by platform, last 7 days ---- */
+    const budgetOf = function(pk){ return adCamps.filter(function(c){ return c.platform === pk && adLive(c, today); }).reduce(function(a, c){ return a + (+c.daily_budget || 0); }, 0); };
+    document.getElementById('adPlat').innerHTML =
+      '<div class="table-wrap stack-wrap"><table class="hist-table stack ad-tbl"><thead><tr>' +
+        '<th>Platform</th><th class="n">Budget a day</th><th class="n">Spent</th><th class="n">Clicks</th><th class="n">Per click</th><th class="n">Sales</th><th class="n">Ads per sale</th></tr></thead><tbody>' +
+      AD_PLAT.map(function(p){
+        const t = plat7[p.k], s = salesFor(p.k), b = budgetOf(p.k);
+        return '<tr><td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span>' +
+            (t.days ? '' : ' <span class="muted-sm">not read yet</span>') + '</td>' +
+          '<td class="n" data-l="Budget a day">' + (b ? adMoney(b) : '<span class="muted-sm">off</span>') + '</td>' +
+          '<td class="n" data-l="Spent">' + (t.days ? '<b>' + adMoney(t.spend, true) + '</b>' : '—') + '</td>' +
+          '<td class="n" data-l="Clicks">' + (t.days ? CH.nf(t.clicks) : '—') + '</td>' +
+          '<td class="n" data-l="Per click">' + (t.clicks ? adMoney(t.spend / t.clicks, true) : '—') + '</td>' +
+          '<td class="n" data-l="Sales">' + (s == null ? '—' : CH.nf(s)) + '</td>' +
+          '<td class="n" data-l="Ads per sale">' + (s ? adMoney(t.spend / s) : t.spend ? '<span class="muted-sm">no sale yet</span>' : '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    /* ---- what's running: every campaign, by platform ---- */
+    document.getElementById('adCamps').innerHTML = adCamps.length ? AD_PLAT.map(function(p){
+      const list = adCamps.filter(function(c){ return c.platform === p.k; });
+      if (!list.length) return '';
+      return '<div class="ad-grp"><h3 class="ad-grp-h"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></h3><div class="ad-grp-list">' +
+        list.map(function(c){
+          const dates = c.starts || c.ends ? (adShort(c.starts) || 'now') + (c.ends ? ' – ' + adShort(c.ends) : ', no end date') : '';
+          let spent7 = 0;
+          adDaily.forEach(function(r){ if (r.campaign_key === c.key && r.day >= wk0 && r.day <= today) spent7 += +r.spend || 0; });
+          return '<div class="ad-camp">' +
+            '<div class="ad-camp-top"><span class="ad-camp-n">' + esc(c.name) + '</span>' + adChip(c, today) + '</div>' +
+            '<div class="ad-camp-m">' + (c.daily_budget != null ? '<b>' + adMoney(c.daily_budget) + '</b> a day' : '') +
+              (dates ? '<span>' + esc(dates) + '</span>' : '') +
+              (spent7 ? '<span>' + adMoney(spent7, true) + ' spent in 7 days</span>' : '') + '</div>' +
+            (c.targeting ? '<p class="ad-camp-t"><span class="muted-sm">Aimed at</span> ' + esc(c.targeting) + '</p>' : '') +
+            (c.landing ? '<p class="ad-camp-t"><span class="muted-sm">Clicks go to</span> ' + esc(c.landing) + '</p>' : '') +
+            (c.notes ? '<p class="ad-camp-x">' + esc(c.notes) + '</p>' : '') +
+          '</div>';
+        }).join('') + '</div></div>';
+    }).join('') : '<div class="chart-empty">No campaigns yet. They arrive with the next update.</div>';
+
+    /* ---- website orders and where they came from ---- */
+    const recent = adOrders.filter(function(o){ return ordDay(o) >= adShift(today, -29); });
+    const chCount = {};
+    recent.forEach(function(o){ chCount[o.channel || 'other'] = (chCount[o.channel || 'other'] || 0) + 1; });
+    document.getElementById('adOrdSub').textContent = recent.length
+      ? CH.nf(recent.length) + ' website orders in the last 30 days: ' + Object.keys(chCount).sort(function(a, b){ return chCount[b] - chCount[a]; })
+          .map(function(k){ return chCount[k] + ' ' + (AD_CH[k] || k); }).join(', ')
+      : 'No website orders in the last 30 days.';
+    document.getElementById('adOrders').innerHTML = recent.length
+      ? '<div class="table-wrap stack-wrap"><table class="hist-table stack ad-tbl"><thead><tr>' +
+          '<th>Day</th><th>Order</th><th>PC</th><th class="n">Total</th><th>Came from</th></tr></thead><tbody>' +
+          recent.slice(0, 30).map(function(o){
+            const paid = !!AD_PAID[o.channel];
+            return '<tr><td data-l="Day">' + esc(adFmtDay(ordDay(o))) + '</td>' +
+              '<td data-l="Order">' + esc(o.order_name) + '</td>' +
+              '<td data-l="PC">' + esc(o.items || '') + '</td>' +
+              '<td class="n" data-l="Total">' + adMoney(o.total) + '</td>' +
+              '<td data-l="Came from"><span class="ord-chip ' + (paid ? 'ok' : 'neutral') + '">' + esc(AD_CH[o.channel] || o.channel || 'Other') + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>'
+      : '';
+  }
+  /* stacked bars, one colour per platform; a day nobody read stays empty */
+  function adPlot(host, items){
+    const n = items.length;
+    if (!n || !items.some(function(it){ return it.t; })){ host.innerHTML = '<div class="chart-empty">No spend read in this range yet</div>'; return; }
+    const max = brNice(Math.max.apply(null, items.map(function(it){ return it.t; })) || 1);
+    const pct = function(v){ return (v / max * 100).toFixed(2) + '%'; };
+    const mid = Math.floor((n - 1) / 2);
+    host.innerHTML =
+      '<div class="br-plot ad-plot" role="img" aria-label="Ad spend per day by platform, last ' + n + ' days">' +
+        '<div class="br-cols">' +
+          '<div class="br-grid" style="bottom:100%"><span>' + adMoney(max) + '</span></div>' +
+          '<div class="br-grid" style="bottom:50%"><span>' + adMoney(max / 2) + '</span></div>' +
+          items.map(function(it, i){
+            /* the first platform sits at the bottom, so it is drawn last in a column-reverse stack */
+            return '<div class="br-col' + (it.part ? ' part' : '') + '" data-i="' + i + '">' +
+              AD_PLAT.map(function(p, j){ return { p:p, v:it.v[j] }; }).filter(function(s){ return s.v; }).reverse()
+                .map(function(s){ return '<div class="br-seg" style="height:' + pct(s.v) + ';background:' + s.p.c + '"></div>'; }).join('') +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="br-x"><span>' + esc(items[0].x) + '</span>' + (n > 2 ? '<span>' + esc(items[mid].x) + '</span>' : '') + '<span>' + esc(items[n - 1].x) + '</span></div>' +
+        '<div class="br-tip" hidden></div>' +
+      '</div>';
+  }
+  (function(){
+    const host = document.getElementById('adChart');
+    if (!host) return;
+    const hide = function(){
+      const tip = host.querySelector('.br-tip'); if (tip) tip.hidden = true;
+      host.querySelectorAll('.br-col.on').forEach(function(c){ c.classList.remove('on'); });
+    };
+    const show = function(e){
+      const cols = host.querySelector('.br-cols'), tip = host.querySelector('.br-tip');
+      if (!cols || !tip || !adItems.length) return;
+      const r = cols.getBoundingClientRect(), n = adItems.length;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
+      const it = adItems[i];
+      host.querySelectorAll('.br-col.on').forEach(function(c){ c.classList.remove('on'); });
+      const col = cols.querySelector('.br-col[data-i="' + i + '"]'); if (col) col.classList.add('on');
+      const row = function(label, val){ return '<div class="br-tip-r"><span>' + label + '</span>' + val + '</div>'; };
+      tip.innerHTML = '<div class="br-tip-h">' + esc(it.h) + '</div>' +
+        AD_PLAT.map(function(p, j){
+          return row('<i style="background:' + p.c + '"></i>' + p.n, it.v[j] == null ? '<span class="br-vs flat">not read</span>' : '<b>' + adMoney(it.v[j], true) + '</b>');
+        }).join('') +
+        row('Total', '<b>' + adMoney(it.t, true) + '</b>') +
+        (it.c ? row('Clicks', '<b>' + CH.nf(it.c) + '</b>') : '');
+      tip.hidden = false;
+      const w = tip.offsetWidth, cx = (i + 0.5) / n * r.width;
+      const plotW = cols.parentNode.clientWidth, off = cols.offsetLeft;
+      tip.style.left = Math.max(0, Math.min(plotW - w, off + cx - w / 2)) + 'px';
+    };
+    host.addEventListener('pointermove', show);
+    host.addEventListener('pointerdown', show);
+    host.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hide(); });
+  })();
+  document.getElementById('adTabs').addEventListener('click', function(e){
+    const b = e.target.closest('[data-adr]'); if (!b) return;
+    adRange = b.getAttribute('data-adr');
+    adRender();
   });
 
   /* ---- Home: builds over time + pipeline by stage ---- */
