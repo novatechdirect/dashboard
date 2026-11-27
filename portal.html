@@ -2044,10 +2044,13 @@
     background:var(--soft); color:var(--gs-hue, var(--accent)); border:1px solid var(--line);
   }
   .gs-row:hover .gs-rico, .gs-row.sel .gs-rico{ background:var(--paper); }
+  .gs-row.is-info{ cursor:default; }
+  .gs-row.is-info:hover, .gs-row.is-info.sel{ background:none; }
+  .gs-row.is-info .gs-t{ font-weight:500; color:var(--muted); }
   .gs-rico svg{ width:15px; height:15px; display:block; }
   .gs-txt{ min-width:0; }
   .gs-t{ display:block; font-size:13.5px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .gs-t mark{ background:color-mix(in srgb, var(--accent) 22%, transparent); color:inherit; border-radius:2px; padding:0 1px; }
+  .gs-t mark, .gs-s mark{ background:color-mix(in srgb, var(--accent) 22%, transparent); color:inherit; border-radius:2px; padding:0 1px; }
   .gs-s{ display:block; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .gs-tag{ flex:0 0 auto; font-size:11px; color:var(--faint); white-space:nowrap; }
   .gs-empty{ padding:var(--s5) var(--s4); text-align:center; font-size:13px; color:var(--muted); }
@@ -2454,7 +2457,7 @@
     <div class="gs-field">
       <span class="gs-ico"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></g></svg></span>
       <input type="text" id="gsInput" autocomplete="off" spellcheck="false" enterkeyhint="go"
-             placeholder="Search serial, invoice, PO, tracking or RMA"
+             placeholder="Serial, invoice, PO, tracking, RMA or address"
              aria-label="Search" role="combobox" aria-expanded="false" aria-controls="gsPanel">
       <button type="button" class="gs-x" id="gsClear" aria-label="Clear search" tabindex="-1">
         <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7 7l10 10M17 7L7 17"/></svg>
@@ -2562,10 +2565,10 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           pc_case: 'Nova ITX', cpu: 'Ryzen 5 7600', gpu: 'RTX 4060 Ti', ram: '32GB DDR5', storage: '1TB NVMe' }
       ],
       ship_to_locations: [
-        { id: 'demo-loc-1', customer_id: CUST, store_name: 'Riverside Gaming', store_number: '204', address: '1180 Riverside Dr', city: 'Austin', state: 'TX', zip: '78701', active: true },
-        { id: 'demo-loc-2', customer_id: CUST, store_name: 'Northgate Play', store_number: '311', address: '88 Northgate Mall', city: 'Phoenix', state: 'AZ', zip: '85004', active: true },
-        { id: 'demo-loc-3', customer_id: CUST, store_name: 'Lakeside Arcade', store_number: '118', address: '7 Lakeside Blvd', city: 'Tampa', state: 'FL', zip: '33602', active: true },
-        { id: 'demo-loc-4', customer_id: CUST, store_name: 'Westway Games', store_number: '402', address: '2200 Westway Pkwy', city: 'Denver', state: 'CO', zip: '80202', active: true }
+        { id: 'demo-loc-1', customer_id: CUST, store_name: 'Riverside Gaming', store_number: '204', address1: '1180 Riverside Dr', city: 'Austin', state: 'TX', zip: '78701', active: true },
+        { id: 'demo-loc-2', customer_id: CUST, store_name: 'Northgate Play', store_number: '311', address1: '88 Northgate Mall', city: 'Phoenix', state: 'AZ', zip: '85004', active: true },
+        { id: 'demo-loc-3', customer_id: CUST, store_name: 'Lakeside Arcade', store_number: '118', address1: '7 Lakeside Blvd', city: 'Tampa', state: 'FL', zip: '33602', active: true },
+        { id: 'demo-loc-4', customer_id: CUST, store_name: 'Westway Games', store_number: '402', address1: '2200 Westway Pkwy', city: 'Denver', state: 'CO', zip: '80202', active: true }
       ],
       orders: [
         { id: o1, customer_id: CUST, invoice_no: 'DG001', created_at: demoStamp(-96), archived: false,
@@ -2678,7 +2681,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     for (let i = 0; i < 45; i++){
       const t = towns[i % towns.length], loc = 'demo-loc-s' + (i + 1), day = -90 + Math.floor(i * 18 / 45);
       db.ship_to_locations.push({ id: loc, customer_id: CUST, store_name: t[0] + ' ' + malls[Math.floor(i / towns.length)],
-                                  store_number: String(601 + i), address: (120 + i * 17) + ' Commerce St',
+                                  store_number: String(601 + i), address1: (120 + i * 17) + ' Commerce St',
                                   city: t[0], state: t[1], zip: '', active: true });
       const b = batch(o1, i + 1, loc, 'shipped', demoDay(day), '1Z999AA1' + (1000000000 + i * 7919), demoUps('delivered', day + 3, t[0] + ', ' + t[1]));
       db.batches[db.batches.length - 1].created_at = demoStamp(day - 1);
@@ -5563,7 +5566,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* ---------------------------------------------------------------
      GLOBAL SEARCH
      Serial, invoice, PO, tracking and RMA all name one record, so a
-     hit is somewhere to go. Scoped to this customer's own data.
+     hit is somewhere to go; an address lists the batches sent there.
+     Scoped to this customer's own data.
      --------------------------------------------------------------- */
   (function(){
     const wrap = $('gsearch');
@@ -5577,9 +5581,86 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       tracking:'<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/></g></svg>',
       rma:'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>'
     };
-    const GS_HUE = { serial:'var(--accent)', order:'var(--accent)', tracking:'var(--ok)', rma:'var(--hue-rma, var(--info))' };
+    const GS_HUE = { serial:'var(--accent)', order:'var(--accent)', tracking:'var(--ok)', rma:'var(--hue-rma, var(--info))', address:'var(--hue-margins, var(--warn))' };
+    GS_ICO.address = '<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s-6.6-5.5-6.6-10.6a6.6 6.6 0 0 1 13.2 0c0 5.1-6.6 10.6-6.6 10.6z"/><circle cx="12" cy="10.5" r="2.4"/></g></svg>';
+
+    /* ---- address words (the same matching as the staff dashboard) ----
+       An address is typed every which way ("Street" or "St", "North" or "N",
+       with or without commas), so both sides are cut into words and the
+       common long forms are folded onto their short ones before comparing.
+       A typed word matches an address word it is the start of, which is what
+       keeps results on screen while the word is still being typed. */
+    var GS_ABBR = Object.assign(Object.create(null), { street:'st', avenue:'ave', av:'ave', boulevard:'blvd', road:'rd', drive:'dr', lane:'ln',
+      court:'ct', place:'pl', parkway:'pkwy', pky:'pkwy', highway:'hwy', suite:'ste', apartment:'apt',
+      building:'bldg', center:'ctr', centre:'ctr', square:'sq', terrace:'ter', circle:'cir', trail:'trl',
+      plaza:'plz', expressway:'expy', freeway:'fwy', turnpike:'tpke', route:'rt', rte:'rt', mount:'mt',
+      saint:'st', fort:'ft', north:'n', south:'s', east:'e', west:'w', northeast:'ne', northwest:'nw',
+      southeast:'se', southwest:'sw' });
+    var GS_LONG = Object.create(null);
+    Object.keys(GS_ABBR).forEach(function(k){ (GS_LONG[GS_ABBR[k]] = GS_LONG[GS_ABBR[k]] || []).push(k); });
+    /* lower case, accents and apostrophes dropped ("Aaron's" reads as "aarons") */
+    function gsPlain(v){
+      var s = String(v == null ? '' : v).toLowerCase();
+      try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch(e){}
+      return s.replace(/['’]/g, '');
+    }
+    /* every word twice: as written (w) and folded onto its short form (f) */
+    function gsWords(v){
+      return gsPlain(v).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+        .map(function(w){ return { w:w, f:GS_ABBR[w] || w }; });
+    }
+    /* what was typed: a ZIP+4 counts as its first five digits and a country on the end is ignored */
+    function gsTyped(v){
+      return gsWords(gsPlain(v).replace(/([0-9]{5})-[0-9]{4}(?![0-9])/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim()
+        .replace(/ (usa|united states of america|united states)$/, ''));
+    }
+    /* one typed word against one address word: 2 = the same word in either
+       form ("west" and "W"), 1 = the start of the word as written or of its
+       long form ("wes" for "Westway", "dri" for "Dr"), 0 = no */
+    function gsWordHit(have, typed){
+      if (have.f === typed.f) return 2;
+      if (have.w.indexOf(typed.w) === 0) return 1;
+      var long = GS_LONG[have.f];
+      if (long) for (var i = 0; i < long.length; i++){ if (long[i].indexOf(typed.w) === 0) return 1; }
+      return 0;
+    }
+    /* how well a store fits what was typed; 0 unless every typed word is found.
+       The street counts for most, then city, state and ZIP, then the store's name and number. */
+    function gsAddrScore(l, typed){
+      var street = gsWords(l.address1), other = gsWords([l.address2, l.city, l.state, l.zip].join(' ')),
+          name = gsWords([l.store_name, l.store_number].join(' ')), total = 0;
+      for (var i = 0; i < typed.length; i++){
+        var best = 0, k, h;
+        for (k = 0; k < street.length; k++){ h = gsWordHit(street[k], typed[i]); if (h && 4 + h > best) best = 4 + h; }
+        for (k = 0; k < other.length; k++){ h = gsWordHit(other[k], typed[i]); if (h && 2 + h > best) best = 2 + h; }
+        for (k = 0; k < name.length; k++){ h = gsWordHit(name[k], typed[i]); if (h && 2 + h > best) best = 2 + h; }
+        if (!best) return 0;
+        total += best;
+      }
+      return total;
+    }
+    function gsAddrLine(l){
+      var cs = [l.city, l.state].filter(Boolean).join(', ');
+      return [l.address1, l.address2, [cs, l.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'No address on file';
+    }
+    /* light up the words that matched: the letters typed when they start the
+       word as written, otherwise the whole word ("drive" typed, "Dr" on file) */
+    function gsMarkWords(text, typed){
+      return String(text == null ? '' : text).replace(/[A-Za-z0-9]+|[^A-Za-z0-9]+/g, function(part){
+        if (!/[A-Za-z0-9]/.test(part)) return esc(part);
+        var low = part.toLowerCase(), have = { w:low, f:GS_ABBR[low] || low };
+        for (var i = 0; i < typed.length; i++){
+          if (!gsWordHit(have, typed[i])) continue;
+          if (low.indexOf(typed[i].w) === 0) return '<mark>' + esc(part.slice(0, typed[i].w.length)) + '</mark>' + esc(part.slice(typed[i].w.length));
+          return '<mark>' + esc(part) + '</mark>';
+        }
+        return esc(part);
+      });
+    }
 
     let hits = [], sel = -1;
+    /* the phone search is narrower: a shorter hint that still says address */
+    const GS_HINT = input.getAttribute('placeholder'), GS_HINT_PHONE = 'Serial, invoice, PO or address';
 
     function mark(text, q){
       const s = String(text == null ? '' : text), at = s.toLowerCase().indexOf(q);
@@ -5648,6 +5729,43 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       });
       take('Tracking', g.filter(function(x){ return x.go; }), 5);
 
+      /* Address. Each hit is one batch that went to a matching store, so it
+         opens that exact batch; a store with several batches lists them all,
+         newest first. */
+      (function(){
+        const typed = gsTyped(raw);
+        if (!typed.length || typed.map(function(x){ return x.w; }).join('').length < 3) return;
+        const fits = [];
+        locations.forEach(function(l){ const sc = gsAddrScore(l, typed); if (sc) fits.push({ l:l, sc:sc }); });
+        if (!fits.length) return;
+        fits.sort(function(a, b){ return b.sc - a.sc || String(a.l.store_name || '').localeCompare(String(b.l.store_name || '')); });
+        const atLoc = {};
+        batches.forEach(function(b){ if (b.location_id) (atLoc[b.location_id] = atLoc[b.location_id] || []).push(b); });
+        const rows = [], bare = [];
+        fits.forEach(function(f){
+          const l = f.l, line = gsAddrLine(l),
+                store = gsMarkWords((l.store_name || '') + (l.store_number ? ' #' + l.store_number : ''), typed);
+          const bs = (atLoc[l.id] || []).slice().sort(function(a, b){ return String(b.created_at || '').localeCompare(String(a.created_at || '')) || ((+b.batch_no || 0) - (+a.batch_no || 0)); });
+          if (!bs.length){
+            bare.push({ kind:'address', title:line, words:typed, subHtml:store, tag:'No batch yet', go:null });
+            return;
+          }
+          bs.forEach(function(b){
+            const o = byOrder[b.order_id];
+            rows.push({ kind:'address', title:line, words:typed,
+              subHtml: esc((o ? o.invoice_no + ' · ' : '') + 'Batch ' + b.batch_no + ' · ') + store,
+              tag: b.status === 'shipped' ? 'Shipped' : (b.status === 'ready' ? 'Ready for pickup' : 'Preparing'),
+              go: function(){ openOrder(b.order_id); focusShipment(b.id, b.order_id); } });
+          });
+        });
+        const CAP = 8, list = rows.length ? rows : bare.slice(0, 3);
+        list.slice(0, CAP).forEach(function(x){ x.group = 'Address'; out.push(x); });
+        if (rows.length > CAP){
+          out.push({ group:'Address', kind:'address', title:'+' + (rows.length - CAP) + ' more', words:[],
+            sub:'Add a street number, city or ZIP', tag:'', go:null });
+        }
+      })();
+
       g = [];
       const bare = q.replace(/^rma[-\s]?/, '');
       rmaTickets.forEach(function(t){
@@ -5681,10 +5799,10 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         let html = '', last = '';
         hits.forEach(function(h, n){
           if (h.group !== last){ html += '<div class="gs-group">' + h.group + '</div>'; last = h.group; }
-          html += '<button type="button" class="gs-row" data-i="' + n + '" style="--gs-hue:' + GS_HUE[h.kind] + '">' +
+          html += '<button type="button" class="gs-row' + (h.go ? '' : ' is-info') + '" data-i="' + n + '"' + (h.go ? '' : ' aria-disabled="true"') + ' style="--gs-hue:' + GS_HUE[h.kind] + '">' +
             '<span class="gs-rico">' + GS_ICO[h.kind] + '</span>' +
-            '<span class="gs-txt"><span class="gs-t">' + mark(h.title, q) + '</span>' +
-            '<span class="gs-s">' + esc(h.sub) + '</span></span>' +
+            '<span class="gs-txt"><span class="gs-t">' + (h.words ? gsMarkWords(h.title, h.words) : mark(h.title, q)) + '</span>' +
+            '<span class="gs-s">' + (h.subHtml || esc(h.sub)) + '</span></span>' +
             '<span class="gs-tag">' + esc(h.tag || '') + '</span></button>';
         });
         panel.innerHTML = html;
@@ -5705,6 +5823,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       input.value = ''; wrap.classList.remove('has-q');
       panel.innerHTML = ''; hits = []; sel = -1;
       document.body.classList.remove('gs-open');
+      input.setAttribute('placeholder', GS_HINT);
     }
     function run(n){
       const h = hits[n];
@@ -5728,6 +5847,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     scrim.addEventListener('click', close);
     openB.addEventListener('click', function(){
       document.body.classList.add('gs-open');
+      input.setAttribute('placeholder', GS_HINT_PHONE);
       setTimeout(function(){ input.focus(); }, 60);
     });
     document.addEventListener('click', function(e){
