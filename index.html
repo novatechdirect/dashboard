@@ -2932,6 +2932,14 @@ window.ntBootSignIn = function(){
     letter-spacing:var(--cap-track, .06em); text-transform:uppercase; color:var(--faint);
   }
   .adm-inline{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .adm-use{ margin-top:var(--s4); padding-top:var(--s4); border-top:1px solid var(--line); }
+  .adm-use-h{ display:flex; justify-content:space-between; align-items:baseline; gap:var(--s3); font-size:13px; }
+  .adm-use-h b{ font-family:var(--font-num); font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .adm-use-h small{ font-family:var(--font-ui); font-size:12px; font-weight:500; color:var(--muted); }
+  .adm-use-t{ height:8px; margin-top:var(--s2); border-radius:4px; background:color-mix(in oklch, var(--ink) 8%, transparent); overflow:hidden; }
+  .adm-use-t i{ display:block; height:100%; border-radius:4px; background:var(--ok); }
+  .adm-use-t.warn i{ background:var(--warn); }
+  .adm-use-t.bad i{ background:var(--bad); }
   .adm-inline input{ flex:1 1 300px; }
   .adm-prevs{ display:flex; gap:var(--s2); flex-wrap:wrap; }
   .adm-evt .ghost.mini{ margin-top:6px; }
@@ -8167,6 +8175,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       case 'ups_check_now': return ok([{ fired: 0, message: null }]);
       case 'ups_collect':   return ok([{ updated: 0, shipped: 0, waiting: 0 }]);
       case 'ups_recheck_all': return ok(0);
+      case 'ups_usage': {
+        const u = db._upsUse || (db._upsUse = { used: 54120, lim: 90000 });
+        return ok([{ month_start: demoDay(0).slice(0, 8) + '01', used: u.used, lim: u.lim, alerted: 0, discord: true }]);
+      }
+      case 'ups_set_usage': {
+        const u = db._upsUse || (db._upsUse = { used: 0, lim: 90000 });
+        u.used = +args.p_used || 0; if (args.p_limit) u.lim = +args.p_limit;
+        return ok(null);
+      }
       case 'rma_secret_status': return ok([{ key: 'resend_api_key', is_set: true, configured: true, updated_at: new Date().toISOString() }]);
       case 'rma_set_secret': return ok(null);
       case 'ss_send_batch': {
@@ -18724,7 +18741,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       rma:       'The technician we talk to at each customer, where their parts ship, and the Discord channel inbound activity posts to.',
       shipstation: 'Send to ShipStation on a batch creates an Awaiting Shipment order there with the store\u2019s address, the invoice and the units. On an RMA it does the same with the part\u2019s ship-to address. Labels are still bought in ShipStation.',
       sam:       'The key the Gov Bids scanner reads SAM.gov with. A key stops working 90 days after SAM.gov makes it; Home, Gov Bids and the Discord summary remind you two weeks ahead.',
-      ups:       'Carrier status on every UPS batch, checked every 30 minutes. A batch is marked shipped at its first UPS scan.',
+      ups:       'Carrier status on every UPS batch, checked every 30 minutes to 3 hours, by how close each package is to arriving. A batch is marked shipped at its first UPS scan.',
       email:     'One Resend connection, two kinds of mail. Order notifications and RMA notifications keep their own recipients, their own From address and their own history.',
       demo:      'A fictional company to click through on a screenshare, so you never have to demonstrate the app on somebody\u2019s real order.'
     }[admTab] || '';
@@ -18806,10 +18823,45 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         '<div class="adm-bar" style="margin:var(--s3) 0 0;"><button class="ghost btn-sm" id="admUpsNow" type="button">Check now</button>' +
           '<button class="ghost btn-sm" id="admUpsAll" type="button" title="Ask UPS about every package again, delivered ones included">Recheck all</button></div>' +
         '<p class="muted-sm" id="admUpsProg" style="margin:var(--s2) 0 0;" aria-live="polite"></p>' +
-        '<p class="card-note">Checks run every 30 minutes. At the first UPS scan the batch is marked shipped, the same as pressing Mark shipped, so the customer gets the usual Batch shipped email. Delivered packages stop being checked. Batches with other carriers stay manual.</p>' +
+        '<div class="adm-use" id="admUpsUse"></div>' +
+        '<p class="card-note">How often each package is checked: every 30 minutes once it is out for delivery, due today or has a problem; every 2 hours when it is due tomorrow; every 3 hours when it is further out, and for everything overnight (10 PM to 6 AM Central). At the first UPS scan the batch is marked shipped, the same as pressing Mark shipped, so the customer gets the usual Batch shipped email. Delivered packages stop being checked. Batches with other carriers stay manual.</p>' +
       '</section>';
     admUpsState();
+    admUpsUsage();
   }
+  /* this month's UPS calls against the limit; the database counts every call it sends */
+  async function admUpsUsage(){
+    const el = document.getElementById('admUpsUse'); if (!el) return;
+    const r = await SB.rpc('ups_usage');
+    const u = !r.error && r.data && r.data[0];
+    if (!u){ el.innerHTML = ''; return; }
+    const pct = u.lim ? Math.min(100, u.used / u.lim * 100) : 0;
+    const cls = pct >= 95 ? 'bad' : pct >= 80 ? 'warn' : 'ok';
+    const month = new Date(String(u.month_start).slice(0, 10) + 'T12:00:00').toLocaleDateString(undefined, { month:'long' });
+    el.innerHTML =
+      '<div class="adm-use-h"><span>UPS calls in ' + esc(month) + '</span><b>' + ordNum(u.used) +
+        '<small> of ' + ordNum(u.lim) + ' \u00b7 ' + Math.floor(pct) + '%</small></b></div>' +
+      '<div class="adm-use-t ' + cls + '" role="img" aria-label="' + Math.floor(pct) + ' percent of this month\u2019s UPS calls used"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<p class="muted-sm" style="margin:var(--s2) 0 0;">' +
+        (u.discord ? 'An alert goes to Discord at 80% and at 95%. ' : 'No Discord channel is set, so no alert is sent. ') +
+        'Above 95%, only packages out for delivery, due today or with a problem are checked; at 100%, checks stop until the month turns. ' +
+        'UPS counts on its side too: if its Analytics Dashboard shows a different number, enter it here.</p>' +
+      '<div class="adm-inline" style="margin-top:var(--s2);">' +
+        '<input id="admUpsUsed" type="number" min="0" step="1" inputmode="numeric" placeholder="Calls used, as UPS shows it" aria-label="Calls used, as UPS shows it">' +
+        '<button class="ghost btn-sm" id="admUpsUsedSave" type="button">Set the count</button></div>';
+  }
+  document.addEventListener('click', async function(e){
+    const btn = e.target.closest('#admUpsUsedSave'); if (!btn) return;
+    const v = parseInt(document.getElementById('admUpsUsed').value, 10);
+    if (!(v >= 0)){ toast('Type the number of calls UPS shows.', 'warn'); return; }
+    btn.disabled = true;
+    try {
+      const r = await SB.rpc('ups_set_usage', { p_used: v });
+      if (r.error){ toast(r.error.message, 'bad'); return; }
+      toast('UPS call count set to ' + ordNum(v) + '.', 'ok');
+      admUpsUsage();
+    } finally { btn.disabled = false; }
+  });
   async function admUpsState(){
     const el = document.getElementById('admUpsState'), run = document.getElementById('admUpsRun'); if (!el) return;
     const r = await SB.rpc('ups_admin_status');
