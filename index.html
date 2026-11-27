@@ -577,6 +577,8 @@ window.ntBootSignIn = function(){
     /* Ads chart: one colour per ad platform, equal lightness so none shouts */
     --ad-meta:oklch(0.595 0.170 265.0); --ad-google:oklch(0.595 0.175 25.0); --ad-amazon:oklch(0.595 0.135 65.0);
     --ad-walmart:oklch(0.595 0.110 215.0); --ad-chatgpt:oklch(0.595 0.130 155.0);
+    --hue-sales:oklch(0.595 0.115 85.0);         /* Platform Sales */
+    --ps-web:oklch(0.595 0.150 300.0);           /* website orders on the Platform Sales chart */
   }
   @media (pointer:coarse){ :root{ --h-xs:40px; --h-sm:40px; --h-md:44px; --h-lg:44px; } }
   :root[data-demo]{ --dock:calc(76px + var(--demo-bar, 44px) + env(safe-area-inset-bottom)); }
@@ -629,7 +631,7 @@ window.ntBootSignIn = function(){
     --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
     --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
     --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
-    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0);
+    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0);
     --ring:0 0 0 2px rgba(35,131,226,.45);
   }
   @media (prefers-color-scheme:dark){
@@ -680,7 +682,7 @@ window.ntBootSignIn = function(){
       --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
       --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
       --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
-    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0);
+    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0);
       --ring:0 0 0 2px rgba(35,131,226,.45);
     }
   }
@@ -1015,6 +1017,7 @@ window.ntBootSignIn = function(){
   #navAdmin{ --nav-hue:var(--hue-admin); }
   #navBuildrate{ --nav-hue:var(--hue-build); }
   #navAds{ --nav-hue:var(--hue-ads); }
+  #navSales{ --nav-hue:var(--hue-sales); }
   @supports not (color: color-mix(in srgb, red, blue)){
     .nav-item.active{ background:var(--accent-soft); color:var(--accent-fg); }
   }
@@ -3700,6 +3703,7 @@ window.ntBootSignIn = function(){
   /* ---- Ads ---- */
   .ad-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
   .ad-name{ display:inline-flex; align-items:center; gap:var(--s2); font-weight:600; }
+  .ad-plot{ padding-left:34px; }
   .ad-plot .br-col{ gap:1px; }
   .ad-tbl td.n, .ad-tbl th.n{ text-align:right; font-variant-numeric:tabular-nums; }
   .ad-tbl td.n b{ font-weight:600; }
@@ -3719,6 +3723,20 @@ window.ntBootSignIn = function(){
     .ad-grp-list{ grid-template-columns:1fr; }
     #adKpis.br-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4) var(--s3); }
     #adKpis .br-kpi-v{ font-size:26px; }
+  }
+  /* ---- Platform Sales ---- */
+  .ps-tbl td.n, .ps-tbl th.n{ text-align:right; font-variant-numeric:tabular-nums; }
+  .ps-tbl td.n b{ font-weight:600; }
+  .ps-share{ display:inline-flex; align-items:center; justify-content:flex-end; gap:var(--s2); }
+  .ps-bar{ width:64px; height:6px; border-radius:3px; overflow:hidden; background:color-mix(in oklch, var(--ink) 8%, transparent); }
+  .ps-bar i{ display:block; height:100%; border-radius:3px; }
+  .ps-prod{ font-weight:600; }
+  .ps-tbl tr.ps-off td{ color:var(--muted); }
+  @media (max-width:700px){
+    #psKpis.br-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4) var(--s3); }
+    #psKpis .br-kpi-v{ font-size:26px; }
+    /* a phone gets the top 8 products and the newest 10 orders; stacked cards run long */
+    .ps-cut8 tbody tr:nth-child(n+9), .ps-cut10 tbody tr:nth-child(n+11){ display:none; }
   }
   .ch-skel{ width:100%; padding:var(--s4) 0; }
   .pipe-bar{ display:flex; height:12px; border-radius:var(--r-pill); overflow:hidden; background:var(--soft); margin-top:var(--s4); gap:2px; }
@@ -6013,7 +6031,7 @@ window.ntBootSignIn = function(){
 
       --hue-orders:#00e5ff; --hue-inventory:#ffd23f; --hue-timeclock:#ff10f0; --hue-margins:#ff8a3d;
       --hue-billing:#2bffa8; --hue-admin:#c0c0c0; --hue-rma:#1a8cff; --hue-gov:#7aa7ff; --hue-build:#3dffe0; --hue-ads:#ff5470;
-      --ad-meta:#7a8cff; --ad-google:#ff5470; --ad-amazon:#ffb13d; --ad-walmart:#3dc8ff; --ad-chatgpt:#3dffa0;
+      --ad-meta:#7a8cff; --ad-google:#ff5470; --ad-amazon:#ffb13d; --ad-walmart:#3dc8ff; --ad-chatgpt:#3dffa0; --hue-sales:#ffc94d; --ps-web:#c77dff;
 
       --dk-rim-top:rgba(0,229,255,.42); --dk-rim-bot:rgba(255,16,240,.3); --dk-bg:rgba(20,16,44,.9);
       --dk-solid:#16122e; --dk-line:rgba(0,229,255,.14); --dk-pill:rgba(255,42,138,.28); --dk-pill-drag:rgba(255,42,138,.4);
@@ -6414,6 +6432,7 @@ window.ntBootSignIn = function(){
       <a class="nav-item" href="#" id="navBuildrate" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l3.5-4.5"/><path d="M6.4 11.4l1.1.9M12 8.5v1.4M17.6 11.4l-1.1.9"/></g></svg><span class="nav-lbl">Build Rate</span></a>
       <a class="nav-item" href="#" id="navMargins" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 22H21"/><path d="M3 11C3 10.0572 3 9.58579 3.29289 9.29289C3.58579 9 4.05719 9 5 9C5.94281 9 6.41421 9 6.70711 9.29289C7 9.58579 7 10.0572 7 11V17C7 17.9428 7 18.4142 6.70711 18.7071C6.41421 19 5.94281 19 5 19C4.05719 19 3.58579 19 3.29289 18.7071C3 18.4142 3 17.9428 3 17V11Z"/><path d="M10 7C10 6.05719 10 5.58579 10.2929 5.29289C10.5858 5 11.0572 5 12 5C12.9428 5 13.4142 5 13.7071 5.29289C14 5.58579 14 6.05719 14 7V17C14 17.9428 14 18.4142 13.7071 18.7071C13.4142 19 12.9428 19 12 19C11.0572 19 10.5858 19 10.2929 18.7071C10 18.4142 10 17.9428 10 17V7Z"/><path d="M17 4C17 3.05719 17 2.58579 17.2929 2.29289C17.5858 2 18.0572 2 19 2C19.9428 2 20.4142 2 20.7071 2.29289C21 2.58579 21 3.05719 21 4V17C21 17.9428 21 18.4142 20.7071 18.7071C20.4142 19 19.9428 19 19 19C18.0572 19 17.5858 19 17.2929 18.7071C17 18.4142 17 17.9428 17 17V4Z"/></g></svg><span class="nav-lbl">Margins</span></a>
       <a class="nav-item" href="#" id="navAds" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5v3l15 4.5v-12z"/><path d="M11.4 15.9a3 3 0 1 1-5.7-1.7"/><path d="M21 10v4"/></g></svg><span class="nav-lbl">Ads</span></a>
+      <a class="nav-item" href="#" id="navSales" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 3.5 6.5V20a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1V6.5L18 3z"/><path d="M3.5 6.5h17"/><path d="M15.5 10a3.5 3.5 0 0 1-7 0"/></g></svg><span class="nav-lbl">Platform Sales</span></a>
       <a class="nav-item" href="#" id="navBilling" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2.5V21.5"/><path d="M15.8 7.2C15.3 5.8 13.9 5 12 5C9.7 5 8.1 6.2 8.1 8C8.1 9.8 9.5 10.7 12 11.2C14.6 11.7 16.2 12.6 16.2 14.6C16.2 16.5 14.5 17.8 12 17.8C9.8 17.8 8.3 16.9 7.8 15.3"/></g></svg><span class="nav-lbl">Billing</span></a>
       <a class="nav-item" href="#" id="navGov" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7"/><path d="M3.5 20.5h17"/></g></svg><span class="nav-lbl">Gov Bids</span><span class="nav-badge" id="navGovBadge" style="display:none;"></span></a>
       <a class="nav-item" href="#" id="navAdmin" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z"/></g></svg><span class="nav-lbl">Admin</span></a>
@@ -6429,7 +6448,7 @@ window.ntBootSignIn = function(){
         <span class="rt-lbl">Retro</span>
         <span class="rt-track rr-track"><span class="rt-knob rr-knob"></span></span>
       </button>
-      <span class="version" id="version">v3.12.0</span>
+      <span class="version" id="version">v3.13.0</span>
     </div>
   </aside>
 
@@ -6516,6 +6535,7 @@ window.ntBootSignIn = function(){
   <button type="button" id="tabMoreBilling" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2.5V21.5"/><path d="M15.8 7.2C15.3 5.8 13.9 5 12 5C9.7 5 8.1 6.2 8.1 8C8.1 9.8 9.5 10.7 12 11.2C14.6 11.7 16.2 12.6 16.2 14.6C16.2 16.5 14.5 17.8 12 17.8C9.8 17.8 8.3 16.9 7.8 15.3"/></g></svg>Billing</button>
   <button type="button" id="tabMoreMargins"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 22H21"/><path d="M3 11C3 10.0572 3 9.58579 3.29289 9.29289C3.58579 9 4.05719 9 5 9C5.94281 9 6.41421 9 6.70711 9.29289C7 9.58579 7 10.0572 7 11V17C7 17.9428 7 18.4142 6.70711 18.7071C6.41421 19 5.94281 19 5 19C4.05719 19 3.58579 19 3.29289 18.7071C3 18.4142 3 17.9428 3 17V11Z"/><path d="M10 7C10 6.05719 10 5.58579 10.2929 5.29289C10.5858 5 11.0572 5 12 5C12.9428 5 13.4142 5 13.7071 5.29289C14 5.58579 14 6.05719 14 7V17C14 17.9428 14 18.4142 13.7071 18.7071C13.4142 19 12.9428 19 12 19C11.0572 19 10.5858 19 10.2929 18.7071C10 18.4142 10 17.9428 10 17V7Z"/><path d="M17 4C17 3.05719 17 2.58579 17.2929 2.29289C17.5858 2 18.0572 2 19 2C19.9428 2 20.4142 2 20.7071 2.29289C21 2.58579 21 3.05719 21 4V17C21 17.9428 21 18.4142 20.7071 18.7071C20.4142 19 19.9428 19 19 19C18.0572 19 17.5858 19 17.2929 18.7071C17 18.4142 17 17.9428 17 17V4Z"/></g></svg>Cost &amp; Margins</button>
   <button type="button" id="tabMoreAds" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5v3l15 4.5v-12z"/><path d="M11.4 15.9a3 3 0 1 1-5.7-1.7"/><path d="M21 10v4"/></g></svg>Ads</button>
+  <button type="button" id="tabMoreSales" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 3.5 6.5V20a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1V6.5L18 3z"/><path d="M3.5 6.5h17"/><path d="M15.5 10a3.5 3.5 0 0 1-7 0"/></g></svg>Platform Sales</button>
   <button type="button" id="tabMoreGov" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7"/><path d="M3.5 20.5h17"/></g></svg>Gov Bids</button>
   <button type="button" id="tabMoreBuildrate" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l3.5-4.5"/><path d="M6.4 11.4l1.1.9M12 8.5v1.4M17.6 11.4l-1.1.9"/></g></svg>Build Rate</button>
   <button type="button" id="tabMoreAdmin"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z"/></g></svg>Admin</button>
@@ -7135,6 +7155,60 @@ window.ntBootSignIn = function(){
       <div id="adOrders"></div>
     </section>
   </div><!-- /toolAds -->
+
+  <div id="toolSales" style="display:none;">
+    <header class="app-header">
+      <div class="brand page-brand">
+        <div>
+          <h1>Platform Sales</h1>
+          <p class="tagline">Every Amazon, Walmart and website order, copied from ShipStation every 10 minutes</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="br-kpis four" id="psKpis"></div>
+      <p class="muted-sm br-note" id="psUpd"></p>
+    </section>
+
+    <section class="card chart-card" style="margin-bottom:var(--s5);">
+      <div class="chart-head">
+        <div class="chart-kpi">
+          <h2 class="card-title" id="psChartTitle">Sales per day</h2>
+          <div class="chart-sub" id="psSub"></div>
+        </div>
+        <div class="chart-tabs" id="psTabs">
+          <button type="button" class="chart-tab" data-psr="30" aria-pressed="false" title="30 days">30D</button>
+          <button type="button" class="chart-tab" data-psr="90" aria-pressed="false" title="90 days">90D</button>
+          <button type="button" class="chart-tab" data-psr="365" aria-pressed="false" title="12 months, by week">12M</button>
+        </div>
+      </div>
+      <div class="br-legend" id="psLegend"></div>
+      <div id="psChart"></div>
+    </section>
+
+    <section class="card">
+      <div class="chart-kpi" style="margin-bottom:var(--s3);">
+        <h2 class="card-title">By platform</h2>
+        <div class="chart-sub" id="psPlatSub"></div>
+      </div>
+      <div id="psPlat"></div>
+    </section>
+
+    <section class="card">
+      <div class="chart-kpi" style="margin-bottom:var(--s3);">
+        <h2 class="card-title">Top products</h2>
+        <div class="chart-sub" id="psProdSub"></div>
+      </div>
+      <div id="psProd"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Recent orders</h2>
+      <p class="muted-sm" style="margin:0 0 var(--s3);">The newest 25, cancelled ones included. Times are Eastern.</p>
+      <div id="psOrders"></div>
+    </section>
+  </div><!-- /toolSales -->
 
   <div id="toolGov" style="display:none;">
     <div id="govListPane">
@@ -8580,6 +8654,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       ['navBuildrate', 'tabMoreBuildrate'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       ['navAds', 'tabMoreAds'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       adCamps = null; adDaily = []; adOrders = []; adState = null; adAt = 0;
+      ['navSales', 'tabMoreSales'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
+      psOrders = null; psStores = {}; psState = null; psAt = 0;
       brPlat = null; brState = null; brHoursOk = false; brHours = null;
       govInited = false; govStat = null; govOpps = []; govSeenAt = null; govCurrentId = null; govOnSettings = false;
       ordPerm = { view:false, manage:false, admin:false, catalog:false, rma:false, gov:false };
@@ -8655,6 +8731,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   const toolBuildrate = document.getElementById('toolBuildrate');
   const navAds = document.getElementById('navAds');
   const toolAds = document.getElementById('toolAds');
+  const navSales = document.getElementById('navSales');
+  const toolSales = document.getElementById('toolSales');
   /* declared here, not in the orders module below, so showTool() and
      renderAuth() can touch them no matter when they first run */
   let ordInited = false, admInited = false, ordCurrentId = null;
@@ -8664,7 +8742,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   let ordShipWatch;
   let ordPerm = { view:false, manage:false, admin:false, catalog:false, gov:false };
   function showTool(which){
-    const views = { home: [navHome, toolHome], orders: [navOrders, toolOrders], inventory: [navInventory, toolInventory], timeclock: [navTimeclock, toolTimeclock], margins: [navMargins, toolMargins], billing: [navBilling, toolBilling], admin: [navAdmin, toolAdmin], rma: [navRma, toolRma], gov: [navGov, toolGov], buildrate: [navBuildrate, toolBuildrate], ads: [navAds, toolAds] };
+    const views = { home: [navHome, toolHome], orders: [navOrders, toolOrders], inventory: [navInventory, toolInventory], timeclock: [navTimeclock, toolTimeclock], margins: [navMargins, toolMargins], billing: [navBilling, toolBilling], admin: [navAdmin, toolAdmin], rma: [navRma, toolRma], gov: [navGov, toolGov], buildrate: [navBuildrate, toolBuildrate], ads: [navAds, toolAds], sales: [navSales, toolSales] };
     if (!views[which]) which = 'home';
     if (which === 'orders') ordClearLinkParams('order');
     else if (which === 'rma') ordClearLinkParams('rma');
@@ -8687,6 +8765,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (which === 'gov' && SB && session){ govOpen(); }
     if (which === 'buildrate' && SB && session){ brOpen(); }
     if (which === 'ads' && SB && session){ adOpen(); }
+    if (which === 'sales' && SB && session){ psOpen(); }
     liveSoon(1200);
     try { mgRenderBar(); } catch(e){}
     if (which === 'home'){
@@ -8695,7 +8774,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (window.ntCountUp) window.ntCountUp(document.getElementById('statBldVal'));
     }
     /* the top bar and the browser tab both name the tool, in the rail's words */
-    var TT = { home:'Home', orders:'B2B Orders', rma:'RMA', inventory:'Inventory', timeclock:'Timeclock', margins:'Cost & Margins', billing:'Billing', admin:'Admin', gov:'Gov Bids', buildrate:'Build Rate', ads:'Ads' };
+    var TT = { home:'Home', orders:'B2B Orders', rma:'RMA', inventory:'Inventory', timeclock:'Timeclock', margins:'Cost & Margins', billing:'Billing', admin:'Admin', gov:'Gov Bids', buildrate:'Build Rate', ads:'Ads', sales:'Platform Sales' };
     var _tt = document.getElementById('topTitle');
     if (_tt) _tt.textContent = TT[which] || 'Home';
     document.title = (TT[which] || 'Home') + ' \u00b7 Novatech';
@@ -8705,9 +8784,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     var moreBtn = document.getElementById('tabMore');
-    if (moreBtn) moreBtn.classList.toggle('active', which === 'margins' || which === 'admin' || which === 'billing' || which === 'gov' || which === 'buildrate' || which === 'ads');
+    if (moreBtn) moreBtn.classList.toggle('active', which === 'margins' || which === 'admin' || which === 'billing' || which === 'gov' || which === 'buildrate' || which === 'ads' || which === 'sales');
     /* the More sheet marks the page you are on */
-    ['Billing', 'Margins', 'Admin', 'Gov', 'Buildrate', 'Ads'].forEach(function(k){
+    ['Billing', 'Margins', 'Admin', 'Gov', 'Buildrate', 'Ads', 'Sales'].forEach(function(k){
       var b = document.getElementById('tabMore' + k);
       if (!b) return;
       var on = which === k.toLowerCase();
@@ -9267,6 +9346,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       /* Ads goes to the same people as Margins */
       var na = document.getElementById('navAds'), mad = document.getElementById('tabMoreAds');
       if (mad) mad.style.display = (m && na && na.style.display !== 'none') ? '' : 'none';
+      var ns = document.getElementById('navSales'), msl = document.getElementById('tabMoreSales');
+      if (msl) msl.style.display = (m && ns && ns.style.display !== 'none') ? '' : 'none';
       document.getElementById('tabMoreAdmin').style.display = ad ? '' : 'none';
       var mb = document.getElementById('tabMoreBilling');
       if (mb) mb.style.display = bl ? '' : 'none';
@@ -9351,6 +9432,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   document.getElementById('tabMoreBuildrate').addEventListener('click', function(){ showTool('buildrate'); });
   navAds.addEventListener('click', function(e){ e.preventDefault(); showTool('ads'); });
   document.getElementById('tabMoreAds').addEventListener('click', function(){ showTool('ads'); });
+  navSales.addEventListener('click', function(e){ e.preventDefault(); showTool('sales'); });
+  document.getElementById('tabMoreSales').addEventListener('click', function(){ showTool('sales'); });
 
   /* ================= INVENTORY ================= */
   /* Solar category marks. Source set: assets/solar-icons.json */
@@ -10361,6 +10444,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     /* Ads: the same people as Margins, as the database checks it (is_margin_admin).
        Demo mode has no ad numbers to show, so the page stays hidden there. */
     navAds.style.display = (mgIsAdmin && !DEMO.on) ? '' : 'none';
+    navSales.style.display = (mgIsAdmin && !DEMO.on) ? '' : 'none';   /* Platform Sales: same people, same reason */
     document.getElementById('tileMargins').style.display = mgIsAdmin ? '' : 'none';
     var tb = document.getElementById('tabMargins'); if (tb) tb.style.display = mgIsAdmin ? '' : 'none';
     if (mgIsAdmin && !mgInited){ mgInited = true; await mgLoad(); }
@@ -11943,6 +12027,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (cents) return '$' + n.toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:2 });
     return '$' + Math.round(n).toLocaleString();
   }
+  /* chart axis labels stay short so they fit in the gutter: $20k, not $20,000 */
+  function adAxis(v){ return v >= 1000 ? '$' + (Math.round(v / 100) / 10).toLocaleString() + 'k' : '$' + Math.round(v); }
   function adNum(v){ return v == null ? '—' : (Math.round(+v * 10) / 10).toLocaleString(); }
   function adFmtDay(k){ return adDate(k).toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }); }
   function adShort(k){ return k ? adDate(k).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : ''; }
@@ -12138,8 +12224,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     host.innerHTML =
       '<div class="br-plot ad-plot" role="img" aria-label="Ad spend per day by platform, last ' + n + ' days">' +
         '<div class="br-cols">' +
-          '<div class="br-grid" style="bottom:100%"><span>' + adMoney(max) + '</span></div>' +
-          '<div class="br-grid" style="bottom:50%"><span>' + adMoney(max / 2) + '</span></div>' +
+          '<div class="br-grid" style="bottom:100%"><span>' + adAxis(max) + '</span></div>' +
+          '<div class="br-grid" style="bottom:50%"><span>' + adAxis(max / 2) + '</span></div>' +
           items.map(function(it, i){
             /* the first platform sits at the bottom, so it is drawn last in a column-reverse stack */
             return '<div class="br-col' + (it.part ? ' part' : '') + '" data-i="' + i + '">' +
@@ -12187,6 +12273,316 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const b = e.target.closest('[data-adr]'); if (!b) return;
     adRange = b.getAttribute('data-adr');
     adRender();
+  });
+
+  /* ================= PLATFORM SALES =================
+     Every Amazon, Walmart and website (Shopify) order as ShipStation has it. A database
+     job (ss_orders_tick) copies new and changed orders every 10 minutes into ss_orders,
+     with history from Nov 1, 2025, and the store list into ss_stores. No customer names
+     or addresses are copied. Sales are what the customer paid less tax and shipping,
+     before marketplace fees; cancelled orders don't count. Days are Eastern dates.
+     Only people with Margins access can read these tables. */
+  const PS_PLAT = [
+    { k:'amazon',  n:'Amazon',  c:'var(--ad-amazon)' },
+    { k:'walmart', n:'Walmart', c:'var(--ad-walmart)' },
+    { k:'website', n:'Website', c:'var(--ps-web)' }
+  ];
+  const PS_STATUS = {
+    shipped:['ok', 'Shipped'], awaiting_shipment:['info', 'To ship'], on_hold:['warn', 'On hold'],
+    awaiting_payment:['warn', 'Awaiting payment'], pending_fulfillment:['info', 'To ship'], cancelled:['neutral', 'Cancelled']
+  };
+  let psOrders = null, psStores = {}, psState = null, psErr = '', psAt = 0, psRange = '30', psItems = [];
+  /* The same PC carries a different listing title on each platform (Amazon calls an
+     RX 580 build "Phantom 2.0"), so products are grouped by build: model plus graphics
+     card, colours together. A name without a card (the website's "TITAN Pro+") takes the
+     card its model always has elsewhere; when a model has come with several, it stays as named. */
+  const PS_GPU = /\b(RTX\W*PRO\s?\d{4}|RTX\s?\d{4}(?:\s?Ti)?|GTX\s?\d{3,4}|RX\s?\d{3,4}(?:\s?XT)?)/i;
+  let psFamGpu = {}, psLabels = {};
+  function psParse(name){
+    const s = String(name || '').replace(/[™®]/g, '').replace(/\s+/g, ' ').trim();
+    const g = (s.match(PS_GPU) || [])[1];
+    const gpu = g ? g.toUpperCase().replace(/\W+/g, ' ').replace(/^(RTX|GTX|RX)\s?/, '$1 ')
+      .replace(/\s?TI$/, ' Ti').replace(/\s?XT$/, ' XT').replace(/\s+/g, ' ').trim() : '';
+    let fam = s.split(/\s[-–—|]\s/)[0].replace(/^novatech\s+/i, '')
+      .replace(/\s*\b(pre-?\s?built|gaming pc|desktop)\b.*$/i, '')
+      .replace(/\b(white|black|arctic|artic)\b/gi, '').replace(/[\s&,]+$/, '').replace(/\s+/g, ' ').trim();
+    if (!/[a-z]/i.test(fam)) fam = s;
+    fam = fam.replace(/^([A-Z])([A-Z]{3,})\b/, function(m, a, b){ return a + b.toLowerCase(); });
+    const apu = (s.match(/\bRyzen \d \d{4}G\b/i) || [])[0] || '';
+    return { s:s, fam:fam, gpu:gpu, apu:apu };
+  }
+  /* which cards each model has been sold with, across every order loaded */
+  function psIndex(orders){
+    psFamGpu = {}; psLabels = {};
+    orders.forEach(function(o){
+      (Array.isArray(o.items) ? o.items : []).forEach(function(i){
+        const p = psParse(i.name);
+        if (p.gpu) (psFamGpu[p.fam] = psFamGpu[p.fam] || {})[p.gpu] = 1;
+      });
+    });
+  }
+  function psProduct(name){
+    const key = String(name || '');
+    if (psLabels[key]) return psLabels[key];
+    const p = psParse(key);
+    let out = '';
+    if (!p.s) out = 'Other';
+    else if (/^phantom( 2(\.0)?)?$/i.test(p.fam)){
+      if (p.gpu === 'RX 580') out = 'Phantom · RX 580';
+      else if (p.gpu === 'RTX 3050') out = 'Phantom 2.0 · RTX 3050';
+      else if (p.apu) out = 'Phantom · ' + p.apu;
+      else if (!p.gpu && p.s === p.fam) out = /2/.test(p.fam) ? 'Phantom 2.0 · RTX 3050' : 'Phantom · RX 580';
+    }
+    if (!out){
+      let gpu = p.gpu;
+      if (!gpu && psFamGpu[p.fam]){ const g = Object.keys(psFamGpu[p.fam]); if (g.length === 1) gpu = g[0]; }
+      if (!gpu && p.apu) gpu = p.apu;
+      out = gpu && p.fam.toUpperCase().indexOf(gpu.toUpperCase()) < 0 ? p.fam + ' · ' + gpu : p.fam;
+    }
+    return (psLabels[key] = out);
+  }
+  function psPlat(o){ const s = psStores[o.store_id]; return s ? s.platform : 'other'; }
+  function psPlatInfo(k){ return PS_PLAT.find(function(p){ return p.k === k; }) || { k:k, n:'Other', c:'var(--muted)' }; }
+  function psVs(cur, prev, label){
+    if (!prev) return '';
+    const p = Math.round((cur - prev) / prev * 100);
+    const cls = p >= 5 ? 'up' : p <= -5 ? 'down' : 'flat';
+    return '<span class="br-vs ' + cls + '">' + (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + '%</span> ' + esc(label);
+  }
+  /* Monday of the week a day key falls in */
+  function psWeek(k){ const d = adDate(k); const back = (d.getDay() + 6) % 7; return adShift(k, -back); }
+  async function psOpen(){
+    if (!psOrders){ ['psKpis', 'psChart', 'psPlat', 'psProd', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = chSkel(); }); }
+    if (!psOrders || Date.now() - psAt > 5 * 60000) await psLoad();
+    psRender();
+  }
+  async function psLoad(){
+    const from = new Date(); from.setDate(from.getDate() - 400);
+    const res = await Promise.all([
+      sbSoft(sbAll(function(){ return SB.from('ss_orders').select('order_id,order_number,store_id,order_date,status,sales,units,items').gte('order_date', from.toISOString()).order('order_id'); })),
+      sbSoft(SB.from('ss_stores').select('store_id,name,platform')),
+      sbSoft(SB.from('ss_orders_state').select('last_ok_at,last_error,last_error_at,history_to,history_stop').limit(1))
+    ]);
+    const bad = res.find(function(r){ return r.error; });
+    psErr = bad ? (bad.error.message || String(bad.error)) : '';
+    psOrders = res[0].data || [];
+    psStores = {}; (res[1].data || []).forEach(function(s){ psStores[s.store_id] = s; });
+    psState = (res[2].data && res[2].data[0]) || null;
+    psOrders.forEach(function(o){ o._d = adDayKey(new Date(o.order_date)); o._p = psPlat(o); o._s = +o.sales || 0; });
+    psIndex(psOrders);
+    psAt = Date.now();
+  }
+  function psRender(){
+    const kp = document.getElementById('psKpis');
+    if (!kp || !psOrders) return;
+    if (psErr && !psOrders.length){
+      kp.innerHTML = '<div class="chart-empty">Couldn’t load the sales: ' + esc(psErr) + '</div>';
+      ['psChart', 'psPlat', 'psProd', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = ''; });
+      return;
+    }
+    const today = adDayKey(new Date());
+    const live = psOrders.filter(function(o){ return o.status !== 'cancelled' && PS_PLAT.some(function(p){ return p.k === o._p; }); });
+    const sum = function(from, to){
+      let s = 0, n = 0, u = 0;
+      live.forEach(function(o){ if (o._d >= from && o._d <= to){ s += o._s; n++; u += +o.units || 0; } });
+      return { s:s, n:n, u:u };
+    };
+    const first = live.reduce(function(m, o){ return !m || o._d < m ? o._d : m; }, null);
+    const tNow = sum(today, today);
+    const w = sum(adShift(today, -6), today), wPrev = sum(adShift(today, -13), adShift(today, -7));
+    const mStart = today.slice(0, 8) + '01';
+    const m = sum(mStart, today);
+    const lyStart = (+today.slice(0, 4) - 1) + mStart.slice(4), lyEnd = (+today.slice(0, 4) - 1) + today.slice(4);
+    const ly = first && first <= lyStart ? sum(lyStart, lyEnd) : null;
+    const monthName = adDate(today).toLocaleDateString(undefined, { month:'long' });
+    const y = sum(adShift(today, -364), today);
+    kp.innerHTML =
+      '<div class="br-kpi"><div class="br-kpi-l">Today, so far</div>' +
+        '<div class="br-kpi-v">' + adMoney(tNow.s) + '</div>' +
+        '<div class="br-kpi-s">' + CH.nf(tNow.n) + (tNow.n === 1 ? ' order' : ' orders') + ' · ' + CH.nf(tNow.u) + (tNow.u === 1 ? ' PC' : ' PCs') + '</div></div>' +
+      '<div class="br-kpi"><div class="br-kpi-l">Last 7 days</div>' +
+        '<div class="br-kpi-v">' + adMoney(w.s) + '</div>' +
+        '<div class="br-kpi-s">' + CH.nf(w.n) + ' orders' + (wPrev.s ? ' · ' + psVs(w.s, wPrev.s, 'vs the week before') : '') + '</div></div>' +
+      '<div class="br-kpi"><div class="br-kpi-l">' + esc(monthName) + ' so far</div>' +
+        '<div class="br-kpi-v">' + adMoney(m.s) + '</div>' +
+        '<div class="br-kpi-s">' + CH.nf(m.n) + ' orders' + (ly && ly.s ? ' · ' + psVs(m.s, ly.s, 'vs ' + monthName + ' last year') : '') + '</div></div>' +
+      '<div class="br-kpi"><div class="br-kpi-l">Last 12 months</div>' +
+        '<div class="br-kpi-v">' + adMoney(y.s) + '</div>' +
+        '<div class="br-kpi-s">' + CH.nf(y.n) + ' orders' + (y.n ? ' · ' + adMoney(y.s / y.n) + ' average order' : '') + '</div></div>';
+
+    const upd = document.getElementById('psUpd');
+    if (upd){
+      let t = psState && psState.last_ok_at ? 'Copied from ShipStation ' + brAgo(psState.last_ok_at) + '. ' : 'Not copied yet. ';
+      t += 'Sales are what customers paid less tax and shipping, before Amazon and Walmart fees. Cancelled orders don’t count.';
+      if (psState && psState.history_to) t += ' Older orders are still coming in (back to ' + adShort(String(psState.history_to).slice(0, 10)) + ' so far).';
+      if (psState && psState.last_error) t += ' The last copy failed ' + brAgo(psState.last_error_at) + ': ' + psState.last_error;
+      if (psErr) t += ' Some data didn’t load: ' + psErr;
+      upd.textContent = t;
+      upd.classList.toggle('bad', !!(psErr || (psState && psState.last_error)));
+    }
+
+    /* ---- sales per day (or per week for a year), stacked by platform ---- */
+    const span = parseInt(psRange, 10), weekly = span > 90;
+    const from = adShift(today, 1 - span);
+    const buckets = {}, order = [];
+    for (let k = weekly ? psWeek(from) : from; k <= today; k = adShift(k, weekly ? 7 : 1)){
+      buckets[k] = { k:k, v:{}, n:0 }; order.push(k);
+    }
+    live.forEach(function(o){
+      if (o._d < from || o._d > today) return;
+      const b = buckets[weekly ? psWeek(o._d) : o._d]; if (!b) return;
+      b.v[o._p] = (b.v[o._p] || 0) + o._s; b.n++;
+    });
+    const items = order.map(function(k){
+      const b = buckets[k];
+      const end = weekly ? adShift(k, 6) : k;
+      return { k:k, part: end >= today,
+        h: weekly ? 'Week of ' + adShort(k) + (end >= today ? ', so far' : '') : adFmtDay(k) + (k === today ? ', so far' : ''),
+        x: adShort(k), v: PS_PLAT.map(function(p){ return b.v[p.k] || 0; }), n: b.n,
+        t: PS_PLAT.reduce(function(a, p){ return a + (b.v[p.k] || 0); }, 0) };
+    });
+    psItems = items;
+    document.querySelectorAll('#psTabs .chart-tab').forEach(function(b){
+      const on = b.getAttribute('data-psr') === psRange;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const rng = sum(from, today);
+    const rngLabel = span === 365 ? 'the last 12 months' : 'the last ' + span + ' days';
+    document.getElementById('psChartTitle').textContent = weekly ? 'Sales per week' : 'Sales per day';
+    document.getElementById('psSub').textContent = adMoney(rng.s) + ' from ' + CH.nf(rng.n) + ' orders in ' + rngLabel;
+    document.getElementById('psLegend').innerHTML = PS_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
+    psPlot(document.getElementById('psChart'), items, weekly);
+
+    /* ---- by platform, for the chosen range ---- */
+    const pt = {};
+    PS_PLAT.forEach(function(p){ pt[p.k] = { s:0, n:0, u:0, c:0 }; });
+    psOrders.forEach(function(o){
+      if (o._d < from || o._d > today || !pt[o._p]) return;
+      if (o.status === 'cancelled'){ pt[o._p].c++; return; }
+      pt[o._p].s += o._s; pt[o._p].n++; pt[o._p].u += +o.units || 0;
+    });
+    document.getElementById('psPlatSub').textContent = 'In ' + rngLabel;
+    document.getElementById('psPlat').innerHTML =
+      '<div class="table-wrap stack-wrap"><table class="hist-table stack ps-tbl"><thead><tr>' +
+        '<th>Platform</th><th class="n">Sales</th><th class="n">Orders</th><th class="n">PCs</th><th class="n">Average order</th><th class="n">Share of sales</th><th class="n">Cancelled</th></tr></thead><tbody>' +
+      PS_PLAT.slice().sort(function(a, b){ return pt[b.k].s - pt[a.k].s; }).map(function(p){
+        const t = pt[p.k], share = rng.s ? t.s / rng.s * 100 : 0;
+        return '<tr><td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></td>' +
+          '<td class="n" data-l="Sales"><b>' + adMoney(t.s) + '</b></td>' +
+          '<td class="n" data-l="Orders">' + CH.nf(t.n) + '</td>' +
+          '<td class="n" data-l="PCs">' + CH.nf(t.u) + '</td>' +
+          '<td class="n" data-l="Average order">' + (t.n ? adMoney(t.s / t.n) : '—') + '</td>' +
+          '<td class="n" data-l="Share of sales"><span class="ps-share"><span class="ps-bar"><i style="width:' + share.toFixed(1) + '%;background:' + p.c + '"></i></span>' + Math.round(share) + '%</span></td>' +
+          '<td class="n" data-l="Cancelled">' + (t.c ? CH.nf(t.c) : '<span class="muted-sm">0</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    /* ---- top products, for the chosen range; an order's sales are shared out by item price ---- */
+    const prod = {};
+    live.forEach(function(o){
+      if (o._d < from || o._d > today) return;
+      const its = Array.isArray(o.items) ? o.items : [];
+      const gross = its.reduce(function(a, i){ return a + (+i.price || 0) * (+i.qty || 0); }, 0);
+      its.forEach(function(i){
+        const name = psProduct(i.name), q = +i.qty || 0;
+        const r = prod[name] || (prod[name] = { name:name, u:0, s:0, by:{} });
+        r.u += q; r.by[o._p] = (r.by[o._p] || 0) + q;
+        r.s += o._s * (gross ? (+i.price || 0) * q / gross : 1 / its.length);
+      });
+    });
+    const plist = Object.keys(prod).map(function(k){ return prod[k]; })
+      .filter(function(r){ return r.u > 0 || r.s >= 1; }).sort(function(a, b){ return b.s - a.s; });
+    document.getElementById('psProdSub').textContent = plist.length
+      ? 'In ' + rngLabel + ', by sales. The same build is grouped across platforms, whatever its listing is called.'
+      : '';
+    document.getElementById('psProd').innerHTML = plist.length
+      ? '<div class="table-wrap stack-wrap"><table class="hist-table stack ps-tbl ps-cut8"><thead><tr>' +
+          '<th>PC</th>' + PS_PLAT.map(function(p){ return '<th class="n">' + p.n + '</th>'; }).join('') +
+          '<th class="n">PCs sold</th><th class="n">Sales</th><th class="n">Average price</th></tr></thead><tbody>' +
+          plist.slice(0, 15).map(function(r){
+            return '<tr><td data-l="PC"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
+              PS_PLAT.map(function(p){ return '<td class="n" data-l="' + p.n + '">' + (r.by[p.k] ? CH.nf(r.by[p.k]) : '<span class="muted-sm">—</span>') + '</td>'; }).join('') +
+              '<td class="n" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b></td>' +
+              '<td class="n" data-l="Sales"><b>' + adMoney(r.s) + '</b></td>' +
+              '<td class="n" data-l="Average price">' + (r.u ? adMoney(r.s / r.u) : '—') + '</td></tr>';
+          }).join('') + '</tbody></table></div>'
+      : '<div class="chart-empty">No sales in this range</div>';
+
+    /* ---- the newest orders, cancelled ones included ---- */
+    const recent = psOrders.filter(function(o){ return PS_PLAT.some(function(p){ return p.k === o._p; }); })
+      .slice().sort(function(a, b){ return a.order_date < b.order_date ? 1 : -1; }).slice(0, 25);
+    document.getElementById('psOrders').innerHTML = recent.length
+      ? '<div class="table-wrap stack-wrap"><table class="hist-table stack ps-tbl ps-cut10"><thead><tr>' +
+          '<th>When</th><th>Platform</th><th>Order</th><th>PC</th><th class="n">Sales</th><th>Status</th></tr></thead><tbody>' +
+          recent.map(function(o){
+            const p = psPlatInfo(o._p), st = PS_STATUS[o.status] || ['neutral', String(o.status || '—').replace(/_/g, ' ')];
+            const pcs = (Array.isArray(o.items) ? o.items : []).map(function(i){ return (+i.qty > 1 ? i.qty + ' × ' : '') + psProduct(i.name); }).join(', ');
+            const when = new Date(o.order_date).toLocaleString(undefined, { timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+            return '<tr' + (o.status === 'cancelled' ? ' class="ps-off"' : '') + '><td data-l="When">' + esc(when) + '</td>' +
+              '<td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></td>' +
+              '<td data-l="Order">' + esc(o.order_number || '') + '</td>' +
+              '<td data-l="PC">' + esc(pcs || '—') + '</td>' +
+              '<td class="n" data-l="Sales">' + adMoney(o._s, true) + '</td>' +
+              '<td data-l="Status"><span class="ord-chip ' + st[0] + '">' + esc(st[1]) + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>'
+      : '<div class="chart-empty">No orders yet. The first copy from ShipStation arrives within 10 minutes.</div>';
+  }
+  /* stacked bars, one colour per platform */
+  function psPlot(host, items, weekly){
+    const n = items.length;
+    if (!n || !items.some(function(it){ return it.t; })){ host.innerHTML = '<div class="chart-empty">No sales in this range</div>'; return; }
+    const max = brNice(Math.max.apply(null, items.map(function(it){ return it.t; })) || 1);
+    const pct = function(v){ return (v / max * 100).toFixed(2) + '%'; };
+    const mid = Math.floor((n - 1) / 2);
+    host.innerHTML =
+      '<div class="br-plot ad-plot" role="img" aria-label="' + (weekly ? 'Sales per week' : 'Sales per day') + ' by platform, the tables below list them">' +
+        '<div class="br-cols">' +
+          '<div class="br-grid" style="bottom:100%"><span>' + adAxis(max) + '</span></div>' +
+          '<div class="br-grid" style="bottom:50%"><span>' + adAxis(max / 2) + '</span></div>' +
+          items.map(function(it, i){
+            return '<div class="br-col' + (it.part ? ' part' : '') + '" data-i="' + i + '">' +
+              PS_PLAT.map(function(p, j){ return { p:p, v:it.v[j] }; }).filter(function(s){ return s.v; }).reverse()
+                .map(function(s){ return '<div class="br-seg" style="height:' + pct(s.v) + ';background:' + s.p.c + '"></div>'; }).join('') +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="br-x"><span>' + esc(items[0].x) + '</span>' + (n > 2 ? '<span>' + esc(items[mid].x) + '</span>' : '') + '<span>' + esc(items[n - 1].x) + '</span></div>' +
+        '<div class="br-tip" hidden></div>' +
+      '</div>';
+  }
+  (function(){
+    const host = document.getElementById('psChart');
+    if (!host) return;
+    const hide = function(){
+      const tip = host.querySelector('.br-tip'); if (tip) tip.hidden = true;
+      host.querySelectorAll('.br-col.on').forEach(function(c){ c.classList.remove('on'); });
+    };
+    const show = function(e){
+      const cols = host.querySelector('.br-cols'), tip = host.querySelector('.br-tip');
+      if (!cols || !tip || !psItems.length) return;
+      const r = cols.getBoundingClientRect(), n = psItems.length;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
+      const it = psItems[i];
+      host.querySelectorAll('.br-col.on').forEach(function(c){ c.classList.remove('on'); });
+      const col = cols.querySelector('.br-col[data-i="' + i + '"]'); if (col) col.classList.add('on');
+      const row = function(label, val){ return '<div class="br-tip-r"><span>' + label + '</span>' + val + '</div>'; };
+      tip.innerHTML = '<div class="br-tip-h">' + esc(it.h) + '</div>' +
+        PS_PLAT.map(function(p, j){ return row('<i style="background:' + p.c + '"></i>' + p.n, '<b>' + adMoney(it.v[j]) + '</b>'); }).join('') +
+        row('Total', '<b>' + adMoney(it.t) + '</b>') +
+        row('Orders', '<b>' + CH.nf(it.n) + '</b>');
+      tip.hidden = false;
+      const w = tip.offsetWidth, cx = (i + 0.5) / n * r.width;
+      const plotW = cols.parentNode.clientWidth, off = cols.offsetLeft;
+      tip.style.left = Math.max(0, Math.min(plotW - w, off + cx - w / 2)) + 'px';
+    };
+    host.addEventListener('pointermove', show);
+    host.addEventListener('pointerdown', show);
+    host.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hide(); });
+    document.addEventListener('pointerdown', function(e){ if (!host.contains(e.target)) hide(); });
+  })();
+  document.getElementById('psTabs').addEventListener('click', function(e){
+    const b = e.target.closest('[data-psr]'); if (!b) return;
+    psRange = b.getAttribute('data-psr');
+    psRender();
   });
 
   /* ---- Home: builds over time + pipeline by stage ---- */
