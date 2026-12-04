@@ -6448,7 +6448,7 @@ window.ntBootSignIn = function(){
         <span class="rt-lbl">Retro</span>
         <span class="rt-track rr-track"><span class="rt-knob rr-knob"></span></span>
       </button>
-      <span class="version" id="version">v3.13.0</span>
+      <span class="version" id="version">v3.13.1</span>
     </div>
   </aside>
 
@@ -8653,7 +8653,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       ['navGov', 'tileGov', 'tabGov', 'homeGovTile'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       ['navBuildrate', 'tabMoreBuildrate'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       ['navAds', 'tabMoreAds'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
-      adCamps = null; adDaily = []; adOrders = []; adState = null; adAt = 0;
+      adCamps = null; adDaily = []; adOrders = []; adState = null; adCredits = []; adAt = 0;
       ['navSales', 'tabMoreSales'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       psOrders = null; psStores = {}; psState = null; psAt = 0;
       brPlat = null; brState = null; brHoursOk = false; brHours = null;
@@ -11999,7 +11999,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      aimed at, and the website orders each channel brought in. None of it is live from
      the ad platforms: a scheduled task on the owner's Mac reads every ad account about
      8:40 AM and 8:40 PM Eastern and writes ad_campaigns, ad_daily, ad_orders and
-     ad_state. Only people with Margins access can read those tables.
+     ad_state. ad_credits holds credit a platform gave us to spend on its ads, added
+     by hand when one arrives. Only people with Margins access can read those tables.
      Days are Eastern-time dates. A platform with no row for a day was not read that
      day, so it shows a dash, never $0. */
   const AD_PLAT = [
@@ -12014,7 +12015,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      their sales are the orders those platforms report. */
   const AD_CH = { meta:'Meta ads', google_ads:'Google ads', chatgpt:'ChatGPT ads', google_free:'Google free listings', social:'Social, not ads', email:'Email', direct:'Direct', other:'Other' };
   const AD_PAID = { meta:'meta', google_ads:'google', chatgpt:'chatgpt' };
-  let adCamps = null, adDaily = [], adOrders = [], adState = null, adErr = '', adAt = 0;
+  let adCamps = null, adDaily = [], adOrders = [], adState = null, adCredits = [], adErr = '', adAt = 0;
   let adRange = '14', adItems = [];
   const AD_FMT = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' });
   function adDayKey(d){ return AD_FMT.format(d); }
@@ -12041,12 +12042,23 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   }
   async function adLoad(){
     const from = adShift(adDayKey(new Date()), -70);
+    const cols = 'day,campaign_key,spend,impressions,clicks,conversions,conv_value';
     const res = await Promise.all([
       sbSoft(SB.from('ad_campaigns').select('*').order('sort')),
-      sbSoft(sbAll(function(){ return SB.from('ad_daily').select('day,campaign_key,spend,impressions,clicks,conversions,conv_value').gte('day', from).order('day').order('campaign_key'); })),
+      sbSoft(sbAll(function(){ return SB.from('ad_daily').select(cols).gte('day', from).order('day').order('campaign_key'); })),
       sbSoft(SB.from('ad_orders').select('*').gte('created_at', from).order('created_at', { ascending:false }).limit(500)),
-      sbSoft(SB.from('ad_state').select('last_run_at,last_run_note').limit(1))
+      sbSoft(SB.from('ad_state').select('last_run_at,last_run_note').limit(1)),
+      sbSoft(SB.from('ad_credits').select('platform,amount,starts,start_cash,expires').order('starts'))
     ]);
+    adCredits = res[4].data || [];
+    /* a credit that started before those 70 days still needs its platform's spend
+       from the day it started, to know how much of it was left when they begin */
+    let first = from;
+    adCredits.forEach(function(c){ if (c.starts && c.starts < first && (!c.expires || c.expires >= from)) first = c.starts; });
+    if (first < from && !res[1].error){
+      const more = await sbSoft(sbAll(function(){ return SB.from('ad_daily').select(cols).gte('day', first).lt('day', from).order('day').order('campaign_key'); }));
+      if (more.error) res.push(more); else res[1].data = (more.data || []).concat(res[1].data || []);
+    }
     const bad = res.find(function(r){ return r.error; });
     adErr = bad ? (bad.error.message || String(bad.error)) : '';
     adCamps = res[0].data || []; adDaily = res[1].data || []; adOrders = res[2].data || [];
@@ -12066,6 +12078,29 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (c.status === 'paused') return '<span class="ord-chip neutral">Paused</span>';
     return '<span class="ord-chip neutral">' + esc(c.status || '—') + '</span>';
   }
+  /* Ad credit. A platform can give us credit to spend on its ads, say as a reward
+     for spending a set amount on one day. What a credit pays for is not money out
+     of the bank, so every amount spent on this page leaves it out. The ad accounts
+     don't say which day's spend a credit paid for, so it is worked out here: from
+     the day it started, after the part of that day paid in cash (start_cash), each
+     day's spend on that platform draws it down until it runs out or expires. Adds
+     .credit to the platform's day totals in byDay. */
+  function adCreditUse(byDay, today){
+    const cents = function(v){ return Math.round(v * 100) / 100; };
+    adCredits.forEach(function(c){
+      if (!c.starts || !(+c.amount > 0)) return;
+      let left = cents(+c.amount);
+      const end = c.expires && c.expires < today ? c.expires : today;
+      for (let k = c.starts; k <= end && left > 0; k = adShift(k, 1)){
+        const p = byDay[k] && byDay[k][c.platform];
+        if (!p) continue;
+        const open = cents(p.spend - p.credit - (k === c.starts ? (+c.start_cash || 0) : 0));
+        if (open <= 0) continue;
+        const use = Math.min(open, left);
+        p.credit = cents(p.credit + use); left = cents(left - use);
+      }
+    });
+  }
   function adRender(){
     const kp = document.getElementById('adKpis');
     if (!kp || !adCamps) return;
@@ -12081,11 +12116,14 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     adDaily.forEach(function(r){
       const c = camp[r.campaign_key]; if (!c) return;
       const d = byDay[r.day] || (byDay[r.day] = {});
-      const p = d[c.platform] || (d[c.platform] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false });
+      const p = d[c.platform] || (d[c.platform] = { spend:0, credit:0, clicks:0, impr:0, conv:0, hasConv:false });
       p.spend += +r.spend || 0; p.clicks += +r.clicks || 0; p.impr += +r.impressions || 0;
       if (r.conversions != null){ p.conv += +r.conversions; p.hasConv = true; }
     });
-    const spendOn = function(k){ const d = byDay[k]; return d ? Object.keys(d).reduce(function(a, p){ return a + d[p].spend; }, 0) : 0; };
+    adCreditUse(byDay, today);
+    /* spent is real money: what the platform charged, less what ad credit paid for */
+    const cashOf = function(p){ return Math.max(0, Math.round((p.spend - p.credit) * 100) / 100); };
+    const spendOn = function(k){ const d = byDay[k]; return d ? Object.keys(d).reduce(function(a, p){ return a + cashOf(d[p]); }, 0) : 0; };
     const clicksOn = function(k){ const d = byDay[k]; return d ? Object.keys(d).reduce(function(a, p){ return a + d[p].clicks; }, 0) : 0; };
     const readOn = function(k){ return byDay[k] ? Object.keys(byDay[k]).length : 0; };
     const sumDays = function(f, from, to){ let s = 0; for (let k = from; k <= to; k = adShift(k, 1)) s += f(k); return s; };
@@ -12103,7 +12141,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       const d = byDay[k] || {};
       Object.keys(d).forEach(function(pk){
         const t = plat7[pk] || (plat7[pk] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 });
-        t.spend += d[pk].spend; t.clicks += d[pk].clicks; t.impr += d[pk].impr; t.days++;
+        t.spend += cashOf(d[pk]); t.clicks += d[pk].clicks; t.impr += d[pk].impr; t.days++;
         if (d[pk].hasConv){ t.conv += d[pk].conv; t.hasConv = true; }
       });
     }
@@ -12141,8 +12179,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     for (let k = adShift(today, 1 - span); k <= today; k = adShift(k, 1)){
       const d = byDay[k] || {};
       items.push({ k:k, h:adFmtDay(k) + (k === today ? ', so far' : ''), x:adShort(k), part:k === today, read:Object.keys(d).length,
-        v:AD_PLAT.map(function(p){ return d[p.k] ? d[p.k].spend : null; }),
-        t:Object.keys(d).reduce(function(a, pk){ return a + d[pk].spend; }, 0),
+        v:AD_PLAT.map(function(p){ return d[p.k] ? cashOf(d[p.k]) : null; }),
+        t:Object.keys(d).reduce(function(a, pk){ return a + cashOf(d[pk]); }, 0),
         c:Object.keys(d).reduce(function(a, pk){ return a + d[pk].clicks; }, 0) });
     }
     adItems = items;
@@ -12179,8 +12217,14 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       return '<div class="ad-grp"><h3 class="ad-grp-h"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></h3><div class="ad-grp-list">' +
         list.map(function(c){
           const dates = c.starts || c.ends ? (adShort(c.starts) || 'now') + (c.ends ? ' – ' + adShort(c.ends) : ', no end date') : '';
+          /* a platform's ad credit for a day comes off each campaign by its share of that day's spend */
           let spent7 = 0;
-          adDaily.forEach(function(r){ if (r.campaign_key === c.key && r.day >= wk0 && r.day <= today) spent7 += +r.spend || 0; });
+          adDaily.forEach(function(r){
+            if (r.campaign_key !== c.key || r.day < wk0 || r.day > today) return;
+            const s = +r.spend || 0, p = byDay[r.day] && byDay[r.day][c.platform];
+            spent7 += s - (p && p.credit && p.spend ? p.credit * s / p.spend : 0);
+          });
+          spent7 = Math.round(spent7 * 100) / 100;
           return '<div class="ad-camp">' +
             '<div class="ad-camp-top"><span class="ad-camp-n">' + esc(c.name) + '</span>' + adChip(c, today) + '</div>' +
             '<div class="ad-camp-m">' + (c.daily_budget != null ? '<b>' + adMoney(c.daily_budget) + '</b> a day' : '') +
