@@ -574,11 +574,14 @@ window.ntBootSignIn = function(){
     --hue-gov:oklch(0.595 0.129 266.0);          /* federal blue */
     --hue-build:oklch(0.595 0.112 195.0);        /* Build Rate, platform orders */
     --hue-ads:oklch(0.595 0.160 22.0);           /* Ads */
-    /* Ads chart: one colour per ad platform, equal lightness so none shouts */
-    --ad-meta:oklch(0.595 0.170 265.0); --ad-google:oklch(0.595 0.175 25.0); --ad-amazon:oklch(0.595 0.135 65.0);
-    --ad-walmart:oklch(0.595 0.110 215.0); --ad-chatgpt:oklch(0.595 0.130 155.0);
+    /* Ads chart: one colour per ad platform, equal lightness so none shouts. Neighbours in the
+       stack are hues a reader can tell apart, colour-blind readers included: Google's red leans
+       rose to clear Amazon's orange, ChatGPT's green leans yellow to clear Walmart's teal. */
+    --ad-meta:oklch(0.595 0.170 265.0); --ad-google:oklch(0.595 0.175 5.0); --ad-amazon:oklch(0.595 0.135 65.0);
+    --ad-walmart:oklch(0.595 0.110 215.0); --ad-chatgpt:oklch(0.595 0.150 145.0);
     --hue-sales:oklch(0.595 0.115 85.0);         /* Platform Sales */
     --ps-web:oklch(0.595 0.150 300.0);           /* website orders on the Platform Sales chart */
+    --ps-temu:oklch(0.595 0.175 5.0);            /* Temu orders there: rose, because Amazon already has the orange */
   }
   @media (pointer:coarse){ :root{ --h-xs:40px; --h-sm:40px; --h-md:44px; --h-lg:44px; } }
   :root[data-demo]{ --dock:calc(76px + var(--demo-bar, 44px) + env(safe-area-inset-bottom)); }
@@ -631,7 +634,7 @@ window.ntBootSignIn = function(){
     --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
     --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
     --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
-    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0);
+    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 5.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.150 145.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0); --ps-temu:oklch(0.650 0.165 5.0);
     --ring:0 0 0 2px rgba(35,131,226,.45);
   }
   @media (prefers-color-scheme:dark){
@@ -682,7 +685,7 @@ window.ntBootSignIn = function(){
       --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
       --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
       --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
-    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 25.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.130 155.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0);
+    --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 5.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.150 145.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0); --ps-temu:oklch(0.650 0.165 5.0);
       --ring:0 0 0 2px rgba(35,131,226,.45);
     }
   }
@@ -3704,11 +3707,22 @@ window.ntBootSignIn = function(){
   .ad-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
   .ad-name{ display:inline-flex; align-items:center; gap:var(--s2); font-weight:600; }
   .ad-plot{ padding-left:34px; }
-  .ad-plot .br-col{ gap:1px; }
+  /* bars stay slim however few days are shown; 2px of the card separates the platforms in a stack,
+     drawn inside each segment so the stack's height stays true */
+  .ad-plot .br-cols{ border-bottom:1px solid var(--line); }
+  .ad-plot .br-col{ align-items:center; }
+  .ad-plot .br-seg{ width:100%; max-width:24px; }
+  .ad-plot .br-seg + .br-seg{ box-sizing:border-box; border-top:2px solid var(--paper); }
+  .ad-plot .br-col > .br-seg:first-child{ border-radius:4px 4px 0 0; }
+  .ad-plot .br-grid{ border-top-style:solid; }
+  /* a date label sits centred under its own bar, wider than the bar if it has to be */
+  .ad-plot .br-x{ gap:2px; }
+  .ad-plot .br-x span{ flex:1 1 0; min-width:0; display:flex; justify-content:center; white-space:nowrap; }
   .ad-tbl td.n, .ad-tbl th.n{ text-align:right; font-variant-numeric:tabular-nums; }
   .ad-tbl td.n b{ font-weight:600; }
   .ad-grp + .ad-grp{ margin-top:var(--s5); padding-top:var(--s5); border-top:1px solid var(--line); }
-  .ad-grp-h{ margin:0 0 var(--s3); font-size:13.5px; font-weight:600; }
+  .ad-grp-h{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px var(--s3); margin:0 0 var(--s3); font-size:13.5px; font-weight:600; }
+  .ad-grp-h .muted-sm{ font-weight:400; font-variant-numeric:tabular-nums; }
   .ad-grp-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:var(--s3); }
   .ad-camp{ min-width:0; padding:var(--s3) var(--s4); border:1px solid var(--line); border-radius:var(--r-md); background:var(--paper); }
   .ad-camp-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s3); }
@@ -3716,6 +3730,13 @@ window.ntBootSignIn = function(){
   .ad-camp-n{ min-width:0; font-size:13.5px; font-weight:600; }
   .ad-camp-m{ display:flex; flex-wrap:wrap; gap:2px var(--s3); margin-top:var(--s1); font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .ad-camp-m b{ color:var(--ink); font-weight:600; }
+  /* a campaign's numbers for the period: value over label, between two hairlines */
+  .ad-camp-s{ display:flex; flex-wrap:wrap; gap:var(--s2) var(--s5); margin-top:var(--s3); padding:var(--s2) 0; border-block:1px solid var(--line); }
+  .ad-camp-s div{ display:flex; flex-direction:column; min-width:0; }
+  .ad-camp-s b{ font-family:var(--font-num); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .ad-camp-s span{ font-size:11.5px; color:var(--muted); }
+  /* what isn't running steps back */
+  .ad-camp.off .ad-camp-n, .ad-camp.off .ad-camp-t{ color:var(--muted); }
   .ad-camp-t{ margin:var(--s2) 0 0; font-size:13px; line-height:1.45; }
   .ad-camp-t .muted-sm{ display:block; font-size:11.5px; }
   .ad-camp-x{ margin:var(--s2) 0 0; font-size:12.5px; line-height:1.45; color:var(--muted); }
@@ -3729,14 +3750,54 @@ window.ntBootSignIn = function(){
   .ps-tbl td.n b{ font-weight:600; }
   .ps-share{ display:inline-flex; align-items:center; justify-content:flex-end; gap:var(--s2); }
   .ps-bar{ width:64px; height:6px; border-radius:3px; overflow:hidden; background:color-mix(in oklch, var(--ink) 8%, transparent); }
-  .ps-bar i{ display:block; height:100%; border-radius:3px; }
+  .ps-bar i{ display:block; height:100%; border-radius:3px; background:color-mix(in oklch, var(--ink) 38%, transparent); }
   .ps-prod{ font-weight:600; }
-  .ps-tbl tr.ps-off td{ color:var(--muted); }
+  /* a product's name opens its orders, so it reads as a link */
+  button.ps-prod{ display:inline-block; min-height:0; padding:0; border:0; border-radius:2px; background:none; color:inherit; font-size:inherit; text-align:inherit;
+    text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
+  button.ps-prod:hover{ text-decoration-color:currentColor; }
+  .ps-tbl tr.ps-off td, .ad-tbl tr.ps-off td{ color:var(--muted); }
   @media (max-width:700px){
     #psKpis.br-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4) var(--s3); }
     #psKpis .br-kpi-v{ font-size:26px; }
-    /* a phone gets the top 8 products and the newest 10 orders; stacked cards run long */
-    .ps-cut8 tbody tr:nth-child(n+9), .ps-cut10 tbody tr:nth-child(n+11){ display:none; }
+  }
+  /* ---- Ads and Platform Sales: one filter row that everything under it follows, and their lists ---- */
+  .rp-filter{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); margin-bottom:var(--s4); }
+  .rp-filter .ord-chips{ margin:0; }
+  #toolSales .chart-head .chart-kpi{ flex:1 1 320px; }   /* the words wrap; the switch keeps the corner */
+  .rp-filter select, .rp-bar select{ width:auto; }
+  .rp-bar{ margin-bottom:var(--s3); }
+  .mg-pill .ad-dot{ margin-right:6px; }
+  .rp-card{ scroll-margin-top:80px; }   /* clears the sticky top bar when a product jumps to its orders */
+  .ps-w, .ps-mix{ display:none; }       /* wording, and the platform split in words, that only the narrower layouts need */
+  .ps-mix{ font-size:11.5px; font-weight:400; color:var(--muted); white-space:normal; }
+  /* a list that grows with Show more scrolls with the page, not inside a box */
+  .table-wrap.rp-flow{ max-height:none; }
+  .rp-rows td.c-main{ white-space:normal; }   /* a long PC name wraps before the table has to scroll sideways */
+  /* below a wide screen a product's platform columns fold into one line under its name */
+  @media (max-width:1280px){ .hist-table.stack.ps-prods .ps-by{ display:none; } .ps-prods .ps-mix{ display:block; } }
+  @media (max-width:1100px){
+    /* tablets and phones: an order or a product is two or three short lines, not a table row */
+    .table-wrap.rp-flow{ border:none; border-radius:0; overflow:visible; background:none; }
+    .hist-table.rp-rows, .hist-table.rp-rows tbody{ display:block; }
+    .hist-table.rp-rows thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    .hist-table.stack.rp-rows tr{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px var(--s2); padding:10px 12px; margin-bottom:var(--s2);
+      border:1px solid var(--line); border-radius:var(--r-md); background:var(--paper); white-space:normal; }
+    .hist-table.stack.rp-rows td{ display:block; padding:0; border:none; text-align:left; min-width:0; }
+    .hist-table.stack.rp-rows td::before{ content:none; }
+    .hist-table.stack.rp-rows td.c-main{ grid-area:1 / 1 / auto / 3; font-weight:600; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hist-table.stack.rp-rows td.c-amt{ grid-area:1 / 3; text-align:right; font-weight:600; }
+    .hist-table.stack.rp-rows td.c-a{ grid-area:2 / 1; }
+    .hist-table.stack.rp-rows td.c-b{ grid-area:2 / 2; align-self:center; color:var(--muted); }
+    .hist-table.stack.rp-rows td.c-tag{ grid-area:2 / 3; text-align:right; }
+    .hist-table.stack.rp-rows td.c-sub{ grid-area:3 / 1 / auto / -1; color:var(--faint); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hist-table.stack.rp-rows .ps-w{ display:inline; font-weight:400; }
+    .hist-table.stack.ps-prods td.c-main{ overflow:visible; white-space:normal; }   /* a product's name and its split wrap */
+  }
+  @media (max-width:700px){
+    /* the sort menu and the month picker take a full row under what they sit with */
+    .rp-bar select{ grid-column:1 / -1; }
+    .rp-bar select, .rp-filter select{ width:100%; }
   }
   .ch-skel{ width:100%; padding:var(--s4) 0; }
   .pipe-bar{ display:flex; height:12px; border-radius:var(--r-pill); overflow:hidden; background:var(--soft); margin-top:var(--s4); gap:2px; }
@@ -6031,7 +6092,7 @@ window.ntBootSignIn = function(){
 
       --hue-orders:#00e5ff; --hue-inventory:#ffd23f; --hue-timeclock:#ff10f0; --hue-margins:#ff8a3d;
       --hue-billing:#2bffa8; --hue-admin:#c0c0c0; --hue-rma:#1a8cff; --hue-gov:#7aa7ff; --hue-build:#3dffe0; --hue-ads:#ff5470;
-      --ad-meta:#7a8cff; --ad-google:#ff5470; --ad-amazon:#ffb13d; --ad-walmart:#3dc8ff; --ad-chatgpt:#3dffa0; --hue-sales:#ffc94d; --ps-web:#c77dff;
+      --ad-meta:#7a8cff; --ad-google:#ff5470; --ad-amazon:#ffb13d; --ad-walmart:#3dc8ff; --ad-chatgpt:#3dffa0; --hue-sales:#ffc94d; --ps-web:#c77dff; --ps-temu:#ff5470;
 
       --dk-rim-top:rgba(0,229,255,.42); --dk-rim-bot:rgba(255,16,240,.3); --dk-bg:rgba(20,16,44,.9);
       --dk-solid:#16122e; --dk-line:rgba(0,229,255,.14); --dk-pill:rgba(255,42,138,.28); --dk-pill-drag:rgba(255,42,138,.4);
@@ -6448,7 +6509,7 @@ window.ntBootSignIn = function(){
         <span class="rt-lbl">Retro</span>
         <span class="rt-track rr-track"><span class="rt-knob rr-knob"></span></span>
       </button>
-      <span class="version" id="version">v3.13.1</span>
+      <span class="version" id="version">v3.14.0</span>
     </div>
   </aside>
 
@@ -7119,17 +7180,21 @@ window.ntBootSignIn = function(){
       <p class="muted-sm br-note" id="adUpd"></p>
     </section>
 
+    <!-- the period and the platform: every card below follows them; the numbers above don't -->
+    <div class="rp-filter">
+      <div class="chart-tabs" id="adTabs">
+        <button type="button" class="chart-tab" data-adr="7" aria-pressed="false" title="7 days">7D</button>
+        <button type="button" class="chart-tab" data-adr="14" aria-pressed="false" title="14 days">14D</button>
+        <button type="button" class="chart-tab" data-adr="30" aria-pressed="false" title="30 days">30D</button>
+        <button type="button" class="chart-tab" data-adr="60" aria-pressed="false" title="60 days">60D</button>
+      </div>
+      <div class="ord-chips" id="adPlatChips"></div>
+    </div>
+
     <section class="card chart-card" style="margin-bottom:var(--s5);">
-      <div class="chart-head">
-        <div class="chart-kpi">
-          <h2 class="card-title">Spend per day</h2>
-          <div class="chart-sub" id="adSub"></div>
-        </div>
-        <div class="chart-tabs" id="adTabs">
-          <button type="button" class="chart-tab" data-adr="14" aria-pressed="false" title="14 days">14D</button>
-          <button type="button" class="chart-tab" data-adr="30" aria-pressed="false" title="30 days">30D</button>
-          <button type="button" class="chart-tab" data-adr="60" aria-pressed="false" title="60 days">60D</button>
-        </div>
+      <div class="chart-kpi">
+        <h2 class="card-title">Spend per day</h2>
+        <div class="chart-sub" id="adSub"></div>
       </div>
       <div class="br-legend" id="adLegend"></div>
       <div id="adChart"></div>
@@ -7137,20 +7202,32 @@ window.ntBootSignIn = function(){
 
     <section class="card">
       <div class="chart-kpi" style="margin-bottom:var(--s3);">
-        <h2 class="card-title">By platform, last 7 days</h2>
-        <div class="chart-sub">Sales for Meta, Google and ChatGPT are website orders that came from their ads. Amazon and Walmart sell on their own sites, so theirs are the orders those platforms credit to their ads.</div>
+        <h2 class="card-title">By platform</h2>
+        <div class="chart-sub" id="adPlatSub"></div>
       </div>
       <div id="adPlat"></div>
     </section>
 
     <section class="card">
-      <h2 class="card-title">What’s running</h2>
-      <p class="muted-sm" style="margin:0 0 var(--s4);">Every campaign: its daily budget, its dates, who it is aimed at and where the clicks go</p>
+      <h2 class="card-title">Campaigns</h2>
+      <div class="ord-bar rp-bar">
+        <div class="ord-bar-l">
+          <input id="adCampSearch" type="text" placeholder="Search campaigns: name, who it’s aimed at, where clicks go, notes" aria-label="Search campaigns" autocapitalize="off" autocorrect="off" enterkeyhint="search">
+        </div>
+      </div>
+      <div class="ord-chips" id="adCampChips"></div>
+      <p class="muted-sm" style="margin:0 0 var(--s4);" id="adCampSub"></p>
       <div id="adCamps"></div>
     </section>
 
     <section class="card">
       <h2 class="card-title">Website orders and where they came from</h2>
+      <div class="ord-bar rp-bar">
+        <div class="ord-bar-l">
+          <input id="adOrdSearch" type="text" placeholder="Search order number or PC" aria-label="Search website orders" autocapitalize="off" autocorrect="off" enterkeyhint="search">
+        </div>
+      </div>
+      <div class="ord-chips" id="adOrdChips"></div>
       <p class="muted-sm" style="margin:0 0 var(--s3);" id="adOrdSub"></p>
       <div id="adOrders"></div>
     </section>
@@ -7161,7 +7238,7 @@ window.ntBootSignIn = function(){
       <div class="brand page-brand">
         <div>
           <h1>Platform Sales</h1>
-          <p class="tagline">Every Amazon, Walmart and website order, copied from ShipStation every 10 minutes</p>
+          <p class="tagline">Every Amazon, Walmart, Temu and website order, copied from ShipStation every 10 minutes</p>
         </div>
       </div>
     </header>
@@ -7171,17 +7248,22 @@ window.ntBootSignIn = function(){
       <p class="muted-sm br-note" id="psUpd"></p>
     </section>
 
+    <!-- the period and the platform: every card below follows them; the numbers above don't -->
+    <div class="rp-filter">
+      <div class="chart-tabs" id="psTabs">
+        <button type="button" class="chart-tab" data-psr="7" aria-pressed="false" title="7 days">7D</button>
+        <button type="button" class="chart-tab" data-psr="30" aria-pressed="false" title="30 days">30D</button>
+        <button type="button" class="chart-tab" data-psr="90" aria-pressed="false" title="90 days">90D</button>
+        <button type="button" class="chart-tab" data-psr="365" aria-pressed="false" title="12 months, by week">12M</button>
+      </div>
+      <select id="psMonth" class="sel-sm" aria-label="Or pick a month"><option value="">Month…</option></select>
+      <div class="ord-chips" id="psPlatChips"></div>
+    </div>
+
     <section class="card chart-card" style="margin-bottom:var(--s5);">
-      <div class="chart-head">
-        <div class="chart-kpi">
-          <h2 class="card-title" id="psChartTitle">Sales per day</h2>
-          <div class="chart-sub" id="psSub"></div>
-        </div>
-        <div class="chart-tabs" id="psTabs">
-          <button type="button" class="chart-tab" data-psr="30" aria-pressed="false" title="30 days">30D</button>
-          <button type="button" class="chart-tab" data-psr="90" aria-pressed="false" title="90 days">90D</button>
-          <button type="button" class="chart-tab" data-psr="365" aria-pressed="false" title="12 months, by week">12M</button>
-        </div>
+      <div class="chart-kpi">
+        <h2 class="card-title" id="psChartTitle">Sales per day</h2>
+        <div class="chart-sub" id="psSub"></div>
       </div>
       <div class="br-legend" id="psLegend"></div>
       <div id="psChart"></div>
@@ -7196,16 +7278,35 @@ window.ntBootSignIn = function(){
     </section>
 
     <section class="card">
-      <div class="chart-kpi" style="margin-bottom:var(--s3);">
-        <h2 class="card-title">Top products</h2>
-        <div class="chart-sub" id="psProdSub"></div>
+      <div class="chart-head" style="margin-bottom:var(--s3);">
+        <div class="chart-kpi">
+          <h2 class="card-title">Top products</h2>
+          <div class="chart-sub" id="psProdSub"></div>
+        </div>
+        <div class="chart-tabs" id="psProdBy">
+          <button type="button" class="chart-tab" data-psby="s" aria-pressed="false" title="Rank and split by sales">$ Sales</button>
+          <button type="button" class="chart-tab" data-psby="u" aria-pressed="false" title="Rank and split by PCs sold">Units</button>
+        </div>
       </div>
       <div id="psProd"></div>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">Recent orders</h2>
-      <p class="muted-sm" style="margin:0 0 var(--s3);">The newest 25, cancelled ones included. Times are Eastern.</p>
+    <section class="card rp-card" id="psOrdCard">
+      <h2 class="card-title">Orders</h2>
+      <div class="ord-bar rp-bar">
+        <div class="ord-bar-l">
+          <input id="psSearch" type="text" placeholder="Search order number, PC, listing name or SKU" aria-label="Search orders" autocapitalize="off" autocorrect="off" enterkeyhint="search">
+        </div>
+        <div class="ord-bar-r">
+          <select id="psSort" aria-label="Sort">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="big">Biggest first</option>
+          </select>
+        </div>
+      </div>
+      <div class="ord-chips" id="psStatChips"></div>
+      <p class="muted-sm" style="margin:0 0 var(--s3);" id="psOrdNote"></p>
       <div id="psOrders"></div>
     </section>
   </div><!-- /toolSales -->
@@ -11618,7 +11719,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* ================= BUILD RATE =================
      PCs built per week or day, for every employee. Dashboard builds are units
      marked built here, the same dates the Home charts count. Platform builds are
-     the units on ShipStation marketplace orders (Amazon, Walmart, Shopify), counted
+     the units on ShipStation marketplace orders (Amazon, Walmart, Temu, Shopify), counted
      on the day they shipped; a database job copies those from ShipStation every 10
      minutes. Labels made by hand in ShipStation are left out: those are mostly B2B
      batches, which the dashboard already counts. Workdays are Monday to Friday.
@@ -11823,7 +11924,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
 
     /* ---- where the numbers come from, and whether they are fresh ---- */
     const note = document.getElementById('brNote');
-    let txt = 'Dashboard: units marked built. Platform: Amazon, Walmart and Shopify orders shipped through ShipStation, counted on the day they shipped. Labels made by hand in ShipStation are not counted, since those are mostly B2B batches the dashboard already counts. ';
+    let txt = 'Dashboard: units marked built. Platform: Amazon, Walmart, Temu and Shopify orders shipped through ShipStation, counted on the day they shipped. Labels made by hand in ShipStation are not counted, since those are mostly B2B batches the dashboard already counts. ';
     if (hoursLine) txt += 'PCs per 8 hours: everything built in a two-week pay period against the hours logged in Timeclock for it; a hollow dot means some people have not logged their hours yet. ';
     let bad = false;
     if (brErr){ txt += 'Platform numbers are not connected yet.'; bad = true; }
@@ -12015,8 +12116,13 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      their sales are the orders those platforms report. */
   const AD_CH = { meta:'Meta ads', google_ads:'Google ads', chatgpt:'ChatGPT ads', google_free:'Google free listings', social:'Social, not ads', email:'Email', direct:'Direct', other:'Other' };
   const AD_PAID = { meta:'meta', google_ads:'google', chatgpt:'chatgpt' };
+  function adOwnSite(pk){ return pk === 'amazon' || pk === 'walmart'; }
   let adCamps = null, adDaily = [], adOrders = [], adState = null, adCredits = [], adErr = '', adAt = 0;
   let adRange = '14', adItems = [];
+  /* What the cards under the top one are narrowed to: adRange days back and adOnly, one
+     platform ('' is all). Then the lists' own controls: the campaigns' search and status,
+     and the website orders' search, channel and length. */
+  let adOnly = '', adDrawn = AD_PLAT, adCampQ = '', adCampStat = '', adOrdQ = '', adOrdCh = '', adOrdShow = 25;
   const AD_FMT = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' });
   function adDayKey(d){ return AD_FMT.format(d); }
   /* a YYYY-MM-DD key as a local date at noon, so no time zone moves it a day */
@@ -12068,6 +12174,13 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* is a campaign spending today? */
   function adLive(c, today){
     return c.status === 'on' && (!c.starts || c.starts <= today) && (!c.ends || c.ends >= today);
+  }
+  /* where a campaign stands today, in the order the page lists them: what is running comes first */
+  const AD_STATS = [['on', 'Running'], ['soon', 'Starting soon'], ['review', 'Waiting on approval'], ['paused', 'Paused'], ['ended', 'Ended']];
+  function adStat(c, today){
+    if (c.ends && c.ends < today) return 'ended';
+    if (c.status === 'scheduled' || (c.status === 'on' && c.starts && c.starts > today)) return 'soon';
+    return c.status || '';
   }
   function adChip(c, today){
     if (c.ends && c.ends < today) return '<span class="ord-chip neutral">Ended ' + esc(adShort(c.ends)) + '</span>';
@@ -12130,24 +12243,27 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const budgetNow = adCamps.filter(function(c){ return adLive(c, today); }).reduce(function(a, c){ return a + (+c.daily_budget || 0); }, 0);
     const onCount = adCamps.filter(function(c){ return adLive(c, today); }).length;
 
-    /* sales from ads, last 7 days: website orders from an ad channel, plus the
-       orders Amazon and Walmart report for their own ads */
+    /* Each platform's totals and its sales from ads since a day: website orders from an ad
+       channel, plus the orders Amazon and Walmart report for their own ads. The top card
+       reads the last 7 days, the table further down the chosen period. */
     const ordDay = function(o){ return adDayKey(new Date(o.created_at)); };
-    const webSales = {}; AD_PLAT.forEach(function(p){ webSales[p.k] = 0; });
-    adOrders.forEach(function(o){ const k = ordDay(o); if (k >= wk0 && k <= today && AD_PAID[o.channel]) webSales[AD_PAID[o.channel]]++; });
-    const plat7 = {};
-    AD_PLAT.forEach(function(p){ plat7[p.k] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 }; });
-    for (let k = wk0; k <= today; k = adShift(k, 1)){
-      const d = byDay[k] || {};
-      Object.keys(d).forEach(function(pk){
-        const t = plat7[pk] || (plat7[pk] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 });
-        t.spend += cashOf(d[pk]); t.clicks += d[pk].clicks; t.impr += d[pk].impr; t.days++;
-        if (d[pk].hasConv){ t.conv += d[pk].conv; t.hasConv = true; }
-      });
-    }
-    const salesFor = function(pk){ return (pk === 'amazon' || pk === 'walmart') ? (plat7[pk].hasConv ? plat7[pk].conv : null) : webSales[pk]; };
+    const totals = function(from){
+      const web = {}, plat = {};
+      AD_PLAT.forEach(function(p){ web[p.k] = 0; plat[p.k] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 }; });
+      adOrders.forEach(function(o){ const k = ordDay(o); if (k >= from && k <= today && AD_PAID[o.channel]) web[AD_PAID[o.channel]]++; });
+      for (let k = from; k <= today; k = adShift(k, 1)){
+        const d = byDay[k] || {};
+        Object.keys(d).forEach(function(pk){
+          const t = plat[pk] || (plat[pk] = { spend:0, clicks:0, impr:0, conv:0, hasConv:false, days:0 });
+          t.spend += cashOf(d[pk]); t.clicks += d[pk].clicks; t.impr += d[pk].impr; t.days++;
+          if (d[pk].hasConv){ t.conv += d[pk].conv; t.hasConv = true; }
+        });
+      }
+      return { plat:plat, sales:function(pk){ return adOwnSite(pk) ? (plat[pk].hasConv ? plat[pk].conv : null) : web[pk]; } };
+    };
+    const wk = totals(wk0);
     const spend7 = sumDays(spendOn, wk0, today), clicks7 = sumDays(clicksOn, wk0, today);
-    const sales7 = AD_PLAT.reduce(function(a, p){ return a + (salesFor(p.k) || 0); }, 0);
+    const sales7 = AD_PLAT.reduce(function(a, p){ return a + (wk.sales(p.k) || 0); }, 0);
 
     kp.innerHTML =
       '<div class="br-kpi"><div class="br-kpi-l">Today, so far</div>' +
@@ -12173,34 +12289,39 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       upd.classList.toggle('bad', !!adErr);
     }
 
+    /* ---- the filter row: a period and a platform, which every card below follows ---- */
+    const span = parseInt(adRange, 10) || 14, from = adShift(today, 1 - span);
+    const only = adOnly ? adPlat(adOnly) : null;
+    adDrawn = only ? [only] : AD_PLAT;
+    rpTabs('adTabs', 'data-adr', adRange);
+    rpChips('adPlatChips', 'data-adplat', [['', 'All platforms']].concat(AD_PLAT.map(function(p){ return [p.k, p.n, null, p.c]; })), adOnly);
+
     /* ---- spend per day, stacked by platform ---- */
-    const span = parseInt(adRange, 10);
     const items = [];
-    for (let k = adShift(today, 1 - span); k <= today; k = adShift(k, 1)){
+    for (let k = from; k <= today; k = adShift(k, 1)){
       const d = byDay[k] || {};
-      items.push({ k:k, h:adFmtDay(k) + (k === today ? ', so far' : ''), x:adShort(k), part:k === today, read:Object.keys(d).length,
-        v:AD_PLAT.map(function(p){ return d[p.k] ? cashOf(d[p.k]) : null; }),
-        t:Object.keys(d).reduce(function(a, pk){ return a + cashOf(d[pk]); }, 0),
-        c:Object.keys(d).reduce(function(a, pk){ return a + d[pk].clicks; }, 0) });
+      items.push({ k:k, h:adFmtDay(k) + (k === today ? ', so far' : ''), x:adShort(k), part:k === today,
+        v:adDrawn.map(function(p){ return d[p.k] ? cashOf(d[p.k]) : null; }),
+        t:adDrawn.reduce(function(a, p){ return a + (d[p.k] ? cashOf(d[p.k]) : 0); }, 0),
+        c:adDrawn.reduce(function(a, p){ return a + (d[p.k] ? d[p.k].clicks : 0); }, 0) });
     }
     adItems = items;
-    document.querySelectorAll('#adTabs .chart-tab').forEach(function(b){
-      const on = b.getAttribute('data-adr') === adRange;
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
     const shown = items.reduce(function(a, it){ return a + it.t; }, 0);
-    document.getElementById('adSub').textContent = adMoney(shown) + ' spent in the last ' + span + ' days';
-    document.getElementById('adLegend').innerHTML = AD_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
+    document.getElementById('adSub').textContent = adMoney(shown) + ' spent' + (only ? ' on ' + only.n : '') + ' in the last ' + span + ' days';
+    /* one platform needs no legend: the line above names it */
+    document.getElementById('adLegend').innerHTML = only ? '' : AD_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
     adPlot(document.getElementById('adChart'), items);
 
-    /* ---- by platform, last 7 days ---- */
+    /* ---- by platform, for the chosen period: always all of them, the others dimmed when one is picked ---- */
+    const pp = totals(from);
     const budgetOf = function(pk){ return adCamps.filter(function(c){ return c.platform === pk && adLive(c, today); }).reduce(function(a, c){ return a + (+c.daily_budget || 0); }, 0); };
+    document.getElementById('adPlatSub').textContent = 'In the last ' + span + ' days. Sales for Meta, Google and ChatGPT are website orders that came from their ads. Amazon and Walmart sell on their own sites, so theirs are the orders those platforms credit to their ads.';
     document.getElementById('adPlat').innerHTML =
       '<div class="table-wrap stack-wrap"><table class="hist-table stack ad-tbl"><thead><tr>' +
         '<th>Platform</th><th class="n">Budget a day</th><th class="n">Spent</th><th class="n">Clicks</th><th class="n">Per click</th><th class="n">Sales</th><th class="n">Ads per sale</th></tr></thead><tbody>' +
       AD_PLAT.map(function(p){
-        const t = plat7[p.k], s = salesFor(p.k), b = budgetOf(p.k);
-        return '<tr><td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span>' +
+        const t = pp.plat[p.k], s = pp.sales(p.k), b = budgetOf(p.k);
+        return '<tr' + (only && p.k !== adOnly ? ' class="ps-off"' : '') + '><td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span>' +
             (t.days ? '' : ' <span class="muted-sm">not read yet</span>') + '</td>' +
           '<td class="n" data-l="Budget a day">' + (b ? adMoney(b) : '<span class="muted-sm">off</span>') + '</td>' +
           '<td class="n" data-l="Spent">' + (t.days ? '<b>' + adMoney(t.spend, true) + '</b>' : '—') + '</td>' +
@@ -12210,52 +12331,85 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<td class="n" data-l="Ads per sale">' + (s ? adMoney(t.spend / s) : t.spend ? '<span class="muted-sm">no sale yet</span>' : '—') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
 
-    /* ---- what's running: every campaign, by platform ---- */
-    document.getElementById('adCamps').innerHTML = adCamps.length ? AD_PLAT.map(function(p){
-      const list = adCamps.filter(function(c){ return c.platform === p.k; });
+    /* ---- campaigns, by platform, what is running first; the chips and the search narrow them ---- */
+    /* each campaign's totals for the period; a platform's ad credit for a day comes off each
+       campaign by its share of that day's spend */
+    const cs = {};
+    adDaily.forEach(function(r){
+      if (r.day < from || r.day > today) return;
+      const c = camp[r.campaign_key], s = +r.spend || 0, p = c && byDay[r.day] && byDay[r.day][c.platform];
+      const t = cs[r.campaign_key] || (cs[r.campaign_key] = { spend:0, clicks:0, conv:null });
+      t.spend += s - (p && p.credit && p.spend ? p.credit * s / p.spend : 0); t.clicks += +r.clicks || 0;
+      if (r.conversions != null) t.conv = (t.conv || 0) + +r.conversions;
+    });
+    Object.keys(cs).forEach(function(k){ cs[k].spend = Math.round(cs[k].spend * 100) / 100; });
+    const cq = adCampQ.trim().toLowerCase();
+    const cpool = adCamps.filter(function(c){
+      return (!only || c.platform === adOnly) &&
+        (!cq || [c.name, c.targeting, c.landing, c.notes, adPlat(c.platform).n].join(' ').toLowerCase().indexOf(cq) >= 0);
+    });
+    const sn = {};
+    cpool.forEach(function(c){ const k = adStat(c, today); sn[k] = (sn[k] || 0) + 1; });
+    rpChips('adCampChips', 'data-adstat', [['', 'All', cpool.length]].concat(
+      AD_STATS.filter(function(s){ return sn[s[0]] || s[0] === adCampStat; }).map(function(s){ return [s[0], s[1], sn[s[0]] || 0]; })), adCampStat);
+    const rank = function(c){ const i = AD_STATS.findIndex(function(s){ return s[0] === adStat(c, today); }); return i < 0 ? 9 : i; };
+    const cshow = cpool.filter(function(c){ return !adCampStat || adStat(c, today) === adCampStat; });
+    document.getElementById('adCampSub').textContent = 'Each campaign’s daily budget, its dates, who it is aimed at and where the clicks go. Spend and clicks are for the last ' + span + ' days.';
+    const stat = function(v, l){ return '<div><b>' + v + '</b><span>' + l + '</span></div>'; };
+    document.getElementById('adCamps').innerHTML = cshow.length ? AD_PLAT.map(function(p){
+      const list = cshow.filter(function(c){ return c.platform === p.k; }).sort(function(a, b){ return rank(a) - rank(b); });
       if (!list.length) return '';
-      return '<div class="ad-grp"><h3 class="ad-grp-h"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></h3><div class="ad-grp-list">' +
+      const spent = list.reduce(function(a, c){ return a + (cs[c.key] ? cs[c.key].spend : 0); }, 0);
+      return '<div class="ad-grp"><h3 class="ad-grp-h"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span>' +
+          '<span class="muted-sm">' + list.length + (list.length === 1 ? ' campaign' : ' campaigns') + (spent ? ' · ' + adMoney(spent, true) + ' spent' : '') + '</span></h3><div class="ad-grp-list">' +
         list.map(function(c){
           const dates = c.starts || c.ends ? (adShort(c.starts) || 'now') + (c.ends ? ' – ' + adShort(c.ends) : ', no end date') : '';
-          /* a platform's ad credit for a day comes off each campaign by its share of that day's spend */
-          let spent7 = 0;
-          adDaily.forEach(function(r){
-            if (r.campaign_key !== c.key || r.day < wk0 || r.day > today) return;
-            const s = +r.spend || 0, p = byDay[r.day] && byDay[r.day][c.platform];
-            spent7 += s - (p && p.credit && p.spend ? p.credit * s / p.spend : 0);
-          });
-          spent7 = Math.round(spent7 * 100) / 100;
-          return '<div class="ad-camp">' +
+          const t = cs[c.key];
+          return '<div class="ad-camp' + (adLive(c, today) ? '' : ' off') + '">' +
             '<div class="ad-camp-top"><span class="ad-camp-n">' + esc(c.name) + '</span>' + adChip(c, today) + '</div>' +
-            '<div class="ad-camp-m">' + (c.daily_budget != null ? '<b>' + adMoney(c.daily_budget) + '</b> a day' : '') +
-              (dates ? '<span>' + esc(dates) + '</span>' : '') +
-              (spent7 ? '<span>' + adMoney(spent7, true) + ' spent in 7 days</span>' : '') + '</div>' +
+            '<div class="ad-camp-m">' + (c.daily_budget != null ? '<span><b>' + adMoney(c.daily_budget) + '</b> a day</span>' : '') +
+              (dates ? '<span>' + esc(dates) + '</span>' : '') + '</div>' +
+            (t && (t.spend || t.clicks) ? '<div class="ad-camp-s">' + stat(adMoney(t.spend, true), 'spent') + stat(CH.nf(t.clicks), t.clicks === 1 ? 'click' : 'clicks') +
+              (t.clicks ? stat(adMoney(t.spend / t.clicks, true), 'a click') : '') +
+              (t.conv != null && adOwnSite(c.platform) ? stat(adNum(t.conv), t.conv === 1 ? 'sale' : 'sales') : '') + '</div>' : '') +
             (c.targeting ? '<p class="ad-camp-t"><span class="muted-sm">Aimed at</span> ' + esc(c.targeting) + '</p>' : '') +
             (c.landing ? '<p class="ad-camp-t"><span class="muted-sm">Clicks go to</span> ' + esc(c.landing) + '</p>' : '') +
             (c.notes ? '<p class="ad-camp-x">' + esc(c.notes) + '</p>' : '') +
           '</div>';
         }).join('') + '</div></div>';
-    }).join('') : '<div class="chart-empty">No campaigns yet. They arrive with the next update.</div>';
+    }).join('') : '<div class="chart-empty">' + (adCamps.length ? 'No campaigns match' : 'No campaigns yet. They arrive with the next update.') + '</div>';
 
-    /* ---- website orders and where they came from ---- */
-    const recent = adOrders.filter(function(o){ return ordDay(o) >= adShift(today, -29); });
-    const chCount = {};
-    recent.forEach(function(o){ chCount[o.channel || 'other'] = (chCount[o.channel || 'other'] || 0) + 1; });
-    document.getElementById('adOrdSub').textContent = recent.length
-      ? CH.nf(recent.length) + ' website orders in the last 30 days: ' + Object.keys(chCount).sort(function(a, b){ return chCount[b] - chCount[a]; })
-          .map(function(k){ return chCount[k] + ' ' + (AD_CH[k] || k); }).join(', ')
-      : 'No website orders in the last 30 days.';
-    document.getElementById('adOrders').innerHTML = recent.length
-      ? '<div class="table-wrap stack-wrap"><table class="hist-table stack ad-tbl"><thead><tr>' +
+    /* ---- website orders and where they came from: the period above, then one platform's ads
+       when one is picked, or this card's own chips ---- */
+    const oq = adOrdQ.trim().toLowerCase();
+    const opool = adOrders.filter(function(o){
+      return ordDay(o) >= from && (!only || AD_PAID[o.channel] === adOnly) &&
+        (!oq || [o.order_name, o.items, AD_CH[o.channel] || o.channel, o.utm_campaign].join(' ').toLowerCase().indexOf(oq) >= 0);
+    });
+    const chn = {};
+    opool.forEach(function(o){ const k = o.channel || 'other'; chn[k] = (chn[k] || 0) + 1; });
+    if (adOrdCh && !chn[adOrdCh]) chn[adOrdCh] = 0;   /* the channel picked keeps its chip when nothing has it */
+    rpChips('adOrdChips', 'data-adch', only ? [] : [['', 'All', opool.length]].concat(
+      Object.keys(chn).sort(function(a, b){ return chn[b] - chn[a]; }).map(function(k){ return [k, AD_CH[k] || k, chn[k]]; })), adOrdCh);
+    const orows = opool.filter(function(o){ return only || !adOrdCh || (o.channel || 'other') === adOrdCh; });
+    const own = adOwnSite(adOnly);
+    document.getElementById('adOrdSub').textContent = own
+      ? only.n + ' sells on its own site, so its ads bring no website orders. Its sales are in the table above.'
+      : CH.nf(orows.length) + (orows.length === 1 ? ' website order' : ' website orders') + (only ? ' from ' + only.n + ' ads' : '') + ' in the last ' + span + ' days' +
+        (orows.length ? ' · ' + adMoney(orows.reduce(function(a, o){ return a + (+o.total || 0); }, 0)) : '') + '.';
+    document.getElementById('adOrders').innerHTML = orows.length
+      ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ad-tbl rp-rows"><thead><tr>' +
           '<th>Day</th><th>Order</th><th>PC</th><th class="n">Total</th><th>Came from</th></tr></thead><tbody>' +
-          recent.slice(0, 30).map(function(o){
+          orows.slice(0, adOrdShow).map(function(o){
             const paid = !!AD_PAID[o.channel];
-            return '<tr><td data-l="Day">' + esc(adFmtDay(ordDay(o))) + '</td>' +
-              '<td data-l="Order">' + esc(o.order_name) + '</td>' +
-              '<td data-l="PC">' + esc(o.items || '') + '</td>' +
-              '<td class="n" data-l="Total">' + adMoney(o.total) + '</td>' +
-              '<td data-l="Came from"><span class="ord-chip ' + (paid ? 'ok' : 'neutral') + '">' + esc(AD_CH[o.channel] || o.channel || 'Other') + '</span></td></tr>';
-          }).join('') + '</tbody></table></div>'
+            return '<tr><td class="c-a" data-l="Day">' + esc(adFmtDay(ordDay(o))) + '</td>' +
+              '<td class="c-sub" data-l="Order">' + esc(o.order_name) + '</td>' +
+              '<td class="c-main" data-l="PC">' + esc(o.items || '') + '</td>' +
+              '<td class="n c-amt" data-l="Total">' + adMoney(o.total) + '</td>' +
+              '<td class="c-tag" data-l="Came from"><span class="ord-chip ' + (paid ? 'ok' : 'neutral') + '">' + esc(AD_CH[o.channel] || o.channel || 'Other') + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          (orows.length > adOrdShow ? '<div class="ord-pager"><span class="ord-pager-info">Showing ' + adOrdShow + ' of ' + CH.nf(orows.length) + '</span>' +
+            '<button class="ghost btn-sm" type="button" id="adOrdMore">Show 25 more</button></div>' : '')
       : '';
   }
   /* stacked bars, one colour per platform; a day nobody read stays empty */
@@ -12264,7 +12418,6 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (!n || !items.some(function(it){ return it.t; })){ host.innerHTML = '<div class="chart-empty">No spend read in this range yet</div>'; return; }
     const max = brNice(Math.max.apply(null, items.map(function(it){ return it.t; })) || 1);
     const pct = function(v){ return (v / max * 100).toFixed(2) + '%'; };
-    const mid = Math.floor((n - 1) / 2);
     host.innerHTML =
       '<div class="br-plot ad-plot" role="img" aria-label="Ad spend per day by platform, last ' + n + ' days">' +
         '<div class="br-cols">' +
@@ -12273,12 +12426,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           items.map(function(it, i){
             /* the first platform sits at the bottom, so it is drawn last in a column-reverse stack */
             return '<div class="br-col' + (it.part ? ' part' : '') + '" data-i="' + i + '">' +
-              AD_PLAT.map(function(p, j){ return { p:p, v:it.v[j] }; }).filter(function(s){ return s.v; }).reverse()
+              adDrawn.map(function(p, j){ return { p:p, v:it.v[j] }; }).filter(function(s){ return s.v; }).reverse()
                 .map(function(s){ return '<div class="br-seg" style="height:' + pct(s.v) + ';background:' + s.p.c + '"></div>'; }).join('') +
             '</div>';
           }).join('') +
         '</div>' +
-        '<div class="br-x"><span>' + esc(items[0].x) + '</span>' + (n > 2 ? '<span>' + esc(items[mid].x) + '</span>' : '') + '<span>' + esc(items[n - 1].x) + '</span></div>' +
+        rpTicks(items) +
         '<div class="br-tip" hidden></div>' +
       '</div>';
   }
@@ -12299,7 +12452,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       const col = cols.querySelector('.br-col[data-i="' + i + '"]'); if (col) col.classList.add('on');
       const row = function(label, val){ return '<div class="br-tip-r"><span>' + label + '</span>' + val + '</div>'; };
       tip.innerHTML = '<div class="br-tip-h">' + esc(it.h) + '</div>' +
-        AD_PLAT.map(function(p, j){
+        adDrawn.map(function(p, j){
           return row('<i style="background:' + p.c + '"></i>' + p.n, it.v[j] == null ? '<span class="br-vs flat">not read</span>' : '<b>' + adMoney(it.v[j], true) + '</b>');
         }).join('') +
         row('Total', '<b>' + adMoney(it.t, true) + '</b>') +
@@ -12313,14 +12466,25 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     host.addEventListener('pointerdown', show);
     host.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hide(); });
   })();
-  document.getElementById('adTabs').addEventListener('click', function(e){
-    const b = e.target.closest('[data-adr]'); if (!b) return;
-    adRange = b.getAttribute('data-adr');
-    adRender();
+  /* every control on the page: a change starts the website orders from their first 25 again */
+  document.getElementById('toolAds').addEventListener('click', function(e){
+    const t = e.target, at = function(a){ const b = t.closest('[' + a + ']'); return b ? b.getAttribute(a) : null; };
+    let v;
+    if ((v = at('data-adr')) != null) adRange = v;
+    else if ((v = at('data-adplat')) != null) adOnly = v;
+    else if ((v = at('data-adstat')) != null) adCampStat = v;
+    else if ((v = at('data-adch')) != null) adOrdCh = v;
+    else if (t.closest('#adOrdMore')){ adOrdShow += 25; adRender(); return; }
+    else return;
+    adOrdShow = 25; adRender();
   });
+  document.getElementById('adCampSearch').addEventListener('input', function(){ adCampQ = this.value; adRender(); });
+  document.getElementById('adOrdSearch').addEventListener('input', function(){ adOrdQ = this.value; adOrdShow = 25; adRender(); });
 
   /* ================= PLATFORM SALES =================
-     Every Amazon, Walmart and website (Shopify) order as ShipStation has it. A database
+     Every Amazon, Walmart, Temu and website (Shopify) order as ShipStation has it. The list
+     below is also the order of the chart's stack, bottom to top: neighbours are colours a
+     reader can tell apart, colour-blind readers included, so add a platform with care. A database
      job (ss_orders_tick) copies new and changed orders every 10 minutes into ss_orders,
      with history from Nov 1, 2025, and the store list into ss_stores. No customer names
      or addresses are copied. Sales are what the customer paid less tax and shipping,
@@ -12329,6 +12493,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   const PS_PLAT = [
     { k:'amazon',  n:'Amazon',  c:'var(--ad-amazon)' },
     { k:'walmart', n:'Walmart', c:'var(--ad-walmart)' },
+    { k:'temu',    n:'Temu',    c:'var(--ps-temu)' },
     { k:'website', n:'Website', c:'var(--ps-web)' }
   ];
   const PS_STATUS = {
@@ -12336,10 +12501,18 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     awaiting_payment:['warn', 'Awaiting payment'], pending_fulfillment:['info', 'To ship'], cancelled:['neutral', 'Cancelled']
   };
   let psOrders = null, psStores = {}, psState = null, psErr = '', psAt = 0, psRange = '30', psItems = [];
+  /* What the cards under the top one are narrowed to: psRange is a count of days back or
+     one month (YYYY-MM), psOnly one platform ('' is all). Then the lists' own controls:
+     every product or the top 10, ranked and split by sales ('s') or by PCs ('u'), and the
+     orders' search, status, sort and length. */
+  let psOnly = '', psDrawn = PS_PLAT, psProdAll = false, psProdBy = 's', psQ = '', psStat = '', psSort = 'new', psShow = 25;
+  const PS_STAT_ORDER = ['To ship', 'On hold', 'Awaiting payment', 'Shipped', 'Cancelled'];
   /* The same PC carries a different listing title on each platform (Amazon calls an
      RX 580 build "Phantom 2.0"), so products are grouped by build: model plus graphics
      card, colours together. A name without a card (the website's "TITAN Pro+") takes the
-     card its model always has elsewhere; when a model has come with several, it stays as named. */
+     card its model always has elsewhere; when a model has come with several, it stays as named.
+     Every Titan with the same card is one PC, whatever the listing calls it (Titan, Titan Pro,
+     Titan Pro+); a Titan whose card can't be told keeps its listing name. */
   const PS_GPU = /\b(RTX\W*PRO\s?\d{4}|RTX\s?\d{4}(?:\s?Ti)?|GTX\s?\d{3,4}|RX\s?\d{3,4}(?:\s?XT)?)/i;
   let psFamGpu = {}, psLabels = {};
   function psParse(name){
@@ -12381,7 +12554,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       let gpu = p.gpu;
       if (!gpu && psFamGpu[p.fam]){ const g = Object.keys(psFamGpu[p.fam]); if (g.length === 1) gpu = g[0]; }
       if (!gpu && p.apu) gpu = p.apu;
-      out = gpu && p.fam.toUpperCase().indexOf(gpu.toUpperCase()) < 0 ? p.fam + ' · ' + gpu : p.fam;
+      const fam = gpu ? p.fam.replace(/^titan\b.*$/i, 'Titan') : p.fam;
+      out = gpu && fam.toUpperCase().indexOf(gpu.toUpperCase()) < 0 ? fam + ' · ' + gpu : fam;
     }
     return (psLabels[key] = out);
   }
@@ -12395,6 +12569,42 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   }
   /* Monday of the week a day key falls in */
   function psWeek(k){ const d = adDate(k); const back = (d.getDay() + 6) % 7; return adShift(k, -back); }
+  /* the chosen period as two day keys and the words for it ("in " + label) */
+  function psPeriod(today){
+    if (psRange.indexOf('-') > 0){
+      const from = psRange + '-01', d = adDate(from);
+      const month = d.toLocaleDateString(undefined, { month:'long' }), full = d.toLocaleDateString(undefined, { month:'long', year:'numeric' });
+      d.setMonth(d.getMonth() + 1, 0);   /* the month's last day */
+      const end = brKey(d);
+      return end >= today ? { from:from, to:today, label:month + ' so far' } : { from:from, to:end, label:full };
+    }
+    const span = parseInt(psRange, 10) || 30;
+    return { from:adShift(today, 1 - span), to:today, label:span === 365 ? 'the last 12 months' : 'the last ' + span + ' days' };
+  }
+  /* The dates under a chart's bars, here and on Ads: one cell per bar so each label sits under
+     its own, about six of them named, counted back from the newest so today always is. */
+  function rpTicks(items){
+    const n = items.length, step = Math.ceil(n / 6);
+    return '<div class="br-x">' + items.map(function(it, i){ return '<span>' + ((n - 1 - i) % step ? '' : esc(it.x)) + '</span>'; }).join('') + '</div>';
+  }
+  /* marks the chosen tab in a set of them, here and on Ads */
+  function rpTabs(id, attr, cur){
+    document.querySelectorAll('#' + id + ' .chart-tab').forEach(function(b){
+      const on = b.getAttribute(attr) === cur;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  /* A row of filter chips, on this page and on Ads. Each is [value, label, count, dot colour];
+     a null count shows none. attr names the data attribute the click handler reads. */
+  function rpChips(id, attr, list, cur){
+    const h = document.getElementById(id); if (!h) return;
+    h.innerHTML = list.map(function(f){
+      const on = f[0] === cur;
+      return '<button type="button" class="mg-pill' + (on ? ' on' : '') + '" ' + attr + '="' + esc(f[0]) + '" aria-pressed="' + on + '">' +
+        (f[3] ? '<i class="ad-dot" style="background:' + f[3] + '"></i>' : '') + esc(f[1]) +
+        (f[2] == null ? '' : '<span class="gov-pill-n">' + CH.nf(f[2]) + '</span>') + '</button>';
+    }).join('');
+  }
   async function psOpen(){
     if (!psOrders){ ['psKpis', 'psChart', 'psPlat', 'psProd', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = chSkel(); }); }
     if (!psOrders || Date.now() - psAt > 5 * 60000) await psLoad();
@@ -12414,6 +12624,14 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     psState = (res[2].data && res[2].data[0]) || null;
     psOrders.forEach(function(o){ o._d = adDayKey(new Date(o.order_date)); o._p = psPlat(o); o._s = +o.sales || 0; });
     psIndex(psOrders);
+    /* each order's status chip, its PCs by build, and the text a search reads: order number,
+       platform, status, and every PC by its build, its listing title and its SKU */
+    psOrders.forEach(function(o){
+      const its = Array.isArray(o.items) ? o.items : [];
+      o._st = PS_STATUS[o.status] || ['neutral', String(o.status || '—').replace(/_/g, ' ')];
+      o._pcs = its.map(function(i){ return (+i.qty > 1 ? i.qty + ' × ' : '') + psProduct(i.name); }).join(', ');
+      o._q = [o.order_number, psPlatInfo(o._p).n, o._st[1], o._pcs].concat(its.map(function(i){ return [i.name, i.sku].join(' '); })).join(' ').toLowerCase();
+    });
     psAt = Date.now();
   }
   function psRender(){
@@ -12425,10 +12643,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       return;
     }
     const today = adDayKey(new Date());
-    const live = psOrders.filter(function(o){ return o.status !== 'cancelled' && PS_PLAT.some(function(p){ return p.k === o._p; }); });
-    const sum = function(from, to){
+    const known = psOrders.filter(function(o){ return PS_PLAT.some(function(p){ return p.k === o._p; }); });
+    const live = known.filter(function(o){ return o.status !== 'cancelled'; });
+    const sum = function(from, to, list){
       let s = 0, n = 0, u = 0;
-      live.forEach(function(o){ if (o._d >= from && o._d <= to){ s += o._s; n++; u += +o.units || 0; } });
+      (list || live).forEach(function(o){ if (o._d >= from && o._d <= to){ s += o._s; n++; u += +o.units || 0; } });
       return { s:s, n:n, u:u };
     };
     const first = live.reduce(function(m, o){ return !m || o._d < m ? o._d : m; }, null);
@@ -12457,7 +12676,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const upd = document.getElementById('psUpd');
     if (upd){
       let t = psState && psState.last_ok_at ? 'Copied from ShipStation ' + brAgo(psState.last_ok_at) + '. ' : 'Not copied yet. ';
-      t += 'Sales are what customers paid less tax and shipping, before Amazon and Walmart fees. Cancelled orders don’t count.';
+      t += 'Sales are what customers paid less tax and shipping, before marketplace fees. Cancelled orders don’t count.';
       if (psState && psState.history_to) t += ' Older orders are still coming in (back to ' + adShort(String(psState.history_to).slice(0, 10)) + ' so far).';
       if (psState && psState.last_error) t += ' The last copy failed ' + brAgo(psState.last_error_at) + ': ' + psState.last_error;
       if (psErr) t += ' Some data didn’t load: ' + psErr;
@@ -12465,15 +12684,30 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       upd.classList.toggle('bad', !!(psErr || (psState && psState.last_error)));
     }
 
+    /* ---- the filter row: a period and a platform, which every card below follows ---- */
+    const per = psPeriod(today), from = per.from, to = per.to;
+    const days = Math.round((adDate(to) - adDate(from)) / 86400000) + 1, weekly = days > 90;
+    const only = psOnly ? psPlatInfo(psOnly) : null;
+    const onIt = only ? (psOnly === 'website' ? ' on the website' : ' on ' + only.n) : '';
+    const mine = only ? live.filter(function(o){ return o._p === psOnly; }) : live;
+    psDrawn = only ? [only] : PS_PLAT;
+    rpTabs('psTabs', 'data-psr', psRange);
+    /* this month and the 12 before it, as far back as the orders go */
+    const pick = document.getElementById('psMonth');
+    let opts = '<option value="">Month…</option>';
+    for (let d = adDate(today.slice(0, 8) + '01'), i = 0; i < 13 && first && brKey(d).slice(0, 7) >= first.slice(0, 7); i++, d.setMonth(d.getMonth() - 1)){
+      opts += '<option value="' + brKey(d).slice(0, 7) + '">' + esc(d.toLocaleDateString(undefined, { month:'long', year:'numeric' })) + '</option>';
+    }
+    pick.innerHTML = opts; pick.value = psRange.indexOf('-') > 0 ? psRange : '';
+    rpChips('psPlatChips', 'data-psplat', [['', 'All platforms']].concat(PS_PLAT.map(function(p){ return [p.k, p.n, null, p.c]; })), psOnly);
+
     /* ---- sales per day (or per week for a year), stacked by platform ---- */
-    const span = parseInt(psRange, 10), weekly = span > 90;
-    const from = adShift(today, 1 - span);
     const buckets = {}, order = [];
-    for (let k = weekly ? psWeek(from) : from; k <= today; k = adShift(k, weekly ? 7 : 1)){
+    for (let k = weekly ? psWeek(from) : from; k <= to; k = adShift(k, weekly ? 7 : 1)){
       buckets[k] = { k:k, v:{}, n:0 }; order.push(k);
     }
-    live.forEach(function(o){
-      if (o._d < from || o._d > today) return;
+    mine.forEach(function(o){
+      if (o._d < from || o._d > to) return;
       const b = buckets[weekly ? psWeek(o._d) : o._d]; if (!b) return;
       b.v[o._p] = (b.v[o._p] || 0) + o._s; b.n++;
     });
@@ -12482,36 +12716,35 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       const end = weekly ? adShift(k, 6) : k;
       return { k:k, part: end >= today,
         h: weekly ? 'Week of ' + adShort(k) + (end >= today ? ', so far' : '') : adFmtDay(k) + (k === today ? ', so far' : ''),
-        x: adShort(k), v: PS_PLAT.map(function(p){ return b.v[p.k] || 0; }), n: b.n,
-        t: PS_PLAT.reduce(function(a, p){ return a + (b.v[p.k] || 0); }, 0) };
+        x: adShort(k), v: psDrawn.map(function(p){ return b.v[p.k] || 0; }), n: b.n,
+        t: psDrawn.reduce(function(a, p){ return a + (b.v[p.k] || 0); }, 0) };
     });
     psItems = items;
-    document.querySelectorAll('#psTabs .chart-tab').forEach(function(b){
-      const on = b.getAttribute('data-psr') === psRange;
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    const rng = sum(from, today);
-    const rngLabel = span === 365 ? 'the last 12 months' : 'the last ' + span + ' days';
+    /* rng is the platform chosen, all is every platform; the period before it is compared only when its orders are loaded */
+    const rng = sum(from, to, mine), all = only ? sum(from, to) : rng;
+    const was = first && first <= adShift(from, -days) ? sum(adShift(from, -days), adShift(from, -1), mine) : null;
     document.getElementById('psChartTitle').textContent = weekly ? 'Sales per week' : 'Sales per day';
-    document.getElementById('psSub').textContent = adMoney(rng.s) + ' from ' + CH.nf(rng.n) + ' orders in ' + rngLabel;
-    document.getElementById('psLegend').innerHTML = PS_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
+    document.getElementById('psSub').innerHTML = esc(adMoney(rng.s) + ' from ' + CH.nf(rng.n) + (only ? ' ' + only.n : '') + (rng.n === 1 ? ' order' : ' orders') + ' in ' + per.label) +
+      (was && was.s ? ' <span>' + psVs(rng.s, was.s, 'vs the ' + days + ' days before') + '</span>' : '');
+    /* one platform needs no legend: the line above names it */
+    document.getElementById('psLegend').innerHTML = only ? '' : PS_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
     psPlot(document.getElementById('psChart'), items, weekly);
 
-    /* ---- by platform, for the chosen range ---- */
+    /* ---- by platform, for the chosen period: always all of them, the others dimmed when one is picked ---- */
     const pt = {};
     PS_PLAT.forEach(function(p){ pt[p.k] = { s:0, n:0, u:0, c:0 }; });
-    psOrders.forEach(function(o){
-      if (o._d < from || o._d > today || !pt[o._p]) return;
+    known.forEach(function(o){
+      if (o._d < from || o._d > to) return;
       if (o.status === 'cancelled'){ pt[o._p].c++; return; }
       pt[o._p].s += o._s; pt[o._p].n++; pt[o._p].u += +o.units || 0;
     });
-    document.getElementById('psPlatSub').textContent = 'In ' + rngLabel;
+    document.getElementById('psPlatSub').textContent = 'In ' + per.label;
     document.getElementById('psPlat').innerHTML =
       '<div class="table-wrap stack-wrap"><table class="hist-table stack ps-tbl"><thead><tr>' +
         '<th>Platform</th><th class="n">Sales</th><th class="n">Orders</th><th class="n">PCs</th><th class="n">Average order</th><th class="n">Share of sales</th><th class="n">Cancelled</th></tr></thead><tbody>' +
       PS_PLAT.slice().sort(function(a, b){ return pt[b.k].s - pt[a.k].s; }).map(function(p){
-        const t = pt[p.k], share = rng.s ? t.s / rng.s * 100 : 0;
-        return '<tr><td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></td>' +
+        const t = pt[p.k], share = all.s ? t.s / all.s * 100 : 0;
+        return '<tr' + (only && p.k !== psOnly ? ' class="ps-off"' : '') + '><td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></td>' +
           '<td class="n" data-l="Sales"><b>' + adMoney(t.s) + '</b></td>' +
           '<td class="n" data-l="Orders">' + CH.nf(t.n) + '</td>' +
           '<td class="n" data-l="PCs">' + CH.nf(t.u) + '</td>' +
@@ -12520,55 +12753,91 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<td class="n" data-l="Cancelled">' + (t.c ? CH.nf(t.c) : '<span class="muted-sm">0</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
 
-    /* ---- top products, for the chosen range; an order's sales are shared out by item price ---- */
+    /* ---- top products, for the chosen period and platform; an order's sales are shared out by item price ---- */
     const prod = {};
-    live.forEach(function(o){
-      if (o._d < from || o._d > today) return;
+    mine.forEach(function(o){
+      if (o._d < from || o._d > to) return;
       const its = Array.isArray(o.items) ? o.items : [];
       const gross = its.reduce(function(a, i){ return a + (+i.price || 0) * (+i.qty || 0); }, 0);
       its.forEach(function(i){
         const name = psProduct(i.name), q = +i.qty || 0;
-        const r = prod[name] || (prod[name] = { name:name, u:0, s:0, by:{} });
+        const r = prod[name] || (prod[name] = { name:name, u:0, s:0, by:{}, sby:{} });
+        const part = o._s * (gross ? (+i.price || 0) * q / gross : 1 / its.length);
         r.u += q; r.by[o._p] = (r.by[o._p] || 0) + q;
-        r.s += o._s * (gross ? (+i.price || 0) * q / gross : 1 / its.length);
+        r.s += part; r.sby[o._p] = (r.sby[o._p] || 0) + part;
       });
     });
+    /* the card's switch: rank the list, split it by platform and work out each share by sales or by PCs */
+    const byU = psProdBy === 'u', val = function(r){ return byU ? r.u : r.s; };
+    const split = function(r, p){ const v = (byU ? r.by : r.sby)[p.k]; return v ? (byU ? CH.nf(v) : adMoney(v)) : ''; };
+    rpTabs('psProdBy', 'data-psby', psProdBy);
     const plist = Object.keys(prod).map(function(k){ return prod[k]; })
-      .filter(function(r){ return r.u > 0 || r.s >= 1; }).sort(function(a, b){ return b.s - a.s; });
+      .filter(function(r){ return r.u > 0 || r.s >= 1; }).sort(function(a, b){ return val(b) - val(a) || b.s - a.s; });
+    const whole = plist.reduce(function(a, r){ return a + val(r); }, 0);
     document.getElementById('psProdSub').textContent = plist.length
-      ? 'In ' + rngLabel + ', by sales. The same build is grouped across platforms, whatever its listing is called.'
+      ? 'In ' + per.label + onIt + (byU ? ', by PCs sold' : ', by sales') + '. The same build is grouped across platforms, whatever its listing is called. Pick one to see its orders.'
       : '';
+    /* with one platform picked, its column would only repeat PCs sold */
+    const cols = only ? [] : PS_PLAT;
     document.getElementById('psProd').innerHTML = plist.length
-      ? '<div class="table-wrap stack-wrap"><table class="hist-table stack ps-tbl ps-cut8"><thead><tr>' +
-          '<th>PC</th>' + PS_PLAT.map(function(p){ return '<th class="n">' + p.n + '</th>'; }).join('') +
-          '<th class="n">PCs sold</th><th class="n">Sales</th><th class="n">Average price</th></tr></thead><tbody>' +
-          plist.slice(0, 15).map(function(r){
-            return '<tr><td data-l="PC"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
-              PS_PLAT.map(function(p){ return '<td class="n" data-l="' + p.n + '">' + (r.by[p.k] ? CH.nf(r.by[p.k]) : '<span class="muted-sm">—</span>') + '</td>'; }).join('') +
-              '<td class="n" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b></td>' +
-              '<td class="n" data-l="Sales"><b>' + adMoney(r.s) + '</b></td>' +
-              '<td class="n" data-l="Average price">' + (r.u ? adMoney(r.s / r.u) : '—') + '</td></tr>';
-          }).join('') + '</tbody></table></div>'
+      ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows ps-prods"><thead><tr>' +
+          '<th>PC</th>' + cols.map(function(p){ return '<th class="n ps-by">' + p.n + '</th>'; }).join('') +
+          '<th class="n">PCs sold</th><th class="n">Sales</th><th class="n">Average price</th><th class="n">' + (byU ? 'Share of PCs' : 'Share of sales') + '</th></tr></thead><tbody>' +
+          plist.slice(0, psProdAll ? plist.length : 10).map(function(r){
+            const share = whole ? val(r) / whole * 100 : 0;
+            /* ps-mix is the platform columns in words, for screens too narrow for them; ps-w is the short rows' wording */
+            return '<tr><td class="c-main" data-l="PC"><button type="button" class="ps-prod" data-psprod="' + esc(r.name) + '">' + esc(r.name) + '</button>' +
+                '<span class="ps-mix">' + esc(cols.filter(function(p){ return split(r, p); }).map(function(p){ return p.n + '\u00a0' + split(r, p); }).join(' · ')) + '</span></td>' +
+              cols.map(function(p){ return '<td class="n ps-by" data-l="' + p.n + '">' + (split(r, p) || '<span class="muted-sm">—</span>') + '</td>'; }).join('') +
+              '<td class="n c-a" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
+              '<td class="n c-amt" data-l="Sales"><b>' + adMoney(r.s) + '</b></td>' +
+              '<td class="n c-b" data-l="Average price"><span class="ps-w">average </span>' + (r.u ? adMoney(r.s / r.u) : '—') + '</td>' +
+              '<td class="n c-tag" data-l="' + (byU ? 'Share of PCs' : 'Share of sales') + '"><span class="ps-share"><span class="ps-bar"><i style="width:' + share.toFixed(1) + '%"></i></span>' + Math.round(share) + '%</span></td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          (plist.length > 10 ? '<div class="ord-pager"><button class="ghost btn-sm" type="button" id="psProdMore">' + (psProdAll ? 'Show the top 10' : 'Show all ' + plist.length + ' products') + '</button></div>' : '')
       : '<div class="chart-empty">No sales in this range</div>';
 
-    /* ---- the newest orders, cancelled ones included ---- */
-    const recent = psOrders.filter(function(o){ return PS_PLAT.some(function(p){ return p.k === o._p; }); })
-      .slice().sort(function(a, b){ return a.order_date < b.order_date ? 1 : -1; }).slice(0, 25);
-    document.getElementById('psOrders').innerHTML = recent.length
-      ? '<div class="table-wrap stack-wrap"><table class="hist-table stack ps-tbl ps-cut10"><thead><tr>' +
+    /* ---- orders, cancelled ones included: the period and platform above, then this card's own
+       search, status and sort. A search that finds nothing there reads every order loaded. ---- */
+    const q = psQ.trim().toLowerCase();
+    const hit = function(o){ return !q || o._q.indexOf(q) >= 0; };
+    let pool = known.filter(function(o){ return o._d >= from && o._d <= to && (!only || o._p === psOnly) && hit(o); });
+    const every = q && !pool.length ? known.filter(hit) : [], wide = every.length > 0;
+    if (wide) pool = every;
+    const stn = {};
+    pool.forEach(function(o){ stn[o._st[1]] = (stn[o._st[1]] || 0) + 1; });
+    if (psStat && !stn[psStat]) stn[psStat] = 0;   /* the status picked keeps its chip when nothing has it */
+    const rank = function(k){ return PS_STAT_ORDER.indexOf(k) + 1 || 9; };
+    rpChips('psStatChips', 'data-psstat', [['', 'All', pool.length]].concat(
+      Object.keys(stn).sort(function(a, b){ return rank(a) - rank(b); }).map(function(k){ return [k, k, stn[k]]; })), psStat);
+    const rows = pool.filter(function(o){ return !psStat || o._st[1] === psStat; }).sort(
+      psSort === 'big' ? function(a, b){ return b._s - a._s; }
+      : psSort === 'old' ? function(a, b){ return a.order_date < b.order_date ? -1 : 1; }
+      : function(a, b){ return a.order_date < b.order_date ? 1 : -1; });
+    const gone = rows.filter(function(o){ return o.status === 'cancelled'; }).length;
+    const paid = rows.reduce(function(a, o){ return a + (o.status === 'cancelled' ? 0 : o._s); }, 0);
+    document.getElementById('psOrdNote').textContent =
+      (wide ? 'Nothing in ' + per.label + onIt + ' matches, so this is every order since ' + adDate(first || today).toLocaleDateString(undefined, { month:'long', year:'numeric' }) + '. ' : '') +
+      CH.nf(rows.length) + (rows.length === 1 ? ' order' : ' orders') + (wide ? '' : ' in ' + per.label + onIt) +
+      (gone ? ', ' + CH.nf(gone) + ' cancelled' : '') + (rows.length ? ' · ' + adMoney(paid) + ' in sales' : '') + '. Times are Eastern.';
+    document.getElementById('psOrders').innerHTML = rows.length
+      ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
           '<th>When</th><th>Platform</th><th>Order</th><th>PC</th><th class="n">Sales</th><th>Status</th></tr></thead><tbody>' +
-          recent.map(function(o){
-            const p = psPlatInfo(o._p), st = PS_STATUS[o.status] || ['neutral', String(o.status || '—').replace(/_/g, ' ')];
-            const pcs = (Array.isArray(o.items) ? o.items : []).map(function(i){ return (+i.qty > 1 ? i.qty + ' × ' : '') + psProduct(i.name); }).join(', ');
-            const when = new Date(o.order_date).toLocaleString(undefined, { timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
-            return '<tr' + (o.status === 'cancelled' ? ' class="ps-off"' : '') + '><td data-l="When">' + esc(when) + '</td>' +
-              '<td data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></td>' +
-              '<td data-l="Order">' + esc(o.order_number || '') + '</td>' +
-              '<td data-l="PC">' + esc(pcs || '—') + '</td>' +
-              '<td class="n" data-l="Sales">' + adMoney(o._s, true) + '</td>' +
-              '<td data-l="Status"><span class="ord-chip ' + st[0] + '">' + esc(st[1]) + '</span></td></tr>';
-          }).join('') + '</tbody></table></div>'
-      : '<div class="chart-empty">No orders yet. The first copy from ShipStation arrives within 10 minutes.</div>';
+          rows.slice(0, psShow).map(function(o){
+            const p = psPlatInfo(o._p);
+            /* the year only on orders from another year */
+            const when = new Date(o.order_date).toLocaleString(undefined, { timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit',
+              year:o._d.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' });
+            return '<tr' + (o.status === 'cancelled' ? ' class="ps-off"' : '') + '><td class="c-b" data-l="When">' + esc(when) + '</td>' +
+              '<td class="c-a" data-l="Platform"><span class="ad-name">' + adDot(p) + esc(p.n) + '</span></td>' +
+              '<td class="c-sub" data-l="Order">' + esc(o.order_number || '') + '</td>' +
+              '<td class="c-main" data-l="PC">' + esc(o._pcs || '—') + '</td>' +
+              '<td class="n c-amt" data-l="Sales">' + adMoney(o._s, true) + '</td>' +
+              '<td class="c-tag" data-l="Status"><span class="ord-chip ' + o._st[0] + '">' + esc(o._st[1]) + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          (rows.length > psShow ? '<div class="ord-pager"><span class="ord-pager-info">Showing ' + psShow + ' of ' + CH.nf(rows.length) + '</span>' +
+            '<button class="ghost btn-sm" type="button" id="psMore">Show 25 more</button></div>' : '')
+      : '<div class="chart-empty">' + (known.length ? 'No orders match' : 'No orders yet. The first copy from ShipStation arrives within 10 minutes.') + '</div>';
   }
   /* stacked bars, one colour per platform */
   function psPlot(host, items, weekly){
@@ -12576,7 +12845,6 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (!n || !items.some(function(it){ return it.t; })){ host.innerHTML = '<div class="chart-empty">No sales in this range</div>'; return; }
     const max = brNice(Math.max.apply(null, items.map(function(it){ return it.t; })) || 1);
     const pct = function(v){ return (v / max * 100).toFixed(2) + '%'; };
-    const mid = Math.floor((n - 1) / 2);
     host.innerHTML =
       '<div class="br-plot ad-plot" role="img" aria-label="' + (weekly ? 'Sales per week' : 'Sales per day') + ' by platform, the tables below list them">' +
         '<div class="br-cols">' +
@@ -12584,12 +12852,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<div class="br-grid" style="bottom:50%"><span>' + adAxis(max / 2) + '</span></div>' +
           items.map(function(it, i){
             return '<div class="br-col' + (it.part ? ' part' : '') + '" data-i="' + i + '">' +
-              PS_PLAT.map(function(p, j){ return { p:p, v:it.v[j] }; }).filter(function(s){ return s.v; }).reverse()
+              psDrawn.map(function(p, j){ return { p:p, v:it.v[j] }; }).filter(function(s){ return s.v; }).reverse()
                 .map(function(s){ return '<div class="br-seg" style="height:' + pct(s.v) + ';background:' + s.p.c + '"></div>'; }).join('') +
             '</div>';
           }).join('') +
         '</div>' +
-        '<div class="br-x"><span>' + esc(items[0].x) + '</span>' + (n > 2 ? '<span>' + esc(items[mid].x) + '</span>' : '') + '<span>' + esc(items[n - 1].x) + '</span></div>' +
+        rpTicks(items) +
         '<div class="br-tip" hidden></div>' +
       '</div>';
   }
@@ -12610,7 +12878,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       const col = cols.querySelector('.br-col[data-i="' + i + '"]'); if (col) col.classList.add('on');
       const row = function(label, val){ return '<div class="br-tip-r"><span>' + label + '</span>' + val + '</div>'; };
       tip.innerHTML = '<div class="br-tip-h">' + esc(it.h) + '</div>' +
-        PS_PLAT.map(function(p, j){ return row('<i style="background:' + p.c + '"></i>' + p.n, '<b>' + adMoney(it.v[j]) + '</b>'); }).join('') +
+        psDrawn.map(function(p, j){ return row('<i style="background:' + p.c + '"></i>' + p.n, '<b>' + adMoney(it.v[j]) + '</b>'); }).join('') +
         row('Total', '<b>' + adMoney(it.t) + '</b>') +
         row('Orders', '<b>' + CH.nf(it.n) + '</b>');
       tip.hidden = false;
@@ -12623,11 +12891,28 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     host.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hide(); });
     document.addEventListener('pointerdown', function(e){ if (!host.contains(e.target)) hide(); });
   })();
-  document.getElementById('psTabs').addEventListener('click', function(e){
-    const b = e.target.closest('[data-psr]'); if (!b) return;
-    psRange = b.getAttribute('data-psr');
-    psRender();
+  /* every control on the page: a change starts the orders list from its first 25 again */
+  document.getElementById('toolSales').addEventListener('click', function(e){
+    const t = e.target, at = function(a){ const b = t.closest('[' + a + ']'); return b ? b.getAttribute(a) : null; };
+    let v;
+    if ((v = at('data-psr')) != null) psRange = v;
+    else if ((v = at('data-psplat')) != null) psOnly = v;
+    else if ((v = at('data-psstat')) != null) psStat = v;
+    else if ((v = at('data-psprod')) != null){
+      /* a product's name searches the orders for it and brings them into view */
+      psQ = v; psStat = '';
+      document.getElementById('psSearch').value = v;
+      document.getElementById('psOrdCard').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    else if ((v = at('data-psby')) != null){ psProdBy = v; psRender(); return; }
+    else if (t.closest('#psProdMore')){ psProdAll = !psProdAll; psRender(); return; }
+    else if (t.closest('#psMore')){ psShow += 25; psRender(); return; }
+    else return;
+    psShow = 25; psRender();
   });
+  document.getElementById('psMonth').addEventListener('change', function(){ if (this.value){ psRange = this.value; psShow = 25; psRender(); } });
+  document.getElementById('psSearch').addEventListener('input', function(){ psQ = this.value; psShow = 25; psRender(); });
+  document.getElementById('psSort').addEventListener('change', function(){ psSort = this.value; psShow = 25; psRender(); });
 
   /* ---- Home: builds over time + pipeline by stage ---- */
   let hbRange = localStorage.getItem('hbRange') || '90';
