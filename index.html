@@ -6509,7 +6509,7 @@ window.ntBootSignIn = function(){
         <span class="rt-lbl">Retro</span>
         <span class="rt-track rr-track"><span class="rt-knob rr-knob"></span></span>
       </button>
-      <span class="version" id="version">v3.14.0</span>
+      <span class="version" id="version">v3.14.1</span>
     </div>
   </aside>
 
@@ -15929,7 +15929,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<td class="ord-mono" data-l="Serial">' + esc(u.serial) + rmaUnitFlag(u) + '</td>' +
           '<td data-l="Config">' + (toned ? '<i class="ord-tone-dot" aria-hidden="true"></i>' : '') + ordCfgCell(u.config_id, cfgs[u.config_id]) + '</td>' +
           '<td class="ord-printed-c" data-l="Printed">' + (u.printed_at ? '<span class="ord-printed" data-age="' + esc(u.printed_at) + '" title="' + esc(new Date(u.printed_at).toLocaleString()) + '">' + ntIco('printcheck') + '<span class="ord-printed-t">' + ordAgoRel(u.printed_at) + '</span></span>' : '') + '</td>' +
-          '<td data-l="Built">' + esc(fmtDate(u.generated_at || u.created_at)) + '</td>' +
+          '<td data-l="Built" title="' + esc(new Date(u.generated_at || u.created_at).toLocaleString()) + '">' + esc(ordUpsWhen(u.generated_at || u.created_at)) + '</td>' +
         '</tr>';
       }).join('') +
       '</tbody></table></div>' +
