@@ -17565,6 +17565,22 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (ok){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy address'; }, 1500); }
     else toast('Could not copy. Select the address and copy it by hand.', 'warn');
   });
+  /* pasting "Buddys Home Furnishings #206" into Store name puts 206 in
+     Store number and keeps the name without it */
+  document.addEventListener('paste', function(e){
+    const t = e.target, numId = t && { ordDStore:'ordDNum', admLStore:'admLNum' }[t.id];
+    if (!numId) return;
+    /* only when the paste replaces the whole name, never mid-word */
+    if (t.value && !(t.selectionStart === 0 && t.selectionEnd === t.value.length)) return;
+    const txt = ((e.clipboardData || window.clipboardData).getData('text') || '').trim();
+    const m = /\n/.test(txt) ? null : txt.match(/^(.*?)[\s,\-–]*#\s*([A-Za-z0-9-]+)$/);
+    if (!m || !m[1].trim()) return;
+    const num = (t.closest('.mg-modal') || document).querySelector('#' + numId);
+    if (!num) return;
+    e.preventDefault();
+    t.value = m[1].trim(); num.value = m[2];
+    [t, num].forEach(function(el){ el.dispatchEvent(new Event('input', { bubbles:true })); });
+  });
   /* store names already used, offered as you type in Store name. Most-used
      first; picking one fills the name only, since a chain has many addresses */
   document.addEventListener('focusin', function(e){
