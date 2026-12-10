@@ -1560,6 +1560,7 @@ window.ntBootSignIn = function(){
     animation:mgPop 180ms cubic-bezier(.2,.6,.2,1);
   }
   .mg-modal.wide{ max-width:880px; }
+  .label-pdf{ display:block; width:100%; height:70vh; height:70dvh; border:1px solid var(--line, rgb(55 53 47 / .15)); border-radius:8px; background:#fff; }
   /* the panel only holds focus after a click on plain text; it is not a control */
   .mg-modal:focus-visible{ outline:none; }
   @keyframes mgFade{ from{ opacity:0; } }
@@ -7511,7 +7512,29 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       doc.text(serial, 2.0, boxY + pad + imgH + gap + textH*0.78, { align:'center' });
     });
 
-    doc.save('shipping-labels.pdf');
+    labelPreview(doc, 'shipping-labels.pdf', '4\u00d76 box labels');
+  }
+
+  /* Labels open in a dialog with the PDF and a Print button: print, close,
+     carry on, with no download or extra tab. If the browser can't show or
+     print a PDF in the page, the file downloads as before. */
+  function labelPreview(doc, file, title){
+    let url;
+    try { url = doc.output('bloburl'); } catch(e){ doc.save(file); return; }
+    const bg = mgModal(
+      mgModalHead(title, '') +
+      '<div class="mg-modal-body"><iframe class="label-pdf" title="' + esc(title) + '" src="' + url + '"></iframe></div>' +
+      '<div class="mg-modal-foot"><button class="ghost" id="lblDl" type="button">Download</button>' +
+      '<button class="ghost" id="lblClose" type="button">Close</button>' +
+      '<button class="primary" id="lblPrint" type="button" data-primary>Print</button></div>', true);
+    const fr = bg.querySelector('iframe');
+    bg.querySelector('#lblClose').addEventListener('click', mgCloseModal);
+    bg.querySelector('#lblDl').addEventListener('click', function(){ doc.save(file); });
+    bg.querySelector('#lblPrint').addEventListener('click', function(){
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+      catch(e){ window.open(url, '_blank') || doc.save(file); }
+    });
+    setTimeout(function(){ const b = bg.querySelector('#lblPrint'); if (b) b.focus(); }, 60);
   }
 
   // Build a PDF of small Dymo labels (1 in x 2 1/8 in) — barcode + serial only, no specs.
@@ -7557,7 +7580,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       doc.text(serial, LW/2, textBaseline, { align:'center' });
     });
 
-    doc.save('dymo-serial-labels.pdf');
+    labelPreview(doc, 'dymo-serial-labels.pdf', 'Dymo labels');
   }
 
   // ---- Supabase (database) ----
@@ -14999,8 +15022,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           (ordPerm.manage ? '<button class="ghost danger btn-sm" id="ordUnbuild" type="button" title="Delete these units and put them back to needs building">' + ntIco('trashup', 'nt-ico nt-ico-sm') + 'Remove</button>' : '') +
           '<span class="ord-sel-note" id="ordSelNote"></span>' +
           '<span class="ord-pool-actions">' +
-            '<button class="ghost btn-sm" id="ordPrint46" type="button">' + ntIco('label46', 'nt-ico nt-ico-sm') + '4\u00d76 box PDF</button>' +
             '<button class="ghost btn-sm" id="ordPrintDymo" type="button">' + ntIco('labelsn', 'nt-ico nt-ico-sm') + 'Dymo PDF</button>' +
+            '<button class="ghost btn-sm" id="ordPrint46" type="button">' + ntIco('label46', 'nt-ico nt-ico-sm') + '4\u00d76 box PDF</button>' +
             '<button class="ghost btn-sm ord-printed-btn" id="ordMarkPrinted" type="button">' + ntIco('printcheck', 'nt-ico nt-ico-sm') + '<span>Mark as printed</span></button>' +
             (ordPerm.manage ? '<button class="primary btn-sm" id="ordAddBatch" type="button" aria-keyshortcuts="Control+B Meta+B">' + ntIco('grid4', 'nt-ico nt-ico-sm') + 'Add to batch<kbd class="ord-kbd" aria-hidden="true">Ctrl+B</kbd></button>' : '') +
           '</span>' +
@@ -17255,8 +17278,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           })() +
           '<div class="ord-batch-foot">' +
             (ordPerm.manage && shipped && b.delivered_at && !(ups && ups.deliveredAt) ? '<button class="ghost btn-sm" data-bundeliv="' + esc(b.id) + '" type="button">Undo delivered</button>' : '') +
-            '<button class="ghost btn-sm" data-bprint46="' + esc(b.id) + '" type="button">4\u00d76 box PDF</button>' +
             '<button class="ghost btn-sm" data-bprintdymo="' + esc(b.id) + '" type="button">Dymo PDF</button>' +
+            '<button class="ghost btn-sm" data-bprint46="' + esc(b.id) + '" type="button">4\u00d76 box PDF</button>' +
             (ordPerm.admin && !delivered ? '<button class="ghost danger btn-sm" data-bdel="' + esc(b.id) + '" type="button">Return units to pool</button>' : '') +
           '</div>' +
         '</div>' +
