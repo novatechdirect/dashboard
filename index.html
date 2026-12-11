@@ -7399,6 +7399,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   const printArea = document.getElementById('printArea');
 
   let lastSpecLines = [];
+  let lastCfgName = '';
   let lastSerials = [];
   let lastGeneratedAt = '';
   let lastSpecObj = { case:'', cpu:'', gpu:'', ram:'', storage:'' };
@@ -7475,11 +7476,22 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     lastSerials.forEach((serial, i) => {
       if (i > 0) doc.addPage([4,6], 'portrait');
 
-      // Specs (top-left)
+      // PC name (top-left, bold), shrunk to fit one line; the specs go under it
+      doc.setTextColor(0,0,0);
+      let specTop = 0.72;
+      if (lastCfgName){
+        doc.setFont('helvetica','bold');
+        let nfs = 24;
+        doc.setFontSize(nfs);
+        while (doc.getTextWidth(lastCfgName) > 3.44 && nfs > 10){ nfs -= 0.5; doc.setFontSize(nfs); }
+        doc.text(lastCfgName, 0.28, 0.66);
+        specTop = 1.12;
+      }
+
+      // Specs
       doc.setFont('helvetica','normal');
       doc.setFontSize(17);
-      doc.setTextColor(0,0,0);
-      const specTop = 0.72, specStep = 0.34;
+      const specStep = 0.34;
       let y = specTop;
       lastSpecLines.forEach(line => { doc.text(String(line), 0.28, y); y += specStep; });
       const specsBottom = specTop + Math.max(0, lastSpecLines.length - 1) * specStep + 0.12;
@@ -16051,6 +16063,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     printArea.innerHTML = '';
     serials.forEach(function(sn){ printArea.appendChild(buildLabel(lines, sn)); });
     lastSpecLines = lines;
+    lastCfgName = String(cfg.name || '').trim();
     lastSpecObj = ordCfgSpecObj(cfg);
     lastSerials = serials;
     lastGeneratedAt = new Date().toISOString();
