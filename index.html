@@ -3013,6 +3013,9 @@ window.ntBootSignIn = function(){
   .ord-bl-bar{ display:flex; align-items:center; gap:var(--s2) var(--s3); flex-wrap:wrap; margin:0 0 var(--s3); container:ordbl / inline-size; scroll-margin-top:var(--s3); }
   .ord-bl-bar > button{ margin-left:auto; }
   .ord-bl-foot{ margin:0; }
+  /* a quiet filled grey; mixing ink into paper keeps it right in light and dark */
+  .ord-grey{ background:color-mix(in oklch, var(--ink) 9%, var(--paper)); border-color:rgb(55 53 47 / .12); color:var(--ink); font-weight:600; }
+  .ord-grey:not(:disabled):hover{ background:color-mix(in oklch, var(--ink) 14%, var(--paper)); border-color:rgb(55 53 47 / .18); }
   /* the buttons used most on a batch: tinted and a size up so they're easy to find */
   .ord-key{ min-height:40px; padding:8px 18px; font-size:14px; font-weight:600; border-radius:var(--r-pill); white-space:nowrap;
     /* a true yellow (the theme's gold reads beige once softened); in dark mode a deeper
@@ -3321,7 +3324,8 @@ window.ntBootSignIn = function(){
     }
     /* three buttons: the main action takes a row of its own */
     .mg-modal-foot:has(> :nth-child(3)){ flex-wrap:wrap; }
-    .mg-modal-foot:has(> :nth-child(3)) > .primary{ order:2; flex:1 1 100%; }
+    .mg-modal-foot:has(> :nth-child(3)) > .primary,
+    .mg-modal-foot:has(> :nth-child(3)) > .ord-key{ order:2; flex:1 1 100%; }
     /* an error stays in view just above the buttons. 33px is the footer's
        16px padding above and below its buttons plus its 1px border. The
        paper halo hides the edge of whatever scrolls behind it. */
@@ -17944,7 +17948,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         '<div class="err" id="ordBErr" style="margin-top:var(--s3);"></div>' +
       '</div>' +
       '<div class="mg-modal-foot"><button class="ghost" id="ordBCancel">Cancel</button>' +
-      '<button class="primary" id="ordBSave" data-primary>Create batch of ' + ordNum(sel.length) + '</button></div>', true);
+      /* without ShipStation rights there's one create button, so it stays the blue main one */
+      (ordPerm.manage
+        ? '<button class="ord-grey" id="ordBSave" type="button" data-primary title="Create the batch without sending it to ShipStation">Create only</button>' +
+          '<button class="ord-key" id="ordBSaveSS" type="button" title="Create the batch and send it to ShipStation in one go">Create + ShipStation</button>'
+        : '<button class="primary" id="ordBSave" data-primary>Create batch of ' + ordNum(sel.length) + '</button>') +
+      '</div>', true);
 
     const destEl = bg.querySelector('#ordBDest');
     const newWrap = bg.querySelector('#ordNewDest');
@@ -17982,19 +17991,35 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     listEl.addEventListener('input', drawPreview);
 
     bg.querySelector('#ordBCancel').addEventListener('click', mgCloseModal);
-    bg.querySelector('#ordBSave').addEventListener('click', async function(){
+    const ssBtn = bg.querySelector('#ordBSaveSS');
+    bg.querySelector('#ordBSave').addEventListener('click', function(){ ordBCreate(this, false); });
+    if (ssBtn) ssBtn.addEventListener('click', function(){ ordBCreate(this, true); });
+    /* toSS: also send the new batch to ShipStation, as its Send to ShipStation button would */
+    async function ordBCreate(btn, toSS){
       const err = bg.querySelector('#ordBErr');
       err.textContent = '';
       const perUnit = bg.querySelector('[name="ordTrkMode"]:checked').value === 'unit';
       const nums = listEl.value.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
       const one = bg.querySelector('#ordTrkOne').value.trim();
+      const label = btn.textContent;
 
       if (perUnit && nums.length && nums.length !== sel.length){
         err.textContent = 'You have ' + nums.length + ' tracking numbers for ' + sel.length +
           ' units. Fix the list, or switch to one number for the whole batch.';
         return;
       }
-      this.disabled = true; this.textContent = 'Creating\u2026';
+      /* the same rules that decide whether a batch shows Send to ShipStation */
+      if (toSS && !destEl.value){
+        err.textContent = 'Pick a ship-to address first. ShipStation needs one.';
+        return;
+      }
+      if (toSS && /uber|freight|ltl/i.test(bg.querySelector('#ordBCarrier').value || '')){
+        err.textContent = 'Freight batches don\u2019t go to ShipStation. Use Create batch instead.';
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Creating\u2026';
+      const other = btn === ssBtn ? bg.querySelector('#ordBSave') : ssBtn;
+      if (other) other.disabled = true;
       try {
         let locId = destEl.value;
         if (locId === '__new'){
@@ -18044,11 +18069,16 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           moved < sel.length ? 'warn' : 'ok', 6000);
         ordSel.clear();
         await ordReload(o.id, batch.id);
+        if (toSS){
+          const nb2 = ordBatches.find(function(x){ return x.id === batch.id; });
+          if (nb2) ordSendShipStation(nb2);
+        }
       } catch(e){
-        this.disabled = false; this.textContent = 'Create batch of ' + ordNum(sel.length);
+        btn.disabled = false; btn.textContent = label;
+        if (other) other.disabled = false;
         err.textContent = e.message || 'Could not create the batch.';
       }
-    });
+    }
   }
 
   /* ---- merge open batches into one ----
