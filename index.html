@@ -3029,6 +3029,9 @@ window.ntBootSignIn = function(){
       --key-bg:oklch(0.430 0.085 95.0); --key-hover:oklch(0.480 0.095 95.0);
       --key-line:oklch(0.850 0.140 95.0 / .45); --key-fg:oklch(0.950 0.090 95.0); }
   }
+  /* same size, in the theme's blue (Jump to Pool); :root keeps it ahead of the dark-mode yellow */
+  :root .ord-key.ord-blue{ --key-bg:var(--accent-soft); --key-hover:color-mix(in oklch, var(--accent) 18%, var(--paper));
+    --key-line:var(--accent-line); --key-fg:var(--accent-fg); }
   .ord-bl-pager{ display:flex; align-items:center; gap:var(--s2); }
   .ord-bl-pager .btn-sm{ white-space:nowrap; }
   .ord-bl-pager .sel-sm{ width:auto; font-family:var(--font-num); font-variant-numeric:tabular-nums; }
@@ -9772,9 +9775,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         extra = '<span class="adjust-bar">' +
           '<span class="lbl">' + (oa.sign === '+' ? 'Add' : 'Remove') + '</span>' +
           '<input type="number" min="1" step="1" value="1" id="adjAmt" inputmode="numeric" enterkeyhint="done">' +
+          '<button type="button" class="primary btn-sm" data-apply="' + it.id + '">Apply</button>' +
           '<select id="adjReason">' + reasons.map(function(r){ return '<option value="'+r[0]+'">'+r[1]+'</option>'; }).join('') + '</select>' +
           '<input type="text" id="adjNote" placeholder="Note (optional)">' +
-          '<button type="button" class="primary btn-sm" data-apply="' + it.id + '">Apply</button>' +
           '<button type="button" class="ghost btn-sm" data-cancel="1">Cancel</button>' +
         '</span>';
       } else if (oa.mode === 'menu'){
@@ -17315,7 +17318,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       '</div>';
     }).join('') +
       '<div class="ord-bl-bar ord-bl-foot">' + ordBlPagerHtml(pages, 'foot') + ordBlPerPicker('foot') +
-        '<button class="ord-key" id="ordJumpPool" type="button" title="Scroll back up to the unit pool">\u2191 Jump to Pool</button>' +
+        '<button class="ord-key ord-blue" id="ordJumpPool" type="button" title="Scroll back up to the unit pool">\u2191 Jump to Pool</button>' +
       '</div>';
     ordAlignBatches(host);
   }
@@ -18165,14 +18168,19 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      Runs in the background like Mark shipped; nothing on the page reloads. */
   function ordSsBtnHtml(b){
     const sent = !!b.ss_order_id;
-    return '<button class="ord-key" data-bss="' + esc(b.id) + '" type="button" title="' +
+    return '<button class="' + (sent ? 'ghost btn-sm' : 'ord-key btn-sm') + '" data-bss="' + esc(b.id) + '" type="button" title="' +
       (sent ? 'In ShipStation since ' + esc(new Date(b.ss_sent_at || Date.now()).toLocaleString()) + '. Click to send the address again.'
             : 'Create an order in ShipStation with this ship-to address') + '">' +
       (sent ? 'In ShipStation \u2713' : 'Send to ShipStation') + '</button>';
   }
   function ordSsBtn(bid, text, busy){
     const btn = document.querySelector('.ord-batch[data-bid="' + bid + '"] [data-bss]');
-    if (btn){ btn.textContent = text; btn.disabled = !!busy; }
+    if (btn){
+      btn.textContent = text; btn.disabled = !!busy;
+      /* yellow only until it is in ShipStation; after that it's an ordinary button */
+      const sent = /^In ShipStation/.test(text);
+      btn.className = sent ? 'ghost btn-sm' : 'ord-key btn-sm';
+    }
   }
   const ordSsBusy = new Set();
   async function ordSendShipStation(b){
