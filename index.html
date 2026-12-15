@@ -3828,6 +3828,8 @@ window.ntBootSignIn = function(){
     .hist-table.stack.rp-rows td.c-tag{ grid-area:2 / 3; text-align:right; }
     .hist-table.stack.rp-rows td.c-sub{ grid-area:3 / 1 / auto / -1; color:var(--faint); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .hist-table.stack.rp-rows .ps-w{ display:inline; font-weight:400; }
+    .hist-table.stack.rp-rows td.ps-nosm{ display:none; }   /* a column the phone card has no room for */
+    .hist-table.stack.rp-rows td.c-b .ps-bar{ display:none; }
     .hist-table.stack.ps-prods td.c-main{ overflow:visible; white-space:normal; }   /* a product's name and its split wrap */
   }
   @media (max-width:700px){
@@ -7317,20 +7319,6 @@ window.ntBootSignIn = function(){
     <section class="card">
       <div class="chart-head" style="margin-bottom:var(--s3);">
         <div class="chart-kpi">
-          <h2 class="card-title">Top products</h2>
-          <div class="chart-sub" id="psProdSub"></div>
-        </div>
-        <div class="chart-tabs" id="psProdBy">
-          <button type="button" class="chart-tab" data-psby="s" aria-pressed="false" title="Rank and split by sales">$ Sales</button>
-          <button type="button" class="chart-tab" data-psby="u" aria-pressed="false" title="Rank and split by PCs sold">Units</button>
-        </div>
-      </div>
-      <div id="psProd"></div>
-    </section>
-
-    <section class="card">
-      <div class="chart-head" style="margin-bottom:var(--s3);">
-        <div class="chart-kpi">
           <h2 class="card-title">Best sellers</h2>
           <div class="chart-sub" id="psPartSub"></div>
         </div>
@@ -7350,6 +7338,20 @@ window.ntBootSignIn = function(){
         </div>
       </div>
       <div id="psPart"></div>
+    </section>
+
+    <section class="card">
+      <div class="chart-head" style="margin-bottom:var(--s3);">
+        <div class="chart-kpi">
+          <h2 class="card-title">Top products</h2>
+          <div class="chart-sub" id="psProdSub"></div>
+        </div>
+        <div class="chart-tabs" id="psProdBy">
+          <button type="button" class="chart-tab" data-psby="s" aria-pressed="false" title="Rank and split by sales">$ Sales</button>
+          <button type="button" class="chart-tab" data-psby="u" aria-pressed="false" title="Rank and split by PCs sold">Units</button>
+        </div>
+      </div>
+      <div id="psProd"></div>
     </section>
 
     <section class="card rp-card" id="psOrdCard">
@@ -12944,22 +12946,52 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     /* ---- best sellers by graphics card, processor or build: PCs sold in the chosen period and platform ---- */
     const partOf = psPart === 'cpu' ? psCpuOf : psPart === 'build' ? psProduct : psGpuOf;
     const what = psPart === 'cpu' ? 'Processor' : psPart === 'build' ? 'Build' : 'Graphics card';
-    const pFrom = adShift(today, 1 - (parseInt(psPartRange, 10) || 30)), pLabel = PS_PART_LABEL[psPartRange] || PS_PART_LABEL['30'];
-    const parts = psAgg(mine, pFrom, today, partOf).sort(function(a, b){ return (a.name === PS_NONE) - (b.name === PS_NONE) || b.u - a.u || b.s - a.s; });
+    const pDays = parseInt(psPartRange, 10) || 30;
+    const pFrom = adShift(today, 1 - pDays), pLabel = PS_PART_LABEL[psPartRange] || PS_PART_LABEL['30'];
+    /* the trend: the same number of days just before, compared only when those days are all loaded */
+    const span = pLabel.replace('the last ', ''), before = 'the ' + span + ' before';
+    const prevFrom = adShift(pFrom, -pDays), prevOk = !!(first && first <= prevFrom);
+    const prevBy = {};
+    if (prevOk) psAgg(mine, prevFrom, adShift(pFrom, -1), partOf).forEach(function(r){ prevBy[r.name] = r.u; });
+    const parts = psAgg(mine, pFrom, today, partOf);
+    /* what sold before but not now still shows, at 0, since a part that stopped selling matters too */
+    Object.keys(prevBy).forEach(function(k){
+      if (prevBy[k] && !parts.some(function(r){ return r.name === k; })) parts.push({ name:k, u:0, s:0 });
+    });
+    parts.sort(function(a, b){ return (a.name === PS_NONE) - (b.name === PS_NONE) || b.u - a.u || b.s - a.s; });
     const pcs = parts.reduce(function(a, r){ return a + r.u; }, 0);
+    const prevPcs = Object.keys(prevBy).reduce(function(a, k){ return a + prevBy[k]; }, 0);
+    /* shares to one decimal, so the change in points is exactly the difference of the two shown */
+    const pct = function(u, all){ return all ? Math.round(u / all * 1000) / 10 : 0; };
+    const chg = function(now, was, cur, prev){
+      if (!prevOk || (!prev && !cur)) return '<span class="muted-sm">—</span>';
+      if (!prev) return '<span class="br-vs up">New</span>';
+      const d = Math.round((now - was) * 10) / 10, cls = d >= 1 ? 'up' : d <= -1 ? 'down' : 'flat';
+      return '<span class="br-vs ' + cls + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(1) + ' pts</span>';
+    };
+    const perWk = function(u){ const w = u / (pDays / 7); return w && w < 10 ? w.toFixed(1) : CH.nf(Math.round(w)); };
     rpTabs('psPartBy', 'data-pspart', psPart);
     rpTabs('psPartRange', 'data-pspr', psPartRange);
     document.getElementById('psPartSub').textContent = parts.length
-      ? 'PCs sold in ' + pLabel + onIt + ', by ' + what.toLowerCase() + '. The card and processor come from each listing’s name.' : '';
+      ? 'PCs sold in ' + pLabel + onIt + ', by ' + what.toLowerCase() + '. ' +
+        'Share is its part of all PCs sold. ' +
+        (prevOk ? 'Change is how many points that share went up or down since ' + before + '. ' : 'There isn’t a full ' + span + ' before this yet, so there’s no earlier share to compare. ') +
+        'The card and processor come from each listing’s name.' : '';
     document.getElementById('psPart').innerHTML = parts.length
       ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
-          '<th>' + what + '</th><th class="n">PCs sold</th><th class="n">Sales</th><th class="n">Share of PCs</th></tr></thead><tbody>' +
+          '<th>' + what + '</th><th class="n">PCs sold</th><th class="n">Per week</th><th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
+          '<th class="n">Sales</th></tr></thead><tbody>' +
           parts.map(function(r){
-            const share = pcs ? r.u / pcs * 100 : 0;
+            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs);
+            /* the ps-w words only show in the phone layout, where there are no column headings */
             return '<tr' + (r.name === PS_NONE ? ' class="ps-off"' : '') + '><td class="c-main" data-l="' + what + '"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
               '<td class="n c-a" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
-              '<td class="n c-amt" data-l="Sales">' + adMoney(r.s) + '</td>' +
-              '<td class="n c-tag" data-l="Share of PCs"><span class="ps-share"><span class="ps-bar"><i style="width:' + share.toFixed(1) + '%"></i></span>' + Math.round(share) + '%</span></td></tr>';
+              '<td class="n c-sub" data-l="Per week"><span class="ps-w">About </span>' + perWk(r.u) + '<span class="ps-w"> a week</span></td>' +
+              '<td class="n c-b" data-l="Share of PCs"><span class="ps-share"><span class="ps-bar"><i style="width:' + now + '%"></i></span><span>' + now.toFixed(1) + '%' +
+                '<span class="ps-w"> of PCs' + (prevOk ? ', was ' + was.toFixed(1) + '%' : '') + '</span></span></span></td>' +
+              '<td class="n ps-nosm" data-l="Share before">' + (prevOk ? was.toFixed(1) + '%' : '—') + '</td>' +
+              '<td class="n c-tag" data-l="Change">' + chg(now, was, r.u, prev) + '</td>' +
+              '<td class="n c-amt" data-l="Sales">' + adMoney(r.s) + '</td></tr>';
           }).join('') + '</tbody></table></div>'
       : '<div class="chart-empty">No sales in this range</div>';
 
