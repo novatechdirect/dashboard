@@ -3781,6 +3781,18 @@ window.ntBootSignIn = function(){
     text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
   button.ps-prod:hover{ text-decoration-color:currentColor; }
   .ps-tbl tr.ps-off td, .ad-tbl tr.ps-off td{ color:var(--muted); }
+  /* Sales per day: bars fill their day, 2px apart, and a click on one opens what sold then */
+  #psChart .br-seg{ max-width:none; }
+  #psChart .br-cols{ cursor:pointer; }
+  #psChart .br-col.sel{ background:color-mix(in oklch, var(--ink) 14%, transparent); }
+  .ps-hint{ margin:var(--s3) 0 0; }
+  .ps-part-ctl{ display:flex; flex-wrap:wrap; gap:var(--s2); }
+  .ps-day{ margin-top:var(--s4); padding-top:var(--s4); border-top:1px solid var(--line); }
+  .ps-day-h{ display:flex; flex-wrap:wrap; align-items:center; gap:4px var(--s3); margin:0 0 var(--s3); }
+  .ps-day-h b{ font-size:14px; font-weight:600; }
+  .ps-day-h .ghost{ margin-left:auto; }
+  .ps-plats{ display:inline-flex; flex-wrap:wrap; gap:2px 10px; font-weight:400; }
+  .ps-plats > span{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   @media (max-width:700px){
     #psKpis.br-kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4) var(--s3); }
     #psKpis .br-kpi-v{ font-size:26px; }
@@ -7291,6 +7303,7 @@ window.ntBootSignIn = function(){
       </div>
       <div class="br-legend" id="psLegend"></div>
       <div id="psChart"></div>
+      <div id="psDay"></div>
     </section>
 
     <section class="card">
@@ -7313,6 +7326,30 @@ window.ntBootSignIn = function(){
         </div>
       </div>
       <div id="psProd"></div>
+    </section>
+
+    <section class="card">
+      <div class="chart-head" style="margin-bottom:var(--s3);">
+        <div class="chart-kpi">
+          <h2 class="card-title">Best sellers</h2>
+          <div class="chart-sub" id="psPartSub"></div>
+        </div>
+        <div class="ps-part-ctl">
+          <div class="chart-tabs" id="psPartRange">
+            <button type="button" class="chart-tab" data-pspr="30" aria-pressed="false" title="Last 30 days">30D</button>
+            <button type="button" class="chart-tab" data-pspr="60" aria-pressed="false" title="Last 60 days">60D</button>
+            <button type="button" class="chart-tab" data-pspr="90" aria-pressed="false" title="Last 3 months">3M</button>
+            <button type="button" class="chart-tab" data-pspr="182" aria-pressed="false" title="Last 6 months">6M</button>
+            <button type="button" class="chart-tab" data-pspr="365" aria-pressed="false" title="Last 12 months">1Y</button>
+          </div>
+          <div class="chart-tabs" id="psPartBy">
+            <button type="button" class="chart-tab" data-pspart="gpu" aria-pressed="false" title="By graphics card">GPU</button>
+            <button type="button" class="chart-tab" data-pspart="cpu" aria-pressed="false" title="By processor">CPU</button>
+            <button type="button" class="chart-tab" data-pspart="build" aria-pressed="false" title="By build name">Build</button>
+          </div>
+        </div>
+      </div>
+      <div id="psPart"></div>
     </section>
 
     <section class="card rp-card" id="psOrdCard">
@@ -12564,6 +12601,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      every product or the top 10, ranked and split by sales ('s') or by PCs ('u'), and the
      orders' search, status, sort and length. */
   let psOnly = '', psDrawn = PS_PLAT, psProdAll = false, psProdBy = 's', psQ = '', psStat = '', psSort = 'new', psShow = 25;
+  /* Best sellers' tab (gpu, cpu or build), the bar clicked on the chart (its day or week key),
+     and what psRender last drew the chart from, which that bar's breakdown reads */
+  let psPart = 'gpu', psDay = '', psCtx = null;
+  /* Best sellers has its own period, a count of days back; only the platform comes from the filter row */
+  let psPartRange = '30';
+  const PS_PART_LABEL = { '30':'the last 30 days', '60':'the last 60 days', '90':'the last 3 months', '182':'the last 6 months', '365':'the last 12 months' };
   const PS_STAT_ORDER = ['To ship', 'On hold', 'Awaiting payment', 'Shipped', 'Cancelled'];
   /* The same PC carries a different listing title on each platform (Amazon calls an
      RX 580 build "Phantom 2.0"), so products are grouped by build: model plus graphics
@@ -12586,15 +12629,70 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const apu = (s.match(/\bRyzen \d \d{4}G\b/i) || [])[0] || '';
     return { s:s, fam:fam, gpu:gpu, apu:apu };
   }
-  /* which cards each model has been sold with, across every order loaded */
+  /* the processor a listing names, worded the same on every platform ("i7 Xeon" and "Xeon i7" are one chip) */
+  function psCpuParse(s){
+    let m;
+    if (/\bxeon\b/i.test(s)) return 'Intel Xeon';
+    if ((m = s.match(/\bThreadripper(\s+PRO)?(\s+\d{4,5}WX)?/i))) return 'Threadripper' + (m[1] ? ' PRO' : '') + (m[2] ? ' ' + m[2].trim().toUpperCase() : '');
+    if ((m = s.match(/\bRyzen\s?(\d)\b(?:\s+(\d{4}[A-Z0-9]{0,3}))?/i))) return 'Ryzen ' + m[1] + (m[2] ? ' ' + m[2].toUpperCase() : '');
+    if ((m = s.match(/\b(?:Core\s+)?i([3579])[- ](\d{4,5}[A-Z]{0,2})\b/i))) return 'Core i' + m[1] + '-' + m[2].toUpperCase();
+    if ((m = s.match(/\bCore\s+i([3579])\b/i))) return 'Core i' + m[1];
+    return '';
+  }
+  /* every Titan is one model when it comes to its processor */
+  function psFamKey(f){ return /^titan\b/i.test(f) ? 'Titan' : f; }
+  let psFamCpu = {}, psBuildCpu = {}, psCpus = {};
+  /* which cards and processors each model, and then each build, has been sold with, across
+     every order loaded. Builds need the cards first; a model can have had two processors
+     (a Phantom with an RX 580 has a Xeon, one with built-in graphics a Ryzen). */
   function psIndex(orders){
-    psFamGpu = {}; psLabels = {};
-    orders.forEach(function(o){
-      (Array.isArray(o.items) ? o.items : []).forEach(function(i){
-        const p = psParse(i.name);
-        if (p.gpu) (psFamGpu[p.fam] = psFamGpu[p.fam] || {})[p.gpu] = 1;
+    psFamGpu = {}; psLabels = {}; psFamCpu = {}; psBuildCpu = {}; psCpus = {};
+    const each = function(fn){ orders.forEach(function(o){ (Array.isArray(o.items) ? o.items : []).forEach(fn); }); };
+    each(function(i){
+      const p = psParse(i.name), c = psCpuParse(p.s), f = psFamKey(p.fam);
+      if (p.gpu) (psFamGpu[p.fam] = psFamGpu[p.fam] || {})[p.gpu] = 1;
+      if (c) (psFamCpu[f] = psFamCpu[f] || {})[c] = 1;
+    });
+    each(function(i){
+      const c = psCpuParse(psParse(i.name).s), b = psProduct(i.name);
+      if (c) (psBuildCpu[b] = psBuildCpu[b] || {})[c] = 1;
+    });
+  }
+  /* A PC's graphics card and processor for Best sellers. A short name ("Phantom 2.0") takes
+     what its model always has elsewhere, the same way builds are named. */
+  const PS_NONE = 'Unknown';
+  function psGpuOf(name){
+    const g = psProduct(name).split(' · ')[1] || psParse(name).gpu;
+    if (!g) return PS_NONE;
+    return /^ryzen/i.test(g) ? g + ' (built-in)' : g;
+  }
+  function psCpuOf(name){
+    const key = String(name || '');
+    if (key in psCpus) return psCpus[key];
+    const p = psParse(key);
+    let c = psCpuParse(p.s);
+    [psBuildCpu[psProduct(key)], psFamCpu[psFamKey(p.fam)]].forEach(function(m){
+      const l = Object.keys(m || {}); if (!c && l.length === 1) c = l[0];
+    });
+    return (psCpus[key] = c || PS_NONE);
+  }
+  /* PCs and sales per name (a build, card or processor) over some orders and days. An order's
+     sales are shared out by item price; by and sby split them by platform. */
+  function psAgg(list, from, to, nameOf){
+    const out = {};
+    list.forEach(function(o){
+      if (o._d < from || o._d > to) return;
+      const its = Array.isArray(o.items) ? o.items : [];
+      const gross = its.reduce(function(a, i){ return a + (+i.price || 0) * (+i.qty || 0); }, 0);
+      its.forEach(function(i){
+        const name = nameOf(i.name), q = +i.qty || 0;
+        const r = out[name] || (out[name] = { name:name, u:0, s:0, by:{}, sby:{} });
+        const part = o._s * (gross ? (+i.price || 0) * q / gross : 1 / its.length);
+        r.u += q; r.by[o._p] = (r.by[o._p] || 0) + q;
+        r.s += part; r.sby[o._p] = (r.sby[o._p] || 0) + part;
       });
     });
+    return Object.keys(out).map(function(k){ return out[k]; }).filter(function(r){ return r.u > 0 || r.s >= 1; });
   }
   function psProduct(name){
     const key = String(name || '');
@@ -12664,7 +12762,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     }).join('');
   }
   async function psOpen(){
-    if (!psOrders){ ['psKpis', 'psChart', 'psPlat', 'psProd', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = chSkel(); }); }
+    if (!psOrders){ ['psKpis', 'psChart', 'psPlat', 'psProd', 'psPart', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = chSkel(); }); }
     if (!psOrders || Date.now() - psAt > 5 * 60000) await psLoad();
     psRender();
   }
@@ -12697,7 +12795,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (!kp || !psOrders) return;
     if (psErr && !psOrders.length){
       kp.innerHTML = '<div class="chart-empty">Couldn’t load the sales: ' + esc(psErr) + '</div>';
-      ['psChart', 'psPlat', 'psProd', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = ''; });
+      ['psChart', 'psDay', 'psPlat', 'psProd', 'psPart', 'psOrders'].forEach(function(id){ const h = document.getElementById(id); if (h) h.innerHTML = ''; });
       return;
     }
     const today = adDayKey(new Date());
@@ -12787,6 +12885,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     /* one platform needs no legend: the line above names it */
     document.getElementById('psLegend').innerHTML = only ? '' : PS_PLAT.map(function(p){ return '<span><i style="background:' + p.c + '"></i>' + p.n + '</span>'; }).join('');
     psPlot(document.getElementById('psChart'), items, weekly);
+    psCtx = { mine:mine, weekly:weekly, cols:only ? [] : PS_PLAT };
+    psDayRender();
 
     /* ---- by platform, for the chosen period: always all of them, the others dimmed when one is picked ---- */
     const pt = {};
@@ -12811,26 +12911,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<td class="n" data-l="Cancelled">' + (t.c ? CH.nf(t.c) : '<span class="muted-sm">0</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
 
-    /* ---- top products, for the chosen period and platform; an order's sales are shared out by item price ---- */
-    const prod = {};
-    mine.forEach(function(o){
-      if (o._d < from || o._d > to) return;
-      const its = Array.isArray(o.items) ? o.items : [];
-      const gross = its.reduce(function(a, i){ return a + (+i.price || 0) * (+i.qty || 0); }, 0);
-      its.forEach(function(i){
-        const name = psProduct(i.name), q = +i.qty || 0;
-        const r = prod[name] || (prod[name] = { name:name, u:0, s:0, by:{}, sby:{} });
-        const part = o._s * (gross ? (+i.price || 0) * q / gross : 1 / its.length);
-        r.u += q; r.by[o._p] = (r.by[o._p] || 0) + q;
-        r.s += part; r.sby[o._p] = (r.sby[o._p] || 0) + part;
-      });
-    });
+    /* ---- top products, for the chosen period and platform ---- */
     /* the card's switch: rank the list, split it by platform and work out each share by sales or by PCs */
     const byU = psProdBy === 'u', val = function(r){ return byU ? r.u : r.s; };
     const split = function(r, p){ const v = (byU ? r.by : r.sby)[p.k]; return v ? (byU ? CH.nf(v) : adMoney(v)) : ''; };
     rpTabs('psProdBy', 'data-psby', psProdBy);
-    const plist = Object.keys(prod).map(function(k){ return prod[k]; })
-      .filter(function(r){ return r.u > 0 || r.s >= 1; }).sort(function(a, b){ return val(b) - val(a) || b.s - a.s; });
+    const plist = psAgg(mine, from, to, psProduct).sort(function(a, b){ return val(b) - val(a) || b.s - a.s; });
     const whole = plist.reduce(function(a, r){ return a + val(r); }, 0);
     document.getElementById('psProdSub').textContent = plist.length
       ? 'In ' + per.label + onIt + (byU ? ', by PCs sold' : ', by sales') + '. The same build is grouped across platforms, whatever its listing is called. Pick one to see its orders.'
@@ -12853,6 +12939,28 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
               '<td class="n c-tag" data-l="' + (byU ? 'Share of PCs' : 'Share of sales') + '"><span class="ps-share"><span class="ps-bar"><i style="width:' + share.toFixed(1) + '%"></i></span>' + Math.round(share) + '%</span></td></tr>';
           }).join('') + '</tbody></table></div>' +
           (plist.length > 10 ? '<div class="ord-pager"><button class="ghost btn-sm" type="button" id="psProdMore">' + (psProdAll ? 'Show the top 10' : 'Show all ' + plist.length + ' products') + '</button></div>' : '')
+      : '<div class="chart-empty">No sales in this range</div>';
+
+    /* ---- best sellers by graphics card, processor or build: PCs sold in the chosen period and platform ---- */
+    const partOf = psPart === 'cpu' ? psCpuOf : psPart === 'build' ? psProduct : psGpuOf;
+    const what = psPart === 'cpu' ? 'Processor' : psPart === 'build' ? 'Build' : 'Graphics card';
+    const pFrom = adShift(today, 1 - (parseInt(psPartRange, 10) || 30)), pLabel = PS_PART_LABEL[psPartRange] || PS_PART_LABEL['30'];
+    const parts = psAgg(mine, pFrom, today, partOf).sort(function(a, b){ return (a.name === PS_NONE) - (b.name === PS_NONE) || b.u - a.u || b.s - a.s; });
+    const pcs = parts.reduce(function(a, r){ return a + r.u; }, 0);
+    rpTabs('psPartBy', 'data-pspart', psPart);
+    rpTabs('psPartRange', 'data-pspr', psPartRange);
+    document.getElementById('psPartSub').textContent = parts.length
+      ? 'PCs sold in ' + pLabel + onIt + ', by ' + what.toLowerCase() + '. The card and processor come from each listing’s name.' : '';
+    document.getElementById('psPart').innerHTML = parts.length
+      ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
+          '<th>' + what + '</th><th class="n">PCs sold</th><th class="n">Sales</th><th class="n">Share of PCs</th></tr></thead><tbody>' +
+          parts.map(function(r){
+            const share = pcs ? r.u / pcs * 100 : 0;
+            return '<tr' + (r.name === PS_NONE ? ' class="ps-off"' : '') + '><td class="c-main" data-l="' + what + '"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
+              '<td class="n c-a" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
+              '<td class="n c-amt" data-l="Sales">' + adMoney(r.s) + '</td>' +
+              '<td class="n c-tag" data-l="Share of PCs"><span class="ps-share"><span class="ps-bar"><i style="width:' + share.toFixed(1) + '%"></i></span>' + Math.round(share) + '%</span></td></tr>';
+          }).join('') + '</tbody></table></div>'
       : '<div class="chart-empty">No sales in this range</div>';
 
     /* ---- orders, cancelled ones included: the period and platform above, then this card's own
@@ -12896,6 +13004,35 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           (rows.length > psShow ? '<div class="ord-pager"><span class="ord-pager-info">Showing ' + psShow + ' of ' + CH.nf(rows.length) + '</span>' +
             '<button class="ghost btn-sm" type="button" id="psMore">Show 25 more</button></div>' : '')
       : '<div class="chart-empty">' + (known.length ? 'No orders match' : 'No orders yet. The first copy from ShipStation arrives within 10 minutes.') + '</div>';
+  }
+  /* Under the chart: which builds sold on the bar clicked, for the platform picked. It stays open
+     while the period or platform changes, as long as that day is still on the chart. */
+  function psDayRender(){
+    const h = document.getElementById('psDay'); if (!h) return;
+    document.querySelectorAll('#psChart .br-col.sel').forEach(function(c){ c.classList.remove('sel'); });
+    const i = psCtx && psDay ? psItems.findIndex(function(x){ return x.k === psDay; }) : -1;
+    const it = psItems[i];
+    if (!it || !it.t){
+      psDay = '';
+      h.innerHTML = psItems.some(function(x){ return x.t; })
+        ? '<p class="muted-sm ps-hint">Click a bar to see which PCs sold that ' + (psCtx && psCtx.weekly ? 'week' : 'day') + '.</p>' : '';
+      return;
+    }
+    const col = document.querySelector('#psChart .br-col[data-i="' + i + '"]'); if (col) col.classList.add('sel');
+    const rows = psAgg(psCtx.mine, it.k, psCtx.weekly ? adShift(it.k, 6) : it.k, psProduct).sort(function(a, b){ return b.u - a.u || b.s - a.s; });
+    const pcs = rows.reduce(function(a, r){ return a + r.u; }, 0), cols = psCtx.cols;
+    h.innerHTML = '<div class="ps-day"><div class="ps-day-h"><b>' + esc(it.h) + '</b>' +
+        '<span class="muted-sm">' + CH.nf(pcs) + (pcs === 1 ? ' PC' : ' PCs') + ' · ' + CH.nf(it.n) + (it.n === 1 ? ' order' : ' orders') + ' · ' + adMoney(it.t) + '</span>' +
+        '<button type="button" class="ghost btn-sm" id="psDayX">Close</button></div>' +
+      '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
+        '<th>PC</th>' + (cols.length ? '<th>Sold on</th>' : '') + '<th class="n">PCs</th><th class="n">Sales</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        return '<tr><td class="c-main" data-l="PC"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
+          (cols.length ? '<td class="c-b" data-l="Sold on"><span class="ps-plats">' + cols.filter(function(p){ return r.by[p.k]; }).map(function(p){
+            return '<span>' + adDot(p) + esc(p.n) + ' ' + CH.nf(r.by[p.k]) + '</span>'; }).join('') + '</span></td>' : '') +
+          '<td class="n c-a" data-l="PCs"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
+          '<td class="n c-amt" data-l="Sales">' + adMoney(r.s) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
   }
   /* stacked bars, one colour per platform */
   function psPlot(host, items, weekly){
@@ -12948,6 +13085,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     host.addEventListener('pointerdown', show);
     host.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') hide(); });
     document.addEventListener('pointerdown', function(e){ if (!host.contains(e.target)) hide(); });
+    /* a click opens that bar's breakdown under the chart; a second click on it closes it */
+    host.addEventListener('click', function(e){
+      const cols = host.querySelector('.br-cols');
+      if (!cols || !psItems.length) return;
+      const r = cols.getBoundingClientRect(), n = psItems.length;
+      const it = psItems[Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)))];
+      psDay = psDay === it.k || !it.t ? '' : it.k;
+      psDayRender();
+    });
   })();
   /* every control on the page: a change starts the orders list from its first 25 again */
   document.getElementById('toolSales').addEventListener('click', function(e){
@@ -12963,6 +13109,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       document.getElementById('psOrdCard').scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     else if ((v = at('data-psby')) != null){ psProdBy = v; psRender(); return; }
+    else if ((v = at('data-pspart')) != null){ psPart = v; psRender(); return; }
+    else if ((v = at('data-pspr')) != null){ psPartRange = v; psRender(); return; }
+    else if (t.closest('#psDayX')){ psDay = ''; psDayRender(); return; }
     else if (t.closest('#psProdMore')){ psProdAll = !psProdAll; psRender(); return; }
     else if (t.closest('#psMore')){ psShow += 25; psRender(); return; }
     else return;
