@@ -9696,6 +9696,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* the activity log shows the same words as the adjust bar, not the stored codes */
   const INV_REASON_LBL = { received:'Received', build:'Used for builds', correction:'Correction', count:'Count', status:'Status change' };
   let invItems = [];
+  let invRun = {};   // runs-out-soon days by part, from invRunMap, for the rows
   let invState = 'loading';   // 'loading' until the first answer, then 'ok' or 'error'
   let invOpenAdjust = null;
   let invAddCat = null; // {id, sign} or {id, mode:'menu'|'count'|'edit'}
@@ -9731,13 +9732,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const q = (invSearch.value||'').trim().toLowerCase();
     const items = q ? invItems.filter(function(it){ return (it.name||'').toLowerCase().indexOf(q) > -1; }) : invItems;
 
-    // low banner (always from full set)
-    const lows = invItems.filter(isLow);
+    // low banner (always from full set): below threshold, or running out within 2 weeks at the sales rate
+    const run = invRun = invRunMap();
+    const lows = invItems.filter(function(it){ return isLow(it) || invShort(it, run); });
     lowCard.style.display = lows.length ? '' : 'none';
     lowList.innerHTML = lows.map(function(it){
       var isOut = it.track_qty ? ((it.qty|0) === 0) : (it.status === 'out');
+      var d = run[it.id] && run[it.id].days;
       var tail = it.track_qty
-        ? '<span class="n">' + (it.qty|0) + '</span> left'
+        ? '<span class="n">' + (it.qty|0) + '</span> left' + (!isOut && d != null && d < INV_RUN_WARN ? ' \u00b7 out in about <span class="n">' + d + '</span> ' + (d === 1 ? 'day' : 'days') : '')
         : esc(it.status);
       var ico = isOut
         ? mgIco('', '<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 7V13"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16H12.0001"/></g>')
@@ -9785,11 +9788,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         const mb = it.mobo_id ? invItems.find(function(x){ return String(x.id) === String(it.mobo_id); }) : null;
         moboTag = mb ? (' \u00b7 \u2192 ' + esc(mb.name)) : ' \u00b7 no MB linked';
       }
-      var q0 = it.qty|0, thr = it.low_at|0;
+      var q0 = it.qty|0, thr = it.low_at|0, soon = invShort(it, invRun) ? invRun[it.id].days : null;
       var sev = q0 === 0
         ? '<span class="sev sev-out">' + mgIco('', '<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 7V13"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16H12.0001"/></g>') + 'Out</span>'
-        : (q0 <= thr
-          ? '<span class="sev sev-low">' + mgIco('', '<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z"/><path stroke-linecap="round" d="M12 8V13"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16H12.0001"/></g>') + 'Low</span>'
+        : (q0 <= thr || soon != null
+          ? '<span class="sev sev-low"' + (q0 > thr ? ' title="Runs out in about ' + soon + ' days at the last 30 days\u2019 sales"' : '') + '>' + mgIco('', '<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z"/><path stroke-linecap="round" d="M12 8V13"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16H12.0001"/></g>') + (q0 <= thr ? 'Low' : soon + (soon === 1 ? ' day' : ' days') + ' left') + '</span>'
           : '<span class="sev sev-ok">' + mgIco('', '<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5L10.5 14.5L15.5 9.5"/></g>') + 'In stock</span>');
       inner =
         ntIco(NT_INV_ICO[it.category] || 'widget', 'nt-ico nt-ico-inv') +
@@ -10648,6 +10651,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     navSales.style.display = (mgIsAdmin && !DEMO.on) ? '' : 'none';   /* Platform Sales: same people, same reason */
     document.getElementById('tileMargins').style.display = mgIsAdmin ? '' : 'none';
     var tb = document.getElementById('tabMargins'); if (tb) tb.style.display = mgIsAdmin ? '' : 'none';
+    if (mgIsAdmin && !DEMO.on) invRunLoad();   /* sales for Inventory's runs-out-soon warnings */
     if (mgIsAdmin && !mgInited){ mgInited = true; await mgLoad(); }
   }
   async function mgOpen(){ if (!mgInited){ mgInited = true; await mgLoad(); } }
@@ -12719,6 +12723,49 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (!psB2bFirst || d < psB2bFirst) psB2bFirst = d;
     });
   }
+  /* The inventory part a Best sellers card or processor is: the same name, or for a processor
+     the one more exact part ("Ryzen 5" is the Ryzen 5 5500 when that's the only Ryzen 5 stocked,
+     "Intel Xeon" the Xeon V6). Cards match by exact name only, so a 5060 is never a 5060 Ti. */
+  function psStockKey(s){ return String(s || '').toLowerCase().replace(/\b(intel|amd)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function psStockItem(name, cat){
+    const k = psStockKey(name);
+    if (!k || name === PS_NONE) return null;
+    const its = invItems.filter(function(it){ return it.category === cat && it.track_qty; });
+    const same = its.filter(function(it){ return psStockKey(it.name) === k; });
+    if (same.length || cat !== 'cpus') return same[0] || null;
+    const more = its.filter(function(it){ return psStockKey(it.name).indexOf(k + ' ') === 0; });
+    return more.length === 1 ? more[0] : null;
+  }
+  /* PCs that used each inventory card ('gpus') or processor ('cpus') over some orders and days */
+  function psStockUse(list, from, to, cat){
+    const key = cat === 'gpus' ? 'gpu' : 'cpu', of = cat === 'gpus' ? psGpuOf : psCpuOf, use = {};
+    psAgg(list, from, to, function(n){ const b = psB2bName[n]; return b ? b[key] : of(n); }).forEach(function(r){
+      const it = psStockItem(r.name, cat);
+      if (it) (use[it.id] = use[it.id] || { it:it, u:0 }).u += r.u;
+    });
+    return use;
+  }
+  /* days until a part runs out at the rate it was used over some days; null when it wasn't used */
+  function psDaysLeft(x, days){ return x && x.u ? Math.floor((x.it.qty | 0) / (x.u / days)) : null; }
+  /* Inventory's runs-out-soon warnings: each card and processor over the PCs a day that used it in
+     the last 30 days, platforms and B2B together. Empty until the sales load, which only admins can read. */
+  const INV_RUN_DAYS = 30, INV_RUN_WARN = 14;
+  function invRunMap(){
+    const out = {};
+    if (!psOrders || DEMO.on) return out;
+    const today = adDayKey(new Date()), from = adShift(today, 1 - INV_RUN_DAYS);
+    const list = psOrders.filter(function(o){ return o.status !== 'cancelled' && PS_PLAT.some(function(p){ return p.k === o._p; }); }).concat(psB2bOrders);
+    ['gpus', 'cpus'].forEach(function(cat){
+      const use = psStockUse(list, from, today, cat);
+      Object.keys(use).forEach(function(id){ out[id] = { u:use[id].u, days:psDaysLeft(use[id], INV_RUN_DAYS) }; });
+    });
+    return out;
+  }
+  function invShort(it, run){ const r = run[it.id]; return !!r && r.days != null && r.days < INV_RUN_WARN; }
+  async function invRunLoad(){
+    if (!psOrders || Date.now() - psAt > 5 * 60000) await psLoad();
+    if (invState === 'ok') renderInventory(); else renderHomeStatus();
+  }
   function psProduct(name){
     const key = String(name || '');
     if (psLabels[key]) return psLabels[key];
@@ -12999,22 +13046,34 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       return '<span class="br-vs ' + cls + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(1) + ' pts</span>';
     };
     const perWk = function(u){ const w = u / (pDays / 7); return w && w < 10 ? w.toFixed(1) : CH.nf(Math.round(w)); };
+    /* cards and processors: how long the stock in Inventory lasts at this period's rate, every row
+       that is the same part counted together */
+    const sCat = psPart === 'gpu' ? 'gpus' : psPart === 'cpu' ? 'cpus' : '';
+    const sUse = sCat ? psStockUse(pList, pFrom, today, sCat) : {};
+    const left = function(r){
+      const it = psStockItem(r.name, sCat), d = it ? psDaysLeft(sUse[it.id], pDays) : null;
+      if (d == null) return null;
+      const t = (it.qty | 0) ? (d < 1 ? 'under a day' : d + (d === 1 ? ' day' : ' days')) : 'out now';
+      return { t:t, warn:d < INV_RUN_WARN, tip:CH.nf(it.qty | 0) + ' ' + it.name + ' in stock' };
+    };
     rpTabs('psPartBy', 'data-pspart', psPart);
     rpTabs('psPartRange', 'data-pspr', psPartRange);
     rpTabs('psPartSrc', 'data-pspsrc', psB2b ? 'b2b' : '');
     document.getElementById('psPart').innerHTML = parts.length
       ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
-          '<th>' + what + '</th><th class="n">Total</th>' + (psB2b ? '<th class="n">B2B</th><th class="n">Platform</th>' : '') + '<th class="n">Per week</th><th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
+          '<th>' + what + '</th><th class="n">Total</th>' + (psB2b ? '<th class="n">B2B</th><th class="n">Platform</th>' : '') + '<th class="n">Per week</th>' + (sCat ? '<th class="n">Runs out in</th>' : '') + '<th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
           '<th class="n">' + (psB2b ? 'Platform sales' : 'Sales') + '</th></tr></thead><tbody>' +
           parts.map(function(r){
-            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs), b2b = (r.by && r.by.b2b) || 0, dash = '<span class="muted-sm">—</span>';
+            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs), b2b = (r.by && r.by.b2b) || 0, dash = '<span class="muted-sm">—</span>', lf = sCat ? left(r) : null;
             /* the ps-w words only show in the phone layout, where there are no column headings */
             return '<tr' + (r.name === PS_NONE ? ' class="ps-off"' : '') + '><td class="c-main" data-l="' + what + '"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
               '<td class="n c-a" data-l="Total"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
               (psB2b ? '<td class="n ps-nosm" data-l="B2B">' + (b2b ? CH.nf(b2b) : dash) + '</td>' +
                 '<td class="n ps-nosm" data-l="Platform">' + (r.u - b2b ? CH.nf(r.u - b2b) : dash) + '</td>' : '') +
               '<td class="n c-sub" data-l="Per week"><span class="ps-w">About </span>' + perWk(r.u) + '<span class="ps-w"> a week' +
-                (psB2b ? ' · ' + CH.nf(b2b) + ' B2B, ' + CH.nf(r.u - b2b) + ' platform' : '') + '</span></td>' +
+                (psB2b ? ' · ' + CH.nf(b2b) + ' B2B, ' + CH.nf(r.u - b2b) + ' platform' : '') +
+                (lf ? '<br><span' + (lf.warn ? ' class="br-vs down"' : '') + '>' + (lf.t === 'out now' ? 'Out of stock' : 'Runs out in ' + lf.t) + '</span>' : '') + '</span></td>' +
+              (sCat ? '<td class="n ps-nosm" data-l="Runs out in">' + (lf ? '<span' + (lf.warn ? ' class="br-vs down"' : '') + ' title="' + esc(lf.tip) + '">' + lf.t + '</span>' : dash) + '</td>' : '') +
               '<td class="n c-b" data-l="Share of PCs"><span class="ps-share"><span class="ps-bar"><i style="width:' + now + '%"></i></span><span>' + now.toFixed(1) + '%' +
                 '<span class="ps-w"> of PCs' + (prevOk ? ', was ' + was.toFixed(1) + '%' : '') + '</span></span></span></td>' +
               '<td class="n ps-nosm" data-l="Share before">' + (prevOk ? was.toFixed(1) + '%' : '—') + '</td>' +
@@ -13285,6 +13344,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const card = document.getElementById('invTrends'), body = document.getElementById('invTrendBody'); if (!card || !body) return;
     const tracked = invItems.filter(function(it){ return it.track_qty; });
     if (!tracked.length || !invMovesRows.length){ card.style.display = 'none'; return; }
+    const run = invRunMap();
     const today = new Date(); today.setHours(23,59,59,999);
     const from = new Date(today); from.setDate(from.getDate() - 29); from.setHours(0,0,0,0);
     const cards = tracked.map(function(it){
@@ -13300,9 +13360,10 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         while (idx < mv.length && mv[idx].t <= end){ last = mv[idx].q; idx++; }
         vals.push(Math.max(0, last)); d.setDate(d.getDate() + 1);
       }
-      const used = Math.max(0, vals[0] - vals[vals.length-1]);
-      const runway = used > 0 ? Math.floor((it.qty|0) / (used/30)) : null;
-      return { it:it, vals:vals, used:used, runway:runway };
+      const used = Math.max(0, vals[0] - vals[vals.length-1]), sold = run[it.id];
+      /* a card or processor's runway comes from the PCs that used it, when the sales have loaded */
+      const runway = sold ? sold.days : used > 0 ? Math.floor((it.qty|0) / (used/30)) : null;
+      return { it:it, vals:vals, used:used, sold:sold, runway:runway };
     });
     cards.sort(function(x, y){ return (x.runway == null ? 1e9 : x.runway) - (y.runway == null ? 1e9 : y.runway); });
     card.style.display = '';
@@ -13311,7 +13372,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       return '<div class="spark">'
         + '<div class="spark-h"><span class="spark-n">' + esc(c.it.name) + '</span><span class="spark-q' + (low ? ' low' : '') + '">' + CH.nf(c.it.qty|0) + '</span></div>'
         + CH.spark(c.vals, low ? 'var(--warn)' : 'var(--series, var(--accent))')
-        + '<div class="spark-sub">' + (c.used ? CH.nf(c.used) + ' used in 30d' + (c.runway != null ? ' \u00b7 about ' + c.runway + 'd left at this rate' : '') : 'No movement in 30d') + '</div>'
+        + '<div class="spark-sub">' + (c.sold ? CH.nf(c.sold.u) + ' PCs in 30d \u00b7 about ' + c.sold.days + 'd left at this rate'
+          : c.used ? CH.nf(c.used) + ' used in 30d' + (c.runway != null ? ' \u00b7 about ' + c.runway + 'd left at this rate' : '') : 'No movement in 30d') + '</div>'
         + '</div>';
     }).join('');
   }
@@ -13473,9 +13535,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     else if (invState === 'error') setStat('Inv', '\u2014', 'Couldn\u2019t load');
     else if (!invItems.length) setStat('Inv', '0', 'no parts tracked yet');
     else {
-      var lows = invItems.filter(isLow).length;
+      var run = invRunMap(), low = invItems.filter(isLow).length;
+      var soon = invItems.filter(function(it){ return !isLow(it) && invShort(it, run); }).length, lows = low + soon;
       setStat('Inv', CH.nf(lows),
-        lows ? 'below threshold' : CH.nf(invItems.length) + ' parts all stocked',
+        lows ? [low ? CH.nf(low) + ' below threshold' : '', soon ? CH.nf(soon) + ' out within 2 weeks' : ''].filter(Boolean).join(' \u00b7 ')
+             : CH.nf(invItems.length) + ' parts all stocked',
         lows ? 'warn' : 'ok');
     }
   }
@@ -13702,9 +13766,10 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     }
     if (ti){
       if (invItems.length){
-        const lows = invItems.filter(isLow).length;
+        const run = invRunMap(), low = invItems.filter(isLow).length;
+        const soon = invItems.filter(function(it){ return !isLow(it) && invShort(it, run); }).length, lows = low + soon;
         ti.innerHTML = lows
-          ? tileStat(lows + ' item' + (lows===1?'':'s'), 'below threshold')
+          ? tileStat(lows + ' item' + (lows===1?'':'s'), soon ? (low ? 'low or running out' : 'out within 2 weeks') : 'below threshold')
           : tileStat('All stocked', invItems.length + ' parts tracked');
         ti.className = 'tile-status ' + (lows ? 'warn' : 'ok');
       } else { ti.innerHTML = '<span class="skel skel-sub"></span>'; ti.className = 'tile-status'; }
