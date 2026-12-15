@@ -7320,7 +7320,6 @@ window.ntBootSignIn = function(){
       <div class="chart-head" style="margin-bottom:var(--s3);">
         <div class="chart-kpi">
           <h2 class="card-title">Best sellers</h2>
-          <div class="chart-sub" id="psPartSub"></div>
         </div>
         <div class="ps-part-ctl">
           <div class="chart-tabs" id="psPartRange">
@@ -7334,6 +7333,10 @@ window.ntBootSignIn = function(){
             <button type="button" class="chart-tab" data-pspart="gpu" aria-pressed="false" title="By graphics card">GPU</button>
             <button type="button" class="chart-tab" data-pspart="cpu" aria-pressed="false" title="By processor">CPU</button>
             <button type="button" class="chart-tab" data-pspart="build" aria-pressed="false" title="By build name">Build</button>
+          </div>
+          <div class="chart-tabs" id="psPartSrc">
+            <button type="button" class="chart-tab" data-pspsrc="" aria-pressed="false" title="PCs sold on the platforms">Platforms</button>
+            <button type="button" class="chart-tab" data-pspsrc="b2b" aria-pressed="false" title="Platform sales plus PCs built for B2B orders">+ B2B</button>
           </div>
         </div>
       </div>
@@ -12608,7 +12611,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   let psPart = 'gpu', psDay = '', psCtx = null;
   /* Best sellers has its own period, a count of days back; only the platform comes from the filter row */
   let psPartRange = '30';
-  const PS_PART_LABEL = { '30':'the last 30 days', '60':'the last 60 days', '90':'the last 3 months', '182':'the last 6 months', '365':'the last 12 months' };
+  /* Best sellers can add the PCs built for B2B orders (from pc_log), as one pseudo-order per day and config */
+  let psB2b = false, psB2bOrders = [], psB2bName = {}, psB2bFirst = null;
   const PS_STAT_ORDER = ['To ship', 'On hold', 'Awaiting payment', 'Shipped', 'Cancelled'];
   /* The same PC carries a different listing title on each platform (Amazon calls an
      RX 580 build "Phantom 2.0"), so products are grouped by build: model plus graphics
@@ -12696,6 +12700,25 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     });
     return Object.keys(out).map(function(k){ return out[k]; }).filter(function(r){ return r.u > 0 || r.s >= 1; });
   }
+  /* B2B units as pseudo-orders psAgg can read: one per day, config and parts, no sales. Their
+     names are keys into psB2bName, which holds the card, processor and build to group by. */
+  function psB2bLoad(units, configs){
+    const cfg = {}; configs.forEach(function(c){ cfg[c.id] = c.name; });
+    const by = {};
+    psB2bOrders = []; psB2bName = {}; psB2bFirst = null;
+    units.forEach(function(u){
+      const d = adDayKey(new Date(u.created_at)), k = 'b2b:' + [u.config_id, u.gpu, u.cpu].join('|');
+      if (!psB2bName[k]){
+        const gpu = psParse(u.gpu).gpu || String(u.gpu || '').trim() || PS_NONE;
+        const cpu = psCpuParse(String(u.cpu || '')) || String(u.cpu || '').trim() || PS_NONE;
+        const nm = String(cfg[u.config_id] || 'B2B PC').replace(/^novatech\s+/i, '');
+        psB2bName[k] = { gpu:gpu, cpu:cpu, build:nm + (gpu !== PS_NONE && nm.indexOf(gpu) < 0 ? ' · ' + gpu : '') + ' (B2B)' };
+      }
+      const o = by[d + k] || (by[d + k] = psB2bOrders[psB2bOrders.push({ _d:d, _p:'b2b', _s:0, items:[{ name:k, qty:0, price:0 }] }) - 1]);
+      o.items[0].qty++;
+      if (!psB2bFirst || d < psB2bFirst) psB2bFirst = d;
+    });
+  }
   function psProduct(name){
     const key = String(name || '');
     if (psLabels[key]) return psLabels[key];
@@ -12773,7 +12796,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const res = await Promise.all([
       sbSoft(sbAll(function(){ return SB.from('ss_orders').select('order_id,order_number,store_id,order_date,status,sales,units,items').gte('order_date', from.toISOString()).order('order_id'); })),
       sbSoft(SB.from('ss_stores').select('store_id,name,platform')),
-      sbSoft(SB.from('ss_orders_state').select('last_ok_at,last_error,last_error_at,history_to,history_stop').limit(1))
+      sbSoft(SB.from('ss_orders_state').select('last_ok_at,last_error,last_error_at,history_to,history_stop').limit(1)),
+      sbSoft(sbAll(function(){ return SB.from('pc_log').select('id,created_at,gpu,cpu,config_id').not('order_id', 'is', null).gte('created_at', from.toISOString()).order('id'); })),
+      sbSoft(sbAll(function(){ return SB.from('configs').select('id,name').order('id'); }))
     ]);
     const bad = res.find(function(r){ return r.error; });
     psErr = bad ? (bad.error.message || String(bad.error)) : '';
@@ -12782,6 +12807,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     psState = (res[2].data && res[2].data[0]) || null;
     psOrders.forEach(function(o){ o._d = adDayKey(new Date(o.order_date)); o._p = psPlat(o); o._s = +o.sales || 0; });
     psIndex(psOrders);
+    psB2bLoad(res[3].data || [], res[4].data || []);
     /* each order's status chip, its PCs by build, and the text a search reads: order number,
        platform, status, and every PC by its build, its listing title and its SKU */
     psOrders.forEach(function(o){
@@ -12944,16 +12970,19 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       : '<div class="chart-empty">No sales in this range</div>';
 
     /* ---- best sellers by graphics card, processor or build: PCs sold in the chosen period and platform ---- */
-    const partOf = psPart === 'cpu' ? psCpuOf : psPart === 'build' ? psProduct : psGpuOf;
+    const partOf0 = psPart === 'cpu' ? psCpuOf : psPart === 'build' ? psProduct : psGpuOf;
+    const partOf = function(n){ const b = psB2bName[n]; return b ? b[psPart] : partOf0(n); };
+    const pList = psB2b ? mine.concat(psB2bOrders) : mine;
     const what = psPart === 'cpu' ? 'Processor' : psPart === 'build' ? 'Build' : 'Graphics card';
     const pDays = parseInt(psPartRange, 10) || 30;
-    const pFrom = adShift(today, 1 - pDays), pLabel = PS_PART_LABEL[psPartRange] || PS_PART_LABEL['30'];
+    const pFrom = adShift(today, 1 - pDays);
     /* the trend: the same number of days just before, compared only when those days are all loaded */
-    const span = pLabel.replace('the last ', ''), before = 'the ' + span + ' before';
-    const prevFrom = adShift(pFrom, -pDays), prevOk = !!(first && first <= prevFrom);
+    /* with B2B, both periods also need B2B units logged from their start */
+    const prevFrom = adShift(pFrom, -pDays), b2bShort = psB2b && !(psB2bFirst && psB2bFirst <= prevFrom);
+    const prevOk = !!(first && first <= prevFrom) && !b2bShort;
     const prevBy = {};
-    if (prevOk) psAgg(mine, prevFrom, adShift(pFrom, -1), partOf).forEach(function(r){ prevBy[r.name] = r.u; });
-    const parts = psAgg(mine, pFrom, today, partOf);
+    if (prevOk) psAgg(pList, prevFrom, adShift(pFrom, -1), partOf).forEach(function(r){ prevBy[r.name] = r.u; });
+    const parts = psAgg(pList, pFrom, today, partOf);
     /* what sold before but not now still shows, at 0, since a part that stopped selling matters too */
     Object.keys(prevBy).forEach(function(k){
       if (prevBy[k] && !parts.some(function(r){ return r.name === k; })) parts.push({ name:k, u:0, s:0 });
@@ -12972,26 +13001,23 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const perWk = function(u){ const w = u / (pDays / 7); return w && w < 10 ? w.toFixed(1) : CH.nf(Math.round(w)); };
     rpTabs('psPartBy', 'data-pspart', psPart);
     rpTabs('psPartRange', 'data-pspr', psPartRange);
-    document.getElementById('psPartSub').textContent = parts.length
-      ? 'PCs sold in ' + pLabel + onIt + ', by ' + what.toLowerCase() + '. ' +
-        'Share is its part of all PCs sold. ' +
-        (prevOk ? 'Change is how many points that share went up or down since ' + before + '. ' : 'There isn’t a full ' + span + ' before this yet, so there’s no earlier share to compare. ') +
-        'The card and processor come from each listing’s name.' : '';
+    rpTabs('psPartSrc', 'data-pspsrc', psB2b ? 'b2b' : '');
     document.getElementById('psPart').innerHTML = parts.length
       ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
-          '<th>' + what + '</th><th class="n">PCs sold</th><th class="n">Per week</th><th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
-          '<th class="n">Sales</th></tr></thead><tbody>' +
+          '<th>' + what + '</th><th class="n">PCs sold</th>' + (psB2b ? '<th class="n">For B2B</th>' : '') + '<th class="n">Per week</th><th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
+          '<th class="n">' + (psB2b ? 'Platform sales' : 'Sales') + '</th></tr></thead><tbody>' +
           parts.map(function(r){
-            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs);
+            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs), b2b = (r.by && r.by.b2b) || 0;
             /* the ps-w words only show in the phone layout, where there are no column headings */
             return '<tr' + (r.name === PS_NONE ? ' class="ps-off"' : '') + '><td class="c-main" data-l="' + what + '"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
               '<td class="n c-a" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
-              '<td class="n c-sub" data-l="Per week"><span class="ps-w">About </span>' + perWk(r.u) + '<span class="ps-w"> a week</span></td>' +
+              (psB2b ? '<td class="n ps-nosm" data-l="For B2B">' + (b2b ? CH.nf(b2b) : '<span class="muted-sm">—</span>') + '</td>' : '') +
+              '<td class="n c-sub" data-l="Per week"><span class="ps-w">About </span>' + perWk(r.u) + '<span class="ps-w"> a week' + (b2b ? ' · ' + CH.nf(b2b) + ' for B2B' : '') + '</span></td>' +
               '<td class="n c-b" data-l="Share of PCs"><span class="ps-share"><span class="ps-bar"><i style="width:' + now + '%"></i></span><span>' + now.toFixed(1) + '%' +
                 '<span class="ps-w"> of PCs' + (prevOk ? ', was ' + was.toFixed(1) + '%' : '') + '</span></span></span></td>' +
               '<td class="n ps-nosm" data-l="Share before">' + (prevOk ? was.toFixed(1) + '%' : '—') + '</td>' +
               '<td class="n c-tag" data-l="Change">' + chg(now, was, r.u, prev) + '</td>' +
-              '<td class="n c-amt" data-l="Sales">' + adMoney(r.s) + '</td></tr>';
+              '<td class="n c-amt" data-l="Sales">' + (psB2b && r.s < 1 ? '<span class="muted-sm">—</span>' : adMoney(r.s)) + '</td></tr>';
           }).join('') + '</tbody></table></div>'
       : '<div class="chart-empty">No sales in this range</div>';
 
@@ -13143,6 +13169,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     else if ((v = at('data-psby')) != null){ psProdBy = v; psRender(); return; }
     else if ((v = at('data-pspart')) != null){ psPart = v; psRender(); return; }
     else if ((v = at('data-pspr')) != null){ psPartRange = v; psRender(); return; }
+    else if ((v = at('data-pspsrc')) != null){ psB2b = v === 'b2b'; psRender(); return; }
     else if (t.closest('#psDayX')){ psDay = ''; psDayRender(); return; }
     else if (t.closest('#psProdMore')){ psProdAll = !psProdAll; psRender(); return; }
     else if (t.closest('#psMore')){ psShow += 25; psRender(); return; }
