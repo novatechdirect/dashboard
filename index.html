@@ -13004,15 +13004,17 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     rpTabs('psPartSrc', 'data-pspsrc', psB2b ? 'b2b' : '');
     document.getElementById('psPart').innerHTML = parts.length
       ? '<div class="table-wrap stack-wrap rp-flow"><table class="hist-table stack ps-tbl rp-rows"><thead><tr>' +
-          '<th>' + what + '</th><th class="n">PCs sold</th>' + (psB2b ? '<th class="n">For B2B</th>' : '') + '<th class="n">Per week</th><th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
+          '<th>' + what + '</th><th class="n">Total</th>' + (psB2b ? '<th class="n">B2B</th><th class="n">Platform</th>' : '') + '<th class="n">Per week</th><th class="n">Share of PCs</th><th class="n">Share before</th><th class="n">Change</th>' +
           '<th class="n">' + (psB2b ? 'Platform sales' : 'Sales') + '</th></tr></thead><tbody>' +
           parts.map(function(r){
-            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs), b2b = (r.by && r.by.b2b) || 0;
+            const prev = prevBy[r.name] || 0, now = pct(r.u, pcs), was = pct(prev, prevPcs), b2b = (r.by && r.by.b2b) || 0, dash = '<span class="muted-sm">—</span>';
             /* the ps-w words only show in the phone layout, where there are no column headings */
             return '<tr' + (r.name === PS_NONE ? ' class="ps-off"' : '') + '><td class="c-main" data-l="' + what + '"><span class="ps-prod">' + esc(r.name) + '</span></td>' +
-              '<td class="n c-a" data-l="PCs sold"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
-              (psB2b ? '<td class="n ps-nosm" data-l="For B2B">' + (b2b ? CH.nf(b2b) : '<span class="muted-sm">—</span>') + '</td>' : '') +
-              '<td class="n c-sub" data-l="Per week"><span class="ps-w">About </span>' + perWk(r.u) + '<span class="ps-w"> a week' + (b2b ? ' · ' + CH.nf(b2b) + ' for B2B' : '') + '</span></td>' +
+              '<td class="n c-a" data-l="Total"><b>' + CH.nf(r.u) + '</b><span class="ps-w">' + (r.u === 1 ? ' PC' : ' PCs') + '</span></td>' +
+              (psB2b ? '<td class="n ps-nosm" data-l="B2B">' + (b2b ? CH.nf(b2b) : dash) + '</td>' +
+                '<td class="n ps-nosm" data-l="Platform">' + (r.u - b2b ? CH.nf(r.u - b2b) : dash) + '</td>' : '') +
+              '<td class="n c-sub" data-l="Per week"><span class="ps-w">About </span>' + perWk(r.u) + '<span class="ps-w"> a week' +
+                (psB2b ? ' · ' + CH.nf(b2b) + ' B2B, ' + CH.nf(r.u - b2b) + ' platform' : '') + '</span></td>' +
               '<td class="n c-b" data-l="Share of PCs"><span class="ps-share"><span class="ps-bar"><i style="width:' + now + '%"></i></span><span>' + now.toFixed(1) + '%' +
                 '<span class="ps-w"> of PCs' + (prevOk ? ', was ' + was.toFixed(1) + '%' : '') + '</span></span></span></td>' +
               '<td class="n ps-nosm" data-l="Share before">' + (prevOk ? was.toFixed(1) + '%' : '—') + '</td>' +
