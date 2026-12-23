@@ -7710,6 +7710,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (away < 15000) return;
     Array.from(ntInFlight).forEach(function(r){ if (Date.now() - r.at > 10000) r.ctl.abort(); });
   });
+  /* a password-reset email link lands here: read the address before the library clears it */
+  const NT_RECOVERY = /[#&]type=recovery(&|$)/.test(location.hash);
+  const NT_LINK_ERR = (location.hash.match(/[#&]error_description=([^&]*)/) || [])[1];
   const SB_LIVE = (window.supabase && window.supabase.createClient)
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: ntFetch } })
     : null;
@@ -8797,6 +8800,28 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     }
     renderAuth();
     if (session){ loadHistory(); if (!invLoaded){ invLoaded = true; loadInventory(); } if (!tcInited){ tcInited = true; tcLoadAll(); } mgCheckAdmin(); ordBoot(); }
+    if (session && NT_RECOVERY) ntNewPasswordModal();
+    else if (!session && NT_LINK_ERR) authErr.textContent = decodeURIComponent(NT_LINK_ERR.replace(/[+]/g, ' ')) + '. Ask an admin to send a new reset link.';
+  }
+  /* opened from a reset email: the link has signed them in, this sets the new password */
+  function ntNewPasswordModal(){
+    const bg = mgModal(
+      mgModalHead('Choose a new password', esc(session.user.email)) +
+      '<div class="mg-modal-body"><div class="field"><label for="ntNewPw">New password</label>' +
+      '<input id="ntNewPw" type="password" autocomplete="new-password"></div>' +
+      '<div class="err" id="ntNewPwErr"></div></div>' +
+      '<div class="mg-modal-foot"><button class="ghost" id="ntNewPwLater">Later</button>' +
+      '<button class="primary" id="ntNewPwSave" data-primary>Save password</button></div>');
+    bg.querySelector('#ntNewPwLater').addEventListener('click', mgCloseModal);
+    bg.querySelector('#ntNewPwSave').addEventListener('click', async function(){
+      const pw = bg.querySelector('#ntNewPw').value, err = bg.querySelector('#ntNewPwErr');
+      if (!pw){ err.textContent = 'Type a new password.'; return; }
+      this.disabled = true;
+      const r = await SB.auth.updateUser({ password: pw });
+      this.disabled = false;
+      if (r.error){ err.textContent = r.error.message; return; }
+      mgCloseModal(); toast('Password saved. Use it next time you sign in.', 'ok', 6000);
+    });
   }
   function ntSavedSignIn(){
     try { return !!localStorage.getItem('sb-' + SUPABASE_URL.split('//')[1].split('.')[0] + '-auth-token'); } catch(e){ return false; }
@@ -21218,7 +21243,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
             (on ? ' checked' : '') + (lock ? ' disabled title="You cannot change this on your own account"' : '') + '></td>';
         }
         return '<tr' + (self ? ' class="adm-self"' : '') + '>' +
-          '<td data-l="Name"><b>' + esc(e.name || '\u2014') + '</b>' + (self ? ' <span class="adm-you">you</span>' : '') + '</td>' +
+          '<td data-l="Name"><b>' + esc(e.name || '\u2014') + '</b>' + (self ? ' <span class="adm-you">you</span>' : '') +
+            (e.email ? '<br><button class="ghost mini" data-admreset="' + esc(e.id) + '" type="button">Reset password</button>' : '') + '</td>' +
           /* a narrow column breaks the address at @ and dots, not mid-word */
           '<td class="adm-spec" data-l="Email">' + esc(e.email).replace(/([@.])/g, '<wbr>$1') + '</td>' +
           box('is_admin', e.is_admin, self, 'TC admin') +
@@ -21233,6 +21259,25 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         '</tr>';
       }).join('') +
       '</tbody></table></div>';
+  }
+
+  /* emails the employee a link to choose a new password; the old one works until they do */
+  function admResetModal(s){
+    const bg = mgModal(
+      mgModalHead('Reset password', esc(s.name || s.email)) +
+      '<div class="mg-modal-body"><p>Email <b>' + esc(s.email) + '</b> a link to choose a new password? ' +
+      'Their current password keeps working until they use the link.</p><div class="err" id="admRpErr"></div></div>' +
+      '<div class="mg-modal-foot"><button class="ghost" id="admRpCancel">Cancel</button>' +
+      '<button class="primary" id="admRpSend" data-primary>Send link</button></div>');
+    bg.querySelector('#admRpCancel').addEventListener('click', mgCloseModal);
+    bg.querySelector('#admRpSend').addEventListener('click', async function(){
+      /* sign-in is never faked in demo mode, so this would send a real email */
+      if (DEMO.on){ mgCloseModal(); toast('Demo mode: no email sent.', 'ok'); return; }
+      this.disabled = true; this.textContent = 'Sending\u2026';
+      const r = await SB.auth.resetPasswordForEmail(s.email, { redirectTo: location.origin + location.pathname });
+      if (r.error){ this.disabled = false; this.textContent = 'Send link'; bg.querySelector('#admRpErr').textContent = r.error.message; return; }
+      mgCloseModal(); toast('Reset link sent to ' + s.email, 'ok', 6000);
+    });
   }
 
   /* ---- customer portal logins ---- */
@@ -21273,6 +21318,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (e.target.id === 'admAddLogin'){
       if (!ordPerm.admin){ toast('Only an order admin can manage customer logins.', 'bad', 6000); return; }
       admLoginModal(); return;
+    }
+    const rp = e.target.closest('[data-admreset]');
+    if (rp && ordPerm.admin){
+      const s = admStaff.find(function(x){ return String(x.id) === rp.getAttribute('data-admreset'); });
+      if (s) admResetModal(s);
+      return;
     }
     const lb = e.target.closest('[data-admlogbill]');
     if (lb && lb.tagName === 'INPUT'){
