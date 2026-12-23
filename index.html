@@ -2970,6 +2970,7 @@ window.ntBootSignIn = function(){
   .adm-chk{ text-align:center; }
   .adm-chk input{ width:16px; height:16px; cursor:pointer; }
   .adm-chk input:disabled{ cursor:not-allowed; opacity:.45; }
+  .tc-sum .adm-chk{ padding-inline:6px; }
   .adm-self{ background:var(--accent-soft); }
   .adm-you{
     font-size:11.5px; font-weight:600; letter-spacing:0; text-transform:none;
@@ -3525,8 +3526,12 @@ window.ntBootSignIn = function(){
     .hist-table.stack.tc-sum td[data-l="Note"]{
       grid-column:1 / -1; grid-row:3; font-size:12px; color:var(--muted); text-wrap:pretty;
     }
+    .hist-table.stack.tc-sum td[data-l="Paid"]{
+      grid-column:1 / -1; grid-row:4; display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:var(--muted);
+    }
+    .hist-table.stack.tc-sum td[data-l="Paid"]::before{ content:attr(data-l); }
     .hist-table.stack.tc-sum td.row-actions{
-      grid-column:1 / -1; grid-row:4; display:flex; gap:8px; margin-top:6px;
+      grid-column:1 / -1; grid-row:5; display:flex; gap:8px; margin-top:6px;
     }
     .hist-table.stack.tc-sum td.row-actions .mini{ flex:1 1 auto; }
     /* Edit stays wide; the delete × is a small square at the end */
@@ -6994,7 +6999,7 @@ window.ntBootSignIn = function(){
       <p class="muted-sm" id="tcPeriodRange" style="margin:0 0 var(--s3);"></p>
       <div class="table-wrap stack-wrap">
         <table class="hist-table stack tc-sum">
-          <thead><tr><th>Employee</th><th class="n">Hours</th><th class="n">Rate</th><th class="n">Pay</th><th>Note</th><th></th></tr></thead>
+          <thead><tr><th>Employee</th><th class="n">Hours</th><th class="n">Rate</th><th class="n">Pay</th><th>Note</th><th class="adm-chk">Paid</th><th></th></tr></thead>
           <tbody id="tcSummaryBody"></tbody>
         </table>
       </div>
@@ -7804,7 +7809,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
                 active: true, is_admin: true, can_view_orders: true, can_manage_orders: true,
                 can_admin_orders: true, can_manage_catalog: true, can_manage_rma: true,
                 can_view_margins: true, can_view_gov: true, rate: null }],
-      tc_employees: [], tc_hours: [], tc_pay_rates: [],
+      tc_employees: [], tc_hours: [], tc_pay_rates: [], tc_paid: [],
       inv_items: [], inv_moves: [], build_components: [], builds: [],
       product_lines: [], margin_channels: [],
       rma_tickets: [], rma_parts: [], rma_shipments: [], rma_comments: [],
@@ -8265,6 +8270,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
                              period_ending: key(end), note: null, created_at: end.toISOString() });
         }
       }
+      /* the roster those hours belong to; the demo operator is the Timeclock admin */
+      db.tc_employees.push({ id: 900, user_id: ME, name: 'You (demo)', email: 'you@novatechgaming.example', hourly_rate: null, is_admin: true, active: true });
+      ['Avery Brooks', 'Jordan Lee', 'Sam Patel', 'Riley Chen', 'Casey Morgan'].forEach(function(n, i){
+        db.tc_employees.push({ id: 901 + i, user_id: 'demo-emp-' + (i + 1), name: n, email: 'emp' + (i + 1) + '@novatechgaming.example', hourly_rate: 18 + i, is_admin: false, active: true });
+      });
       db.ss_platform_state = [{ id: 1, last_ok_at: new Date(Date.now() - 6 * 60000).toISOString(),
                                 last_error: null, last_error_at: null, history_to: null }];
     })();
@@ -10085,6 +10095,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (e.target.closest('#tcAsEmployee, #tcAsAdmin')){ tcPreview = !tcPreview; tcApplyView(); }
   });
   let tcHoursRows = [];       // rows visible to me (own, or all if admin)
+  let tcPaid = [];            // tc_paid: who has been paid for which period (admins only)
   let tcRates = [];           // tc_pay_rates: one row per rate change, keyed by effective_from
   let tcRatesOk = true;       // false until supabase/timeclock-pay-rates.sql has been run
   let tcInited = false;
@@ -10195,20 +10206,24 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
 
   async function tcLoadAll(silent){
     if (silent !== true){ try { await SB.rpc('tc_link_profile'); } catch(e){} }
-    /* the three reads do not depend on each other: ask for them together */
+    /* the reads do not depend on each other: ask for them together */
     const tcR = await Promise.all([
       SB.from('tc_employees').select('*').order('name'),
       SB.from('tc_hours').select('*').order('period_ending', { ascending: false }).limit(2000),
-      SB.from('tc_pay_rates').select('*')
+      SB.from('tc_pay_rates').select('*'),
+      sbAll(function(){ return SB.from('tc_paid').select('*').order('period_ending'); })
     ]);
     const emp = tcR[0], hrs = tcR[1], pr = tcR[2];
     tcEmployees = emp.data || [];
     const myEmail = ((session && session.user && session.user.email) || '').toLowerCase();
     tcMe = tcEmployees.find(function(r){ return (r.email||'').toLowerCase() === myEmail; }) || null;
+    /* demo rows are fictional, so the operator is matched as the demo's own admin, not by email */
+    if (DEMO.on) tcMe = tcEmployees.find(function(r){ return r.user_id === DEMO.db._me; }) || null;
     tcIsAdmin = !!(tcMe && tcMe.is_admin && tcMe.active);
     tcHoursRows = hrs.data || [];
     tcRatesOk = !pr.error;
     tcRates = pr.data || [];
+    tcPaid = tcR[3].data || [];
     if (tcIsAdmin){ initPeriodSelect(); renderTcSummary(); renderTcTeam(); }
     tcApplyView();
     renderHomeStatus();
@@ -10343,7 +10358,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (!e.user_id){
         return '<tr><td data-l="Employee">' + name + ' <span class="mobo-hint">(not signed in yet)</span></td>' +
           '<td class="n" data-l="Hours">\u2014</td><td class="n" data-l="Rate">' + rateCell + '</td>' +
-          '<td class="n" data-l="Pay">\u2014</td><td data-l="Note"></td><td></td></tr>';
+          '<td class="n" data-l="Pay">\u2014</td><td data-l="Note"></td><td></td><td></td></tr>';
       }
       const row = tcFindHours(e.user_id, pe);
       if (String(tcEditHoursUid) === String(e.user_id)){
@@ -10352,7 +10367,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           '<td class="n" data-l="Rate">' + rateCell + '</td>' +
           '<td class="n" data-l="Pay">\u2014</td>' +
           '<td data-l="Note"><input class="tc-edit-wide" id="tchNote" aria-label="Note (optional)" placeholder="Note (optional)" value="' + esc(row && row.note || '') + '"></td>' +
-          '<td class="row-actions"><button class="mini primary" data-tchsave="' + esc(e.user_id) + '">Save</button> ' +
+          '<td></td><td class="row-actions"><button class="mini primary" data-tchsave="' + esc(e.user_id) + '">Save</button> ' +
           '<button class="mini" data-tchcancel="1">Cancel</button></td></tr>';
       }
       if (!row) anyMissing = true;
@@ -10363,10 +10378,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         '<td class="n" data-l="Rate">' + rateCell + '</td>' +
         '<td class="n" data-l="Pay"><b>' + pay + '</b></td>' +
         '<td data-l="Note">' + esc(row && row.note || '') + '</td>' +
+        (row ? '<td class="adm-chk" data-l="Paid"><input type="checkbox" aria-label="' + esc(e.name || e.email) + ' paid" data-tcpaid="' + esc(e.user_id) + '"' +
+          (tcPaid.some(function(p){ return p.user_id === e.user_id && p.period_ending === pe; }) ? ' checked' : '') + '></td>' : '<td></td>') +
         '<td class="row-actions" data-l=""><button class="mini" data-tchedit="' + esc(e.user_id) + '">' + (row ? 'Edit' : 'Enter') + '</button>' +
         (row ? ' <button class="mini del-btn" data-tchdel="' + esc(e.user_id) + '" title="Delete these hours" aria-label="Delete ' + esc(e.name || e.email) + '\u2019s hours">\u00d7</button>' : '') +
         '</td></tr>';
-    }).join('') || '<tr><td colspan="6" style="padding:var(--s6) var(--s4);text-align:center;color:var(--muted);">No active employees on the roster.</td></tr>';
+    }).join('') || '<tr><td colspan="7" style="padding:var(--s6) var(--s4);text-align:center;color:var(--muted);">No active employees on the roster.</td></tr>';
     document.getElementById('tcSummaryNote').textContent = anyMissing
       ? (inProgress ? 'Some people haven\u2019t submitted yet \u2014 this period is still running.' : 'Some people haven\u2019t submitted for this period. Use Enter to fill it in for them.')
       : '';
@@ -10382,6 +10399,18 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       return;
     }
     if (e.target.closest('[data-tchcancel]')){ tcEditHoursUid = null; renderTcSummary(); return; }
+    const pd = e.target.closest('[data-tcpaid]');
+    if (pd){
+      const uid = pd.getAttribute('data-tcpaid'), pe = tcPeriodEndEl.value, on = pd.checked;
+      pd.disabled = true;
+      const r = on
+        ? await SB.from('tc_paid').upsert({ user_id: uid, period_ending: pe }, { onConflict: 'user_id,period_ending' }).select()
+        : await SB.from('tc_paid').delete().eq('user_id', uid).eq('period_ending', pe);
+      pd.disabled = false;
+      if (r.error){ pd.checked = !on; toast('Could not save: ' + r.error.message, 'bad', 7000); return; }
+      tcPaid = tcPaid.filter(function(p){ return !(p.user_id === uid && p.period_ending === pe); }).concat(on ? r.data || [] : []);
+      return;
+    }
     const sv = e.target.closest('[data-tchsave]');
     if (sv){
       const uid = sv.getAttribute('data-tchsave'), pe = tcPeriodEndEl.value;
