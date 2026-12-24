@@ -572,7 +572,7 @@ window.ntBootSignIn = function(){
     --hue-admin:#696864;
     --hue-rma:oklch(0.595 0.143 249.0);
     --hue-gov:oklch(0.595 0.129 266.0);          /* federal blue */
-    --hue-build:oklch(0.595 0.112 195.0);        /* Build Rate, platform orders */
+    --hue-build:oklch(0.595 0.112 195.0); --hue-local:oklch(0.595 0.130 125.0);        /* Build Rate, platform orders */
     --hue-ads:oklch(0.595 0.160 22.0);           /* Ads */
     /* Ads chart: one colour per ad platform, equal lightness so none shouts. Neighbours in the
        stack are hues a reader can tell apart, colour-blind readers included: Google's red leans
@@ -633,7 +633,7 @@ window.ntBootSignIn = function(){
     --tab-chip:rgba(255,255,255,.16); --tab-chip-ink:#ececec;
     --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
     --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
-    --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
+    --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-local:oklch(0.650 0.130 125.0); --hue-ads:oklch(0.650 0.155 22.0);
     --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 5.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.150 145.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0); --ps-temu:oklch(0.650 0.165 5.0);
     --ring:0 0 0 2px rgba(35,131,226,.45);
   }
@@ -684,7 +684,7 @@ window.ntBootSignIn = function(){
       --tab-chip:rgba(255,255,255,.16); --tab-chip-ink:#ececec;
       --hue-orders:oklch(0.650 0.176 300.9); --hue-inventory:oklch(0.650 0.087 51.0);   /* cardboard */ --hue-timeclock:oklch(0.650 0.193 353.9);
       --hue-margins:oklch(0.650 0.151 55.2); --hue-admin:#a8a8a8; --hue-rma:oklch(0.650 0.127 244.0);
-      --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-ads:oklch(0.650 0.155 22.0);
+      --hue-billing:oklch(0.650 0.145 151.2); --hue-gov:oklch(0.650 0.127 266.0); --hue-build:oklch(0.650 0.110 195.0); --hue-local:oklch(0.650 0.130 125.0); --hue-ads:oklch(0.650 0.155 22.0);
     --ad-meta:oklch(0.650 0.160 265.0); --ad-google:oklch(0.650 0.165 5.0); --ad-amazon:oklch(0.650 0.130 65.0); --ad-walmart:oklch(0.650 0.110 215.0); --ad-chatgpt:oklch(0.650 0.150 145.0); --hue-sales:oklch(0.650 0.115 85.0); --ps-web:oklch(0.650 0.150 300.0); --ps-temu:oklch(0.650 0.165 5.0);
       --ring:0 0 0 2px rgba(35,131,226,.45);
     }
@@ -5313,6 +5313,23 @@ window.ntBootSignIn = function(){
   }
 
   /* ============================================================
+     LOCAL — Shopify orders the customer picks up
+     ============================================================ */
+  #navLocal{ --nav-hue:var(--hue-local); }
+  #tabMore{ position:relative; }
+  #homeLocalTile{ --hue-gov:var(--hue-local); }
+  #locNote:not(:empty){ margin-bottom:var(--s4b); }
+  .loc-head{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); margin-bottom:var(--s2); }
+  #toolLocal .loc-head .card-title{ margin:0; flex:1; }
+  .loc-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--s3) var(--s4); align-items:center; padding:var(--s4) 0; border-top:1px solid var(--line); }
+  .loc-row:first-child{ border-top:0; padding-top:var(--s2); }
+  .loc-t{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-weight:600; }
+  .loc-row p{ margin:4px 0 0; font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+  .loc-row p.late{ color:var(--bad-ink); font-weight:600; }
+  .loc-act{ display:flex; flex-wrap:wrap; gap:var(--s2); justify-content:flex-end; }
+  @media (max-width:700px){ .loc-row{ grid-template-columns:minmax(0,1fr); } .loc-act{ justify-content:flex-start; } }
+
+  /* ============================================================
      GOV BIDS — SAM.gov matches, the bid pipeline, the scanner
      ============================================================ */
   #navGov{ --nav-hue:var(--hue-gov); }
@@ -6134,7 +6151,7 @@ window.ntBootSignIn = function(){
       --tab-chip:rgba(255,42,138,.24); --tab-chip-ink:#fff2fb;
 
       --hue-orders:#00e5ff; --hue-inventory:#ffd23f; --hue-timeclock:#ff10f0; --hue-margins:#ff8a3d;
-      --hue-billing:#2bffa8; --hue-admin:#c0c0c0; --hue-rma:#1a8cff; --hue-gov:#7aa7ff; --hue-build:#3dffe0; --hue-ads:#ff5470;
+      --hue-billing:#2bffa8; --hue-admin:#c0c0c0; --hue-rma:#1a8cff; --hue-gov:#7aa7ff; --hue-build:#3dffe0; --hue-local:#b6ff3d; --hue-ads:#ff5470;
       --ad-meta:#7a8cff; --ad-google:#ff5470; --ad-amazon:#ffb13d; --ad-walmart:#3dc8ff; --ad-chatgpt:#3dffa0; --hue-sales:#ffc94d; --ps-web:#c77dff; --ps-temu:#ff5470;
 
       --dk-rim-top:rgba(0,229,255,.42); --dk-rim-bot:rgba(255,16,240,.3); --dk-bg:rgba(20,16,44,.9);
@@ -6530,6 +6547,7 @@ window.ntBootSignIn = function(){
     <div class="nav-menu">
       <a class="nav-item active" href="#" id="navHome" aria-current="page"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" d="M2.75 11 12 3.25 21.25 11"/><path d="M5 9.25v11.5h14V9.25"/><path d="M9.75 20.75V15h4.5v5.75"/></g></svg><span class="nav-lbl">Home</span></a>
       <a class="nav-item" href="#" id="navOrders"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 4.5H5.25v16.25h13.5V4.5H15.5"/><rect x="8.5" y="3" width="7" height="3" rx=".75"/><path stroke-linecap="round" d="M8.75 11h6.5M8.75 14.5h6.5M8.75 18H12"/></g></svg><span class="nav-lbl">Orders</span></a>
+      <a class="nav-item" href="#" id="navLocal" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5V19A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7.5"/><path d="M3.5 8.5l1.8-4.1a1.5 1.5 0 0 1 1.4-.9h10.6a1.5 1.5 0 0 1 1.4.9l1.8 4.1z"/><path d="M3.5 8.5a2.83 2.83 0 0 0 5.67 0 2.83 2.83 0 0 0 5.66 0 2.83 2.83 0 0 0 5.67 0"/><path d="M9.5 20.5v-5h5v5"/></g></svg><span class="nav-lbl">Local</span><span class="nav-badge" id="navLocalBadge" style="display:none;"></span></a>
       <a class="nav-item" href="#" id="navRma"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg><span class="nav-lbl">RMA</span><span class="nav-badge" id="navRmaBadge" style="display:none;"></span></a>
       <a class="nav-item" href="#" id="navInventory"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M15.5777 3.38197L17.5777 4.43152C19.7294 5.56066 20.8052 6.12523 21.4026 7.13974C22 8.15425 22 9.41667 22 11.9415V12.0585C22 14.5833 22 15.8458 21.4026 16.8603C20.8052 17.8748 19.7294 18.4393 17.5777 19.5685L15.5777 20.618C13.8221 21.5393 12.9443 22 12 22C11.0557 22 10.1779 21.5393 8.42229 20.618L6.42229 19.5685C4.27063 18.4393 3.19479 17.8748 2.5974 16.8603C2 15.8458 2 14.5833 2 12.0585V11.9415C2 9.41667 2 8.15425 2.5974 7.13974C3.19479 6.12523 4.27063 5.56066 6.42229 4.43152L8.42229 3.38197C10.1779 2.46066 11.0557 2 12 2C12.9443 2 13.8221 2.46066 15.5777 3.38197Z"/><path d="M21 7.5L17 9.5M12 12L3 7.5M12 12V21.5M12 12C12 12 14.7426 10.6287 16.5 9.75C16.6953 9.65237 17 9.5 17 9.5M17 9.5V13M17 9.5L7.5 4.5"/></g></svg><span class="nav-lbl">Inventory</span></a>
       <a class="nav-item" href="#" id="navTimeclock"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8V12L14.5 14.5"/></g></svg><span class="nav-lbl">Timeclock</span></a>
@@ -6629,13 +6647,14 @@ window.ntBootSignIn = function(){
     <svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z"/></g></svg>
     <span>Admin</span>
   </button>
-  <button type="button" class="tab-btn" id="tabMore" style="display:none;">
+  <button type="button" class="tab-btn" id="tabMore" style="display:none;"><span class="tab-badge" id="tabMoreBadge" style="display:none;"></span>
     <svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></svg>
     <span>More</span>
   </button>
 </nav>
 <div class="tab-more-scrim" id="tabMoreScrim"></div>
 <div class="tab-more-sheet" id="tabMoreSheet">
+  <button type="button" id="tabMoreLocal" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5V19A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7.5"/><path d="M3.5 8.5l1.8-4.1a1.5 1.5 0 0 1 1.4-.9h10.6a1.5 1.5 0 0 1 1.4.9l1.8 4.1z"/><path d="M3.5 8.5a2.83 2.83 0 0 0 5.67 0 2.83 2.83 0 0 0 5.66 0 2.83 2.83 0 0 0 5.67 0"/><path d="M9.5 20.5v-5h5v5"/></g></svg>Local<span class="nav-badge" id="tabMoreLocalBadge" style="display:none;"></span></button>
   <button type="button" id="tabMoreBilling" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2.5V21.5"/><path d="M15.8 7.2C15.3 5.8 13.9 5 12 5C9.7 5 8.1 6.2 8.1 8C8.1 9.8 9.5 10.7 12 11.2C14.6 11.7 16.2 12.6 16.2 14.6C16.2 16.5 14.5 17.8 12 17.8C9.8 17.8 8.3 16.9 7.8 15.3"/></g></svg>Billing</button>
   <button type="button" id="tabMoreMargins"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 22H21"/><path d="M3 11C3 10.0572 3 9.58579 3.29289 9.29289C3.58579 9 4.05719 9 5 9C5.94281 9 6.41421 9 6.70711 9.29289C7 9.58579 7 10.0572 7 11V17C7 17.9428 7 18.4142 6.70711 18.7071C6.41421 19 5.94281 19 5 19C4.05719 19 3.58579 19 3.29289 18.7071C3 18.4142 3 17.9428 3 17V11Z"/><path d="M10 7C10 6.05719 10 5.58579 10.2929 5.29289C10.5858 5 11.0572 5 12 5C12.9428 5 13.4142 5 13.7071 5.29289C14 5.58579 14 6.05719 14 7V17C14 17.9428 14 18.4142 13.7071 18.7071C13.4142 19 12.9428 19 12 19C11.0572 19 10.5858 19 10.2929 18.7071C10 18.4142 10 17.9428 10 17V7Z"/><path d="M17 4C17 3.05719 17 2.58579 17.2929 2.29289C17.5858 2 18.0572 2 19 2C19.9428 2 20.4142 2 20.7071 2.29289C21 2.58579 21 3.05719 21 4V17C21 17.9428 21 18.4142 20.7071 18.7071C20.4142 19 19.9428 19 19 19C18.0572 19 17.5858 19 17.2929 18.7071C17 18.4142 17 17.9428 17 17V4Z"/></g></svg>Cost &amp; Margins</button>
   <button type="button" id="tabMoreAds" style="display:none;"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5v3l15 4.5v-12z"/><path d="M11.4 15.9a3 3 0 1 1-5.7-1.7"/><path d="M21 10v4"/></g></svg>Ads</button>
@@ -6700,6 +6719,7 @@ window.ntBootSignIn = function(){
         </div>
       </div>
       <a class="gov-alert" href="#" id="homeGovTile" style="display:none;"></a>
+      <a class="gov-alert" href="#" id="homeLocalTile" style="display:none;"></a>
     </header>
     <div class="stat-row" id="homeStats">
       <a class="stat" href="#" id="statShip" data-hue="ship" aria-haspopup="dialog">
@@ -7432,6 +7452,20 @@ window.ntBootSignIn = function(){
     </div>
   </div><!-- /toolGov -->
 
+  <div id="toolLocal" style="display:none;">
+    <header class="app-header">
+      <div class="brand page-brand">
+        <div>
+          <h1>Local</h1>
+          <p class="tagline">Shopify orders the customer picks up here. Print the sheet and hand it to the builder.</p>
+        </div>
+      </div>
+    </header>
+    <div id="locNote"></div>
+    <section class="card"><div class="loc-head"><h2 class="card-title">Open</h2><span class="muted-sm" id="locAt"></span><button class="ghost btn-sm" type="button" data-loc="refresh">Refresh</button></div><div id="locOpen"></div></section>
+    <section class="card"><h2 class="card-title">Finished</h2><div id="locDone"></div></section>
+  </div><!-- /toolLocal -->
+
   </div>
 </div>
 
@@ -7813,6 +7847,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
                 can_admin_orders: true, can_manage_catalog: true, can_manage_rma: true,
                 can_view_margins: true, can_view_gov: true, rate: null }],
       tc_employees: [], tc_hours: [], tc_pay_rates: [], tc_paid: [],
+      local_orders: demoLocal(),
       inv_items: [], inv_moves: [], build_components: [], builds: [],
       product_lines: [], margin_channels: [],
       rma_tickets: [], rma_parts: [], rma_shipments: [], rma_comments: [],
@@ -8291,6 +8326,29 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      writes it actually uses. Anything it does not know returns an empty set
      rather than an error, so an unseeded corner of the app renders empty
      instead of breaking mid-demo. */
+  /* Local pickup: one just in, one being built and late, one waiting for its customer, one tagged by hand, one cancelled */
+  function demoLocal(){
+    const ago = function(h){ return h == null ? null : new Date(Date.now() - h * 3600000).toISOString(); };
+    const pc = function(title, color, gpu, cpu, ram, ssd, box){ return { title: title, variant: null, qty: 1, options: [],
+      specs: { gpu_details: gpu, cpu_details: cpu, ram: ram, storage: ssd, psu: '550 W 80+ Bronze', pc_case: box, color: color, os: 'Windows 11 Pro' } }; };
+    const row = function(id, kind, status, item, h, x){ return Object.assign({ shopify_id: id, order_number: '#' + id, kind: kind, status: status, items: [item], ordered_at: ago(h),
+      shopify_state: status === 'new' ? 'open' : status, cancelled_at: null, paid: 'PAID', note: null, attrs: [], fo_ids: [], printed_at: null, printed_by: null,
+      ready_at: null, ready_by: null, picked_at: null, picked_by: null }, x || {}); };
+    const R5 = 'AMD Ryzen 5 5500, 6 cores, 12 threads, up to 4.2 GHz';
+    return [
+      row(9046, 'pickup', 'new', pc('Phantom', 'Black', 'AMD Radeon RX 580, 8 GB', 'Intel Xeon E3 processor, 3.5 GHz', '16 GB DDR4', '512 GB M.2 SSD', 'Novatech Phantom'), 5,
+        { attrs: [{ key: 'PC finder', value: 'Roblox, 1080p, 60 FPS \u2192 Phantom' }] }),
+      row(9043, 'pickup', 'new', pc('TITAN Pro+', 'Black', 'NVIDIA GeForce RTX 5060, 8 GB', R5, '16 GB DDR4', '1 TB NVMe SSD', 'Novatech TITAN'), 29,
+        { printed_at: ago(27), printed_by: 'You (demo)', note: 'Customer will come by after 3pm.' }),
+      row(9039, 'pickup', 'ready', pc('Spectra', 'White', 'NVIDIA GeForce RTX 3050, 6 GB', R5, '16 GB DDR4', '512 GB M.2 SSD', 'Montech XR'), 70,
+        { printed_at: ago(68), printed_by: 'You (demo)', ready_at: ago(50), ready_by: 'You (demo)' }),
+      row(9031, 'tagged', 'picked', pc('Prism 2.0', 'Black', 'NVIDIA GeForce RTX 3050', 'Intel Xeon E3 processor, 3.5 GHz', '16 GB DDR4', '512 GB M.2 SSD', 'Novatech Prism'), 190,
+        { printed_at: ago(188), printed_by: 'You (demo)', ready_at: ago(170), ready_by: 'You (demo)', picked_at: ago(146), picked_by: 'You (demo)' }),
+      row(9027, 'pickup', 'new', pc('Vega', 'Black', 'AMD Radeon Vega 8 graphics, built into the processor', 'AMD Ryzen 7 5700G, 8 cores, 16 threads, up to 4.6 GHz', '16 GB DDR4', '512 GB M.2 SSD', 'Novatech Phantom'), 260,
+        { cancelled_at: ago(258) })
+    ];
+  }
+
   function demoTable(name){
     if (!DEMO.db) DEMO.db = demoSeed();
     if (!DEMO.db[name]) DEMO.db[name] = [];
@@ -8556,6 +8614,22 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         const u = db._upsUse || (db._upsUse = { used: 0, lim: 90000 });
         u.used = +args.p_used || 0; if (args.p_limit) u.lim = +args.p_limit;
         return ok(null);
+      }
+      case 'local_refresh': return ok(null);
+      case 'local_status': return ok({ connected: true, shop: null, last_ok_at: new Date(Date.now() - 2 * 60000).toISOString(), last_error: null });
+      case 'shopify_connect': return ok(null);
+      case 'local_mark_printed':
+      case 'local_set_status': {
+        const o = demoTable('local_orders').find(function(x){ return String(x.shopify_id) === String(args.p_id); }), at = new Date().toISOString(), by = 'You (demo)';
+        if (!o) return ok(null);
+        if (name === 'local_mark_printed'){ if (!o.printed_at) Object.assign(o, { printed_at: at, printed_by: by }); }
+        else if (args.p_to === 'undo'){
+          if (o.status === 'picked') Object.assign(o, { status: o.ready_at ? 'ready' : 'new', picked_at: null, picked_by: null });
+          else Object.assign(o, { status: 'new', ready_at: null, ready_by: null });
+        }
+        else if (args.p_to === 'ready') Object.assign(o, { status: 'ready', shopify_state: 'ready', ready_at: at, ready_by: by });
+        else Object.assign(o, { status: 'picked', shopify_state: 'picked', picked_at: at, picked_by: by });
+        return ok(Object.assign({}, o));
       }
       case 'rma_secret_status': return ok([{ key: 'resend_api_key', is_set: true, configured: true, updated_at: new Date().toISOString() }]);
       case 'rma_set_secret': return ok(null);
@@ -8888,6 +8962,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       var _ba = document.getElementById('tabAdmin'); if (_ba) _ba.style.display = 'none';
       ['navGov', 'tileGov', 'tabGov', 'homeGovTile'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       ['navBuildrate', 'tabMoreBuildrate'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
+      ['navLocal', 'tabMoreLocal', 'homeLocalTile', 'navLocalBadge', 'tabMoreLocalBadge', 'tabMoreBadge'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
+      locOrders = null; locState = null; locErr = ''; locOn = false;
       ['navAds', 'tabMoreAds'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
       adCamps = null; adDaily = []; adOrders = []; adState = null; adCredits = []; adAt = 0;
       ['navSales', 'tabMoreSales'].forEach(function(id){ var g = document.getElementById(id); if (g) g.style.display = 'none'; });
@@ -8965,6 +9041,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   const toolGov = document.getElementById('toolGov');
   const navBuildrate = document.getElementById('navBuildrate');
   const toolBuildrate = document.getElementById('toolBuildrate');
+  const navLocal = document.getElementById('navLocal');
+  const toolLocal = document.getElementById('toolLocal');
   const navAds = document.getElementById('navAds');
   const toolAds = document.getElementById('toolAds');
   const navSales = document.getElementById('navSales');
@@ -8972,13 +9050,14 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* declared here, not in the orders module below, so showTool() and
      renderAuth() can touch them no matter when they first run */
   let ordInited = false, admInited = false, ordCurrentId = null;
+  let locOrders = null, locState = null, locErr = '', locOn = false;   // Local pickup
   let ordAllUnits = [], ordAllBatches = [], ordAllTracking = [];   // list-level: every order, for serial search, RMAs and warranty
   /* UPS numbers not delivered yet, with their carrier status, for Shipping
      issues on home: undefined until loaded, null when the read failed */
   let ordShipWatch;
   let ordPerm = { view:false, manage:false, admin:false, catalog:false, gov:false };
   function showTool(which){
-    const views = { home: [navHome, toolHome], orders: [navOrders, toolOrders], inventory: [navInventory, toolInventory], timeclock: [navTimeclock, toolTimeclock], margins: [navMargins, toolMargins], billing: [navBilling, toolBilling], admin: [navAdmin, toolAdmin], rma: [navRma, toolRma], gov: [navGov, toolGov], buildrate: [navBuildrate, toolBuildrate], ads: [navAds, toolAds], sales: [navSales, toolSales] };
+    const views = { home: [navHome, toolHome], orders: [navOrders, toolOrders], inventory: [navInventory, toolInventory], timeclock: [navTimeclock, toolTimeclock], margins: [navMargins, toolMargins], billing: [navBilling, toolBilling], admin: [navAdmin, toolAdmin], rma: [navRma, toolRma], gov: [navGov, toolGov], buildrate: [navBuildrate, toolBuildrate], local: [navLocal, toolLocal], ads: [navAds, toolAds], sales: [navSales, toolSales] };
     if (!views[which]) which = 'home';
     if (which === 'orders') ordClearLinkParams('order');
     else if (which === 'rma') ordClearLinkParams('rma');
@@ -9000,6 +9079,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (which === 'rma' && SB && session){ rmaOpen(); }
     if (which === 'gov' && SB && session){ govOpen(); }
     if (which === 'buildrate' && SB && session){ brOpen(); }
+    if (which === 'local' && SB && session){ locRender(); locLoad(); }
     if (which === 'ads' && SB && session){ adOpen(); }
     if (which === 'sales' && SB && session){ psOpen(); }
     liveSoon(1200);
@@ -9010,7 +9090,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (window.ntCountUp) window.ntCountUp(document.getElementById('statBldVal'));
     }
     /* the top bar and the browser tab both name the tool, in the rail's words */
-    var TT = { home:'Home', orders:'B2B Orders', rma:'RMA', inventory:'Inventory', timeclock:'Timeclock', margins:'Cost & Margins', billing:'Billing', admin:'Admin', gov:'Gov Bids', buildrate:'Build Rate', ads:'Ads', sales:'Platform Sales' };
+    var TT = { home:'Home', orders:'B2B Orders', rma:'RMA', inventory:'Inventory', timeclock:'Timeclock', margins:'Cost & Margins', billing:'Billing', admin:'Admin', gov:'Gov Bids', buildrate:'Build Rate', local:'Local', ads:'Ads', sales:'Platform Sales' };
     var _tt = document.getElementById('topTitle');
     if (_tt) _tt.textContent = TT[which] || 'Home';
     document.title = (TT[which] || 'Home') + ' \u00b7 Novatech';
@@ -9020,9 +9100,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     var moreBtn = document.getElementById('tabMore');
-    if (moreBtn) moreBtn.classList.toggle('active', which === 'margins' || which === 'admin' || which === 'billing' || which === 'gov' || which === 'buildrate' || which === 'ads' || which === 'sales');
+    if (moreBtn) moreBtn.classList.toggle('active', which === 'margins' || which === 'admin' || which === 'billing' || which === 'gov' || which === 'buildrate' || which === 'local' || which === 'ads' || which === 'sales');
     /* the More sheet marks the page you are on */
-    ['Billing', 'Margins', 'Admin', 'Gov', 'Buildrate', 'Ads', 'Sales'].forEach(function(k){
+    ['Billing', 'Margins', 'Admin', 'Gov', 'Buildrate', 'Local', 'Ads', 'Sales'].forEach(function(k){
       var b = document.getElementById('tabMore' + k);
       if (!b) return;
       var on = which === k.toLowerCase();
@@ -9666,6 +9746,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   navGov.addEventListener('click', function(e){ e.preventDefault(); showTool('gov'); });
   navBuildrate.addEventListener('click', function(e){ e.preventDefault(); showTool('buildrate'); });
   document.getElementById('tabMoreBuildrate').addEventListener('click', function(){ showTool('buildrate'); });
+  navLocal.addEventListener('click', function(e){ e.preventDefault(); showTool('local'); });
+  document.getElementById('tabMoreLocal').addEventListener('click', function(){ showTool('local'); });
   navAds.addEventListener('click', function(e){ e.preventDefault(); showTool('ads'); });
   document.getElementById('tabMoreAds').addEventListener('click', function(){ showTool('ads'); });
   navSales.addEventListener('click', function(e){ e.preventDefault(); showTool('sales'); });
@@ -14140,6 +14222,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     ordPerm.gov     = !!r.can_view_gov;
     /* Build Rate: every active employee, as the database checks it (is_staff) */
     ['navBuildrate', 'tabMoreBuildrate'].forEach(function(id){ const el = document.getElementById(id); if (el) el.style.display = ''; });
+    /* Local: every active employee too */
+    ['navLocal', 'tabMoreLocal'].forEach(function(id){ document.getElementById(id).style.display = ''; });
+    locOn = true; locLoad();
     brHoursOk = !!r.is_admin;   /* everyone's Timeclock hours: the timeclock admin only, as the database allows */
     const na = document.getElementById('navAdmin');
     const ta = document.getElementById('tileAdmin');
@@ -20237,7 +20322,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const host = document.getElementById('admBody');
     const tabs = ordPerm.admin
       ? [['customers','Customers'],['configs','Configs'],['dests','Destinations'],['rma','RMA'],
-         ['email','Email'],['shipstation','ShipStation'],['ups','UPS'],['people','People'],['logins','Customer logins'],['demo','Demo mode']]
+         ['email','Email'],['shipstation','ShipStation'],['ups','UPS'],['shopify','Shopify'],['people','People'],['logins','Customer logins'],['demo','Demo mode']]
       : [['customers','Customers'],['configs','Configs'],['dests','Destinations'],['rma','RMA'],['email','Email']];
     if (ordPerm.gov) tabs.splice(ordPerm.admin ? 7 : tabs.length, 0, ['sam', 'SAM.gov']);
     if (!tabs.some(function(t){ return t[0] === admTab; })) admTab = 'customers';
@@ -20277,6 +20362,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       logins:    'Read-only portal access for a customer. Create the login in Supabase first, then map it here.',
       rma:       'The technician we talk to at each customer, where their parts ship, and the Discord channel inbound activity posts to.',
       shipstation: 'Send to ShipStation on a batch creates an Awaiting Shipment order there with the store\u2019s address, the invoice and the units. On an RMA it does the same with the part\u2019s ship-to address. Labels are still bought in ShipStation.',
+      shopify:   'Brings pickup orders onto the Local page every 5 minutes, and tells Shopify when one is ready or picked up.',
       sam:       'The key the Gov Bids scanner reads SAM.gov with. A key stops working 90 days after SAM.gov makes it; Home, Gov Bids and the Discord summary remind you two weeks ahead.',
       ups:       'Carrier status on every UPS batch, checked every 30 minutes to 3 hours, by how close each package is to arriving. A batch is marked shipped at its first UPS scan.',
       email:     'One Resend connection, two kinds of mail. Order notifications and RMA notifications keep their own recipients, their own From address and their own history.',
@@ -20293,6 +20379,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (admTab === 'logins'  && ordPerm.admin) return admPaneLogins(p);
     if (admTab === 'demo'    && ordPerm.admin) return admPaneDemo(p);
     if (admTab === 'shipstation' && ordPerm.admin) return admPaneShipStation(p);
+    if (admTab === 'shopify' && ordPerm.admin) return admPaneShopify(p);
     if (admTab === 'ups' && ordPerm.admin) return admPaneUps(p);
     if (admTab === 'sam' && ordPerm.gov) return admPaneSam(p);
   }
@@ -20339,6 +20426,44 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (r2.error){ toast(/Unknown secret/.test(r2.error.message) ? 'Run shipstation.sql in Supabase first.' : r2.error.message, 'bad'); return; }
       document.getElementById('admSsKey').value = ''; document.getElementById('admSsSecret').value = '';
       toast('ShipStation connected', 'ok'); admSsState();
+    } finally { btn.disabled = false; }
+  });
+
+  function admPaneShopify(p){
+    p.innerHTML =
+      '<section class="card adm-sec"><h2 class="card-title">Connection</h2>' +
+        '<p class="muted-sm" style="margin-top:0;">In the Shopify Dev Dashboard (dev.shopify.com), open the app made for this dashboard, then Settings. Paste its Client ID and Client secret below. They are stored on the server and never shown again.</p>' +
+        '<p class="muted-sm" id="admShState">Checking\u2026</p>' +
+        '<div class="field" style="margin-top:4px;"><label for="admShShop">Store address</label>' +
+          '<input id="admShShop" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your-store.myshopify.com"></div>' +
+        '<div class="field"><label for="admShId">Client ID</label>' +
+          '<input id="admShId" type="password" autocomplete="off"></div>' +
+        '<div class="field"><label for="admShSecret">Client secret</label>' +
+          '<div class="adm-inline"><input id="admShSecret" type="password" autocomplete="off">' +
+          '<button class="ghost btn-sm" id="admShSave" type="button">Connect</button></div></div>' +
+        '<p class="card-note">The app needs these permissions: read_orders, read_products and write_merchant_managed_fulfillment_orders.</p>' +
+      '</section>';
+    admShState();
+  }
+  async function admShState(){
+    const r = await SB.rpc('local_status'), el = document.getElementById('admShState'); if (!el) return;
+    const s = r.data || {};
+    if (r.error){ el.textContent = 'The Local pickup database update has not been run yet.'; return; }
+    if (s.shop) document.getElementById('admShShop').value = s.shop;
+    el.innerHTML = !s.connected ? '<span class="ord-chip neutral">Not set up</span> paste the store address and both keys below.'
+      : s.last_error ? '<span class="ord-chip bad">Problem</span> ' + esc(s.last_error)
+      : '<span class="ord-chip ok">Connected</span> ' + (s.last_ok_at ? 'last checked ' + esc(rmaWhen(s.last_ok_at)) + '.' : 'the first check runs within 5 minutes.');
+  }
+  document.addEventListener('click', async function(e){
+    const btn = e.target.closest('#admShSave'); if (!btn) return;
+    const v = ['admShShop', 'admShId', 'admShSecret'].map(function(id){ return document.getElementById(id).value.trim(); });
+    if (!v[0] || !v[1] || !v[2]){ toast('Fill in the store address and both keys.', 'warn'); return; }
+    btn.disabled = true;
+    try {
+      const r = await SB.rpc('shopify_connect', { p_shop: v[0], p_client_id: v[1], p_secret: v[2] });
+      if (r.error){ toast(r.error.message, 'bad'); return; }
+      ['admShId', 'admShSecret'].forEach(function(id){ const el = document.getElementById(id); if (el) el.value = ''; });
+      toast('Shopify connected', 'ok'); admShState();
     } finally { btn.disabled = false; }
   });
 
@@ -22268,6 +22393,178 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     scan(document.body);
   })();
 
+
+  /* ================= LOCAL PICKUP =================
+     Shopify orders the customer collects. ShipStation never gets these, so a database
+     job (local_tick) reads them from Shopify every 5 minutes into local_orders. Orders
+     placed as shipping but tagged "Local pickup" or "Pick up" are included. The red
+     count is the orders whose sheet nobody has printed; opening the page does not clear it.
+     Every active employee can use this page. */
+  const LOC_ICO = document.querySelector('#navLocal svg').outerHTML;
+  const LOC_HOURS = 24;   /* the pickup time Shopify promises at checkout (Settings, Shipping and delivery): change both together */
+  const LOC_SPECS = [['gpu', 'Graphics'], ['cpu', 'Processor'], ['ram', 'Memory'], ['storage', 'Storage'], ['psu', 'Power supply'], ['pc_case', 'Case'], ['color', 'Color'], ['os', 'Windows']];
+  let locShow = 10, locBusy = false, locSeq = 0;
+  /* the long wording, led by the short one when it does not name the part ("12 cores, 24 threads") */
+  function locSpec(i, k){
+    const s = i.specs || {}, short = s[k] || '', long = s[k + '_details'] || '';
+    return !long || !short || long.toLowerCase().indexOf(short.split(' ')[0].toLowerCase()) >= 0 ? long || short : short + ', ' + long;
+  }
+  function locItem(i){
+    const c = (i.specs || {}).color;
+    return (i.qty > 1 ? i.qty + ' \u00d7 ' : '') + i.title + (i.variant ? ', ' + i.variant : '') + (c ? ', ' + c : '');
+  }
+  function locItems(o){ return (o.items || []).map(locItem).join(' + '); }
+  function locFresh(){ return (locOrders || []).filter(function(o){ return o.status === 'new' && !o.printed_at && !o.cancelled_at; }); }
+  function locDue(o){ return o.kind === 'pickup' ? new Date(o.ordered_at).getTime() + LOC_HOURS * 3600000 : null; }
+  /* a cancelled order stays in view for two days if its sheet was printed: someone may be building it */
+  function locDone(o){ return o.status === 'picked' || (!!o.cancelled_at && !(o.printed_at && Date.now() - new Date(o.cancelled_at).getTime() < 2 * 86400000)); }
+  /* what is wrong with the connection, if anything: a quiet page must never mean a broken one */
+  function locTrouble(){
+    if (locErr) return 'Could not load pickup orders. ' + locErr;
+    const s = locState; if (!s || !s.connected) return '';
+    if (s.last_ok_at && Date.now() - new Date(s.last_ok_at).getTime() < 30 * 60000) return '';
+    if (!s.last_ok_at && !s.last_error) return '';
+    return 'New pickup orders are not coming in' + (s.last_ok_at ? ' since ' + rmaWhen(s.last_ok_at) : '') + '. ' + (s.last_error || 'The 5-minute check has stopped.');
+  }
+
+  async function locLoad(){
+    if (!SB || !session || !locOn) return;
+    const seq = ++locSeq;
+    const r = await Promise.all([
+      sbSoft(sbAll(function(){ return SB.from('local_orders').select('*').order('ordered_at', { ascending: false }).order('shopify_id'); })),
+      sbSoft(SB.rpc('local_status'))
+    ]);
+    if (seq !== locSeq || !locOn) return;   /* a newer load, a status change or a sign-out got there first */
+    const err = r[0].error || r[1].error;
+    locErr = err ? err.message || 'Try again in a minute.' : '';
+    if (!r[0].error) locOrders = r[0].data || [];
+    if (!r[1].error) locState = r[1].data;
+    locRender();
+  }
+
+  function locRow(o){
+    const its = o.items || [], first = its[0] || {}, late = o.status === 'new' && !o.cancelled_at && locDue(o) && locDue(o) < Date.now();
+    const chip = o.cancelled_at ? ['bad', 'Cancelled'] : o.status === 'picked' ? ['neutral', 'Picked up'] : o.status === 'ready' ? ['ok', 'Ready for pickup']
+      : o.printed_at ? ['info', 'Building'] : ['bad', 'New'];
+    const by = function(at, who){ return rmaWhen(at) + (who ? ' by ' + who : ''); };
+    const waits = o.status === 'ready' ? Math.floor((Date.now() - new Date(o.ready_at).getTime()) / 86400000) : 0;
+    const when = o.cancelled_at ? 'Cancelled in Shopify ' + rmaWhen(o.cancelled_at) + (o.printed_at ? '. Stop the build if it has started.' : '')
+      : o.status === 'picked' ? (o.picked_by === 'Shopify' ? 'Marked picked up in Shopify \u00b7 ordered ' + rmaWhen(o.ordered_at) : 'Picked up ' + by(o.picked_at, o.picked_by))   /* the copy only knows when it noticed */
+      : o.status === 'ready' ? 'Ready since ' + by(o.ready_at, o.ready_by) + (waits > 1 ? ' \u00b7 waiting ' + waits + ' days for the customer' : '')
+      : 'Ordered ' + rmaWhen(o.ordered_at) + (locDue(o) ? ' \u00b7 ' + (late ? 'was due ' : 'due ') + rmaWhen(locDue(o)) : '');
+    const b = function(act, label, cls){ return '<button type="button" class="' + (cls || 'ghost') + ' btn-sm" data-loc="' + act + '" data-id="' + esc(o.shopify_id) + '" aria-label="' + esc(label + ', order ' + o.order_number) + '">' + label + '</button>'; };
+    const fresh = !o.printed_at && o.status === 'new';
+    return '<div class="loc-row"><div><div class="loc-t"><span>' + esc(o.order_number) + ' \u00b7 ' + esc(locItems(o)) + '</span><span class="ord-chip ' + chip[0] + '">' + chip[1] + '</span></div>' +
+      (o.status === 'picked' ? '' : '<p>' + esc(['gpu', 'cpu', 'ram', 'storage'].map(function(k){ return locSpec(first, k).split(',')[0].replace(/ /g, '\u00a0'); }).filter(Boolean).join(' \u00b7 ')) + (its.length > 1 ? ' \u00b7 more on the sheet' : '') + '</p>') +
+      '<p' + (late ? ' class="late"' : '') + '>' + esc(when) + '</p>' +
+      (o.note && o.status !== 'picked' ? '<p>Note: ' + esc(o.note) + '</p>' : '') + '</div>' +
+      '<div class="loc-act">' +
+        (locState && locState.shop ? '<a class="ghost btn-sm" target="_blank" rel="noopener" href="https://' + esc(locState.shop) + '/admin/orders/' + esc(o.shopify_id) + '">Shopify</a>' : '') +
+        (o.cancelled_at ? '' : (o.status === 'picked' ? '' : b('print', o.printed_at ? 'Print again' : 'Print sheet', fresh ? 'primary' : '')) +
+          (o.status === 'new' ? b('ready', 'Ready for pickup', fresh ? '' : 'primary') : o.status === 'ready' ? b('picked', 'Picked up', 'primary') : '') +
+          (o.status === 'new' ? '' : b('undo', 'Undo'))) +
+      '</div></div>';
+  }
+  function locRender(){
+    const n = locFresh().length, bad = locTrouble();
+    ['navLocalBadge', 'tabMoreLocalBadge', 'tabMoreBadge'].forEach(function(id){
+      const b = document.getElementById(id); b.textContent = n > 99 ? '99+' : String(n); b.style.display = n ? '' : 'none';
+    });
+    const t = document.getElementById('homeLocalTile'), f = locFresh()[0], warn = !n && !!bad && !locErr;   /* one failed load is not worth an alarm on Home */
+    t.style.display = n || warn ? '' : 'none';
+    t.className = 'gov-alert' + (warn ? ' warn' : '');
+    t.innerHTML = '<span class="gov-alert-ico">' + LOC_ICO + (n ? '<em>' + (n > 99 ? '99+' : n) + '</em>' : '') + '</span><span class="gov-alert-txt"><b>' +
+      (n ? (n === 1 ? '1 pickup order to build' : n + ' pickup orders to build') : 'Local pickup needs attention') + '</b><span>' +
+      esc(n ? f.order_number + ' \u00b7 ' + locItems(f) + (n > 1 ? ' and ' + (n - 1) + ' more' : '') : bad) + '</span></span>' + GOV_CHEV;
+
+    if (toolLocal.style.display === 'none') return;
+    document.getElementById('locAt').textContent = locState && locState.last_ok_at ? 'Last checked ' + rmaWhen(locState.last_ok_at) : '';
+    document.getElementById('locNote').innerHTML = bad ? '<div class="gov-note bad" role="alert">' + esc(bad) + '</div>'
+      : locState && !locState.connected ? '<div class="gov-note info">Shopify is not connected yet. An order admin can do it in Admin \u2192 Shopify.</div>' : '';
+    const open = document.getElementById('locOpen'), done = document.getElementById('locDone');
+    if (!locOrders){ open.innerHTML = done.innerHTML = locErr ? '' : '<div class="skel skel-line"></div>'; return; }
+    /* oldest first while there is work to do, newest first once it is done */
+    const o1 = locOrders.filter(function(o){ return !locDone(o); }).reverse(), o2 = locOrders.filter(locDone);
+    open.innerHTML = o1.map(locRow).join('') || '<p class="muted-sm">No pickup orders waiting.</p>';
+    done.innerHTML = (o2.slice(0, locShow).map(locRow).join('') || '<p class="muted-sm">Nothing picked up yet.</p>') +
+      (o2.length > locShow ? '<button type="button" class="ghost btn-sm" data-loc="more">Show more</button>' : '');
+  }
+
+  /* ---- the sheet: plain black on white in every theme ---- */
+  const LOC_CSS = '@page{margin:.6in}*{box-sizing:border-box}body{font:15px/1.45 -apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;color:#000;background:#fff;margin:0;padding:28px;overflow-wrap:anywhere}' +
+    '@media print{body{padding:0}}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.flag{border:2px solid #000;padding:4px 12px;font-weight:700;font-size:17px}' +
+    'h1{font-size:46px;line-height:1.1;margin:16px 0 0}h2{font-size:24px;line-height:1.25;margin:16px 0 8px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-top:1px solid #bbb;vertical-align:top;font-size:17px}' +
+    'td:first-child{width:150px;color:#444}.pc{break-inside:avoid}.note{border:1px solid #000;padding:8px 12px;margin-top:16px;white-space:pre-wrap}.sign{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;margin-top:34px;break-inside:avoid}' +
+    '.sign div{border-top:1px solid #000;padding-top:4px;font-size:13px;color:#444}.r{text-align:right}';
+  function locSheet(o){
+    const kv = function(k, v){ return v ? '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>' : ''; };
+    const units = (o.items || []).reduce(function(a, i){ return a + (+i.qty || 0); }, 0);
+    let sign = '';
+    for (let i = 1; i <= Math.max(1, Math.min(units, 12)); i++) sign += '<div>Serial number' + (units > 1 ? ' ' + i : '') + '</div>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Local pickup ' + esc(o.order_number) + '</title><style>' + LOC_CSS + '</style></head><body>' +
+      '<div class="top"><div class="flag">LOCAL PICKUP \u2013 DO NOT SHIP</div><div class="r">Ordered ' + esc(rmaWhen(o.ordered_at)) + (locDue(o) ? '<br>Due ' + esc(rmaWhen(locDue(o))) : '') + '</div></div>' +
+      '<h1>' + esc(o.order_number) + '</h1>' +
+      (o.items || []).map(function(i){
+        return '<div class="pc"><h2>' + esc(i.qty > 1 ? locItem(i) : '1 \u00d7 ' + locItem(i)) + '</h2><table>' +
+          LOC_SPECS.map(function(s){ return kv(s[1], locSpec(i, s[0])); }).join('') +
+          (i.options || []).filter(function(x){ return !/^_/.test(x.key); }).map(function(x){ return kv(x.key, x.value); }).join('') + '</table></div>';
+      }).join('') +
+      (o.note ? '<div class="note"><b>Order note:</b> ' + esc(o.note) + '</div>' : '') +
+      (o.attrs || []).filter(function(x){ return x.value && !/^_/.test(x.key); }).map(function(x){ return '<div class="note"><b>' + esc(x.key) + ':</b> ' + esc(x.value) + '</div>'; }).join('') +
+      '<div class="sign"><div>Built by</div>' + sign + '<div>Customer name (photo ID checked)</div><div>Picked up on</div></div></body></html>';
+  }
+  function locPrint(o){
+    const bg = mgModal(mgModalHead('Pickup sheet ' + esc(o.order_number), '') +
+      '<div class="mg-modal-body"><iframe class="label-pdf" title="Pickup sheet"></iframe></div>' +
+      '<div class="mg-modal-foot"><button class="ghost" id="locClose" type="button">Close</button><button class="primary" id="locGo" type="button" data-primary>Print</button></div>', true);
+    const fr = bg.querySelector('iframe'); fr.srcdoc = locSheet(o);
+    bg.querySelector('#locClose').addEventListener('click', mgCloseModal);
+    bg.querySelector('#locGo').addEventListener('click', function(){
+      fr.contentWindow.focus(); fr.contentWindow.print();
+      if (!o.printed_at) locCall('local_mark_printed', { p_id: o.shopify_id });
+    });
+  }
+
+  async function locCall(fn, args, done){
+    if (locBusy) return; locBusy = true;
+    try {
+      const r = await SB.rpc(fn, args);
+      if (r.error || !r.data){ toast((r.error && r.error.message) || 'That did not save. Try again.', 'bad'); return; }
+      locSeq++;   /* a list already on its way is older than this */
+      locOrders = (locOrders || []).map(function(o){ return String(o.shopify_id) === String(args.p_id) ? r.data : o; });
+      locRender(); if (done) toast(done, 'ok');
+    } catch(e){ toast('No connection. Check the order before trying again.', 'bad'); }
+    finally { locBusy = false; }
+  }
+  toolLocal.addEventListener('click', async function(e){
+    const b = e.target.closest('[data-loc]'); if (!b) return;
+    const act = b.getAttribute('data-loc'), id = b.getAttribute('data-id');
+    if (act === 'more'){ locShow += 25; locRender(); return; }
+    if (act === 'refresh'){
+      b.disabled = true; b.textContent = 'Refreshing\u2026';
+      try {
+        const r = await SB.rpc('local_refresh');
+        await locLoad();
+        if (r.error) toast(r.error.message, 'bad'); else if (!locTrouble()) toast('Orders are up to date', 'ok');
+      } catch(e){ toast('No connection. Try again in a minute.', 'bad'); }
+      finally { b.disabled = false; b.textContent = 'Refresh'; }
+      return;
+    }
+    const o = (locOrders || []).find(function(x){ return String(x.shopify_id) === id; }); if (!o) return;
+    if (act === 'print'){ locPrint(o); return; }
+    const mails = act === 'ready' && o.kind === 'pickup' && o.shopify_state === 'open';
+    const ask = act === 'ready' ? 'Mark ' + o.order_number + ' ready for pickup?\n\n' + (mails ? 'Shopify emails the customer that it is ready.' : o.kind === 'pickup' ? 'Shopify was already told, so no second email goes out.'
+      : 'No email goes out for this one, so let the customer know yourself.')
+      : act === 'picked' ? 'Mark ' + o.order_number + ' picked up?\n\n' + (o.shopify_state === 'picked' ? 'It is already closed in Shopify.' : 'This also closes the order in Shopify.')
+      : 'Move ' + o.order_number + ' back a step?\n\nThis changes the dashboard only. Shopify and any email already sent stay as they are.';
+    if (!await mgConfirm(ask)) return;
+    locCall('local_set_status', { p_id: o.shopify_id, p_to: act },
+      act === 'ready' ? o.order_number + ' is ready for pickup' : act === 'picked' ? o.order_number + ' picked up' : o.order_number + ' moved back');
+  });
+  document.getElementById('homeLocalTile').addEventListener('click', function(e){ e.preventDefault(); showTool('local'); });
+  /* the count has to move while the dashboard just sits open */
+  setInterval(function(){ if (document.visibilityState === 'visible') locLoad(); }, 2 * 60000);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') locLoad(); });
 
   /* ================= GOV BIDS =================
      Federal opportunities from SAM.gov. The database does the work: every
