@@ -2341,6 +2341,43 @@ window.ntBootSignIn = function(){
     box-shadow:0 0 10px color-mix(in srgb, var(--ok) 60%, transparent);
   }
 
+  /* build sheets printed and still being built: gray, after the built part */
+  .ord-prog > span:has(+ i){ border-radius:0; }
+  .ord-prog > i.sheets, .ord-line-out i{ background:color-mix(in srgb, var(--ink) 46%, transparent); }
+  .ord-line-out{ display:inline-flex; align-items:center; gap:6px; margin:0 auto 0 var(--s2); font-family:var(--font-ui); font-size:12.5px; }
+  button.ord-line-out{ min-height:0; margin-block:-4px; padding:4px 0; border:0; background:none; color:inherit; font-weight:400; cursor:pointer; }
+  button.ord-line-out:hover{ background:none; color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+  .ord-line-out i{ width:8px; height:8px; border-radius:50%; }
+
+  /* the Print build sheets and Mark built windows */
+  .bs-h{ margin:var(--s5) 0 var(--s3); font-size:14px; font-weight:600; }
+  .bs-h:first-child, .seg + .bs-h{ margin-top:0; }
+  .bs-h span{ font-weight:400; color:var(--muted); }
+  .mg-modal-body > .seg{ margin-bottom:var(--s5); }
+  .bs-q{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); }
+  .bs-q input, .bs-p input, .bs-out input{
+    font:inherit; font-family:var(--font-num); font-variant-numeric:tabular-nums; text-align:center;
+    border:1px solid var(--field-line, var(--line-strong)); border-radius:var(--r-sm); background:var(--field, var(--paper)); color:var(--ink);
+  }
+  .bs-q input{ width:104px; height:56px; margin-right:var(--s2); font-size:28px; font-weight:600; border-radius:var(--r-md); }
+  .bs-p{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:var(--s5); }
+  .bs-p label{ display:flex; align-items:center; gap:var(--s2); min-width:0; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .bs-p label > span{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .bs-p small{ flex:0 0 auto; font-size:12px; color:var(--muted); }
+  .bs-p input, .bs-out input{ flex:0 0 64px; width:64px; height:34px; font-size:14px; }
+  .bs-q input:focus, .bs-p input:focus, .bs-out input:focus{ outline:none; border-color:var(--accent); box-shadow:var(--ring); }
+  .bs-out{ display:flex; align-items:center; gap:var(--s2); padding:var(--s2) 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .bs-out > span{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .bs-out > small{ flex:0 0 auto; min-width:3.4em; margin-right:var(--s2); font-size:12.5px; color:var(--muted); }
+  .bs-out > button{ flex:0 0 auto; }
+  .bs-out.was{ color:var(--muted); }
+  .bs-sum{ margin:var(--s3) 0 0; font-size:13px; color:var(--muted); }
+  .bs-sum b{ color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  @media (max-width:700px){
+    .bs-p{ grid-template-columns:1fr; }
+    .bs-p input, .bs-out input{ height:40px; font-size:16px; }
+  }
+
   /* new-order modal line editor */
   .ord-ln-row{ display:grid; grid-template-columns:minmax(0,1fr) 112px var(--h-lg, 40px); gap:var(--s2); align-items:center; margin-bottom:var(--s2); }
   .ord-ln-row select, .ord-ln-row input{
@@ -2984,15 +3021,15 @@ window.ntBootSignIn = function(){
   .adm-inline > button{ align-self:stretch; }
   .adm-bar > select{ width:auto; flex:0 1 280px; min-width:180px; }
   @media (max-width:700px){ .adm-bar > select{ flex:1 1 100%; } }
-  /* People: ten columns fit without a sideways scroll */
+  /* People: the columns fit a laptop screen without a sideways scroll */
   @media (min-width:701px){
     .adm-people th, .adm-people td{ padding:12px 10px; }
     .adm-people th{ white-space:normal; text-transform:none; letter-spacing:0; font-size:12px; line-height:1.25; vertical-align:bottom; }
     .adm-people th:nth-child(n+3), .adm-people td.adm-chk{ text-align:center; width:68px; }
     .adm-people td.adm-spec{ white-space:normal; overflow-wrap:anywhere; max-width:220px; min-width:120px; }
   }
-  /* tablets: narrower tick columns leave the email room for two lines, not six */
-  @media (min-width:701px) and (max-width:1000px){
+  /* smaller windows: narrower tick columns leave the email room for two lines, not six */
+  @media (min-width:701px) and (max-width:1240px){
     .adm-people th, .adm-people td{ padding:10px 6px; }
     .adm-people th:nth-child(n+3), .adm-people td.adm-chk{ width:56px; }
   }
@@ -3697,6 +3734,7 @@ window.ntBootSignIn = function(){
   .br-dot.hollow{ background:var(--paper); box-shadow:inset 0 0 0 1.5px var(--hue-timeclock); }
   .br-dow{ display:grid; gap:var(--s2); }
   .br-dow-r{ display:grid; grid-template-columns:44px minmax(0,1fr) 40px 48px; align-items:center; gap:var(--s3); font-size:13px; }
+  .br-dow.who .br-dow-r{ grid-template-columns:minmax(90px, 160px) minmax(0,1fr) 48px; }
   .br-dow-t{ height:10px; border-radius:5px; background:color-mix(in oklch, var(--ink) 6%, transparent); overflow:hidden; }
   .br-dow-t i{ display:block; height:100%; border-radius:5px; background:color-mix(in oklch, var(--ink) 38%, transparent); }
   .br-dow-v{ text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
@@ -7221,6 +7259,14 @@ window.ntBootSignIn = function(){
       <div class="br-dow" id="brDow"></div>
     </section>
 
+    <section class="card" id="brWhoCard" style="display:none;">
+      <div class="chart-kpi" style="margin-bottom:var(--s3);">
+        <h2 class="card-title">By builder</h2>
+        <div class="chart-sub" id="brWhoSub"></div>
+      </div>
+      <div class="br-dow who" id="brWho"></div>
+    </section>
+
     <section class="card">
       <h2 class="card-title" id="brTblTitle">Day by day</h2>
       <p class="muted-sm" style="margin:0 0 var(--s3);" id="brTblNote"></p>
@@ -7634,12 +7680,13 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   /* Labels open in a dialog with the PDF and a Print button: print, close,
      carry on, with no download or extra tab. If the browser can't show or
      print a PDF in the page, the file downloads as before. */
-  function labelPreview(doc, file, title){
+  /* counted: hides the browser's own PDF toolbar, whose print button would not be counted */
+  function labelPreview(doc, file, title, counted){
     let url;
     try { url = doc.output('bloburl'); } catch(e){ doc.save(file); return; }
     const bg = mgModal(
       mgModalHead(title, '') +
-      '<div class="mg-modal-body"><iframe class="label-pdf" title="' + esc(title) + '" src="' + url + '"></iframe></div>' +
+      '<div class="mg-modal-body"><iframe class="label-pdf" title="' + esc(title) + '" src="' + url + (counted ? '#toolbar=0' : '') + '"></iframe></div>' +
       '<div class="mg-modal-foot"><button class="ghost" id="lblDl" type="button">Download</button>' +
       '<button class="ghost" id="lblClose" type="button">Close</button>' +
       '<button class="primary" id="lblPrint" type="button" data-primary>Print</button></div>', true);
@@ -7775,7 +7822,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   function demoSeed(){
     const CUST = 'demo-cust-1', ME = 'demo-user-1';
     const cfgA = 'demo-cfg-1', cfgB = 'demo-cfg-2', cfgC = 'demo-cfg-3', cfgD = 'demo-cfg-4';
-    const o1 = 'demo-ord-1', o2 = 'demo-ord-2';
+    const o1 = 'demo-ord-1', o2 = 'demo-ord-2', o3 = 'demo-ord-3';
     const db = {
       customers: [{ id: CUST, name: 'Demo Gaming Co', code: 'DG', next_serial: 600, active: true,
                     created_at: demoStamp(-210) }],
@@ -7801,6 +7848,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           hold_until_paid: false, complete_notified_at: demoStamp(-70), notes: null },
         { id: o2, customer_id: CUST, invoice_no: 'DG002', created_at: demoStamp(-34), archived: false,
           due_date: demoDay(12), invoice_total: 82080, po_number: null,
+          hold_until_paid: false, complete_notified_at: null, notes: null },
+        { id: o3, customer_id: CUST, invoice_no: 'DG003', created_at: demoStamp(-6), archived: false,
+          due_date: demoDay(15), invoice_total: 119900, po_number: null,
           hold_until_paid: false, complete_notified_at: null, notes: null }
       ],
       order_lines: [
@@ -7809,14 +7859,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         { id: 'demo-line-2', order_id: o2, config_id: cfgA, qty_ordered: 20, unit_price: 1199, position: 1, category: 1 },
         { id: 'demo-line-3', order_id: o2, config_id: cfgB, qty_ordered: 20, unit_price: 1368, position: 2, category: 1 },
         { id: 'demo-line-4', order_id: o2, config_id: cfgC, qty_ordered: 12, unit_price: 1745, position: 3, category: 1 },
-        { id: 'demo-line-5', order_id: o2, config_id: cfgD, qty_ordered: 8, unit_price: 1225, position: 4, category: 1 }
+        { id: 'demo-line-5', order_id: o2, config_id: cfgD, qty_ordered: 8, unit_price: 1225, position: 4, category: 1 },
+        { id: 'demo-line-6', order_id: o3, config_id: cfgA, qty_ordered: 100, unit_price: 1199, position: 1, category: 1 }
       ],
       order_payments: [
         { id: 'demo-pay-1', order_id: o1, amount: 16000, paid_on: demoDay(-80), method: 'Wire', note: 'Deposit' },
         { id: 'demo-pay-2', order_id: o1, amount: 16355, paid_on: demoDay(-62), method: 'Wire', note: 'Balance' },
         { id: 'demo-pay-3', order_id: o2, amount: 40000, paid_on: demoDay(-18), method: 'ACH', note: 'Part payment against DG002' }
       ],
-      batches: [], batch_tracking: [], pc_log: [],
+      batches: [], batch_tracking: [], pc_log: [], build_sheets: [], unit_builders: [],
       order_documents: [], order_customer_docs: [],
       order_notes: [
         { id: 'demo-note-1', order_id: o2, side: 'staff', audience: 'shared', pinned: true,
@@ -7839,7 +7890,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         { key: 'rma_from_address', value: 'rma@novatechgaming.example' },
         { key: 'rma_return_address', value: 'Novatech Gaming\nAttn: RMA returns\n418 Foundry Rd\nColumbus, OH 43215' }
       ],
-      serial_sequences: [{ id: 'demo-seq-1', customer_id: CUST, prefix: 'DG-', use_year: false, pad: 6, current_value: 601, next_serial: 602 }],
+      serial_sequences: [{ id: 'demo-seq-1', customer_id: CUST, prefix: 'DG-', use_year: false, pad: 6, current_value: 639, next_serial: 640 }],
       /* whoever is signed in becomes the demo operator; the user_id filter is
          ignored for this table so the real session matches it */
       staff: [{ id: 'demo-staff-1', user_id: ME, name: 'You (demo)', email: 'you@novatechgaming.example',
@@ -7864,7 +7915,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       const s = 'DG-' + String(serial++).padStart(6, '0');
       return { id: demoId('u'), serial: s, order_id: order, config_id: cfg, batch_id: batch,
                unit_status: status, status: status === 'shipped' ? 'shipped' : 'building',
-               customer: 'Demo Gaming Co', order_no: order === o1 ? 'DG001' : 'DG002',
+               customer: 'Demo Gaming Co', order_no: order === o1 ? 'DG001' : order === o2 ? 'DG002' : 'DG003',
                generated_at: demoStamp(-40), pc_case: null, cpu: null, gpu: null, ram: null, storage: null };
     };
     const DEMO_EXC = 'The receiver was not available for delivery. A second attempt will be made the next business day.';
@@ -7931,6 +7982,13 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const b5 = batch(o2, 5, 'demo-loc-1', 'ready', null, '1Z999AA10523456788', demoUps('label', 0));
     addUnits(b5, 'assigned', [[cfgA, 2], [cfgD, 2]]);
     addUnits(null, 'built', [[cfgA, 4], [cfgB, 2], [cfgC, 2], [cfgD, 3]]);
+    /* DG003 is on the bench: 38 of 100 built over two days, the last ones without a name */
+    for (let i = 0; i < 38; i++){
+      const u = unit(o3, cfgA, null, 'built'), who = [[901, 'Avery Brooks'], [902, 'Jordan Lee'], [901, 'Avery Brooks'], [903, 'Sam Patel']][i % 4];
+      u.created_at = u.generated_at = demoStamp(i < 20 ? -2 : -1);
+      db.pc_log.push(u);
+      if (i < 34) db.unit_builders.push({ unit_id: u.id, order_id: o3, staff_id: who[0], builder: who[1], created_at: u.created_at });
+    }
 
     /* one RMA, mid-flight, so the section is not empty */
     const rma = 'demo-rma-1';
@@ -8312,6 +8370,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       db.tc_employees.push({ id: 900, user_id: ME, name: 'You (demo)', email: 'you@novatechgaming.example', hourly_rate: null, is_admin: true, active: true });
       ['Avery Brooks', 'Jordan Lee', 'Sam Patel', 'Riley Chen', 'Casey Morgan'].forEach(function(n, i){
         db.tc_employees.push({ id: 901 + i, user_id: 'demo-emp-' + (i + 1), name: n, email: 'emp' + (i + 1) + '@novatechgaming.example', hourly_rate: 18 + i, is_admin: false, active: true });
+        db.staff.push({ id: 901 + i, user_id: 'demo-emp-' + (i + 1), name: n, email: 'emp' + (i + 1) + '@novatechgaming.example', active: true, can_view_orders: true, is_builder: i < 4 });
       });
       db.ss_platform_state = [{ id: 1, last_ok_at: new Date(Date.now() - 6 * 60000).toISOString(),
                                 last_error: null, last_error_at: null, history_to: null }];
@@ -8577,11 +8636,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         const n = Number(args.p_count || args.count || 1);
         const seq = db.serial_sequences[0] || { next_serial: 900 };
         const out = [];
-        for (let i = 0; i < n; i++) out.push({ serial: 'DG-' + String(seq.next_serial + i).padStart(6, '0') });
+        for (let i = 0; i < n; i++) out.push('DG-' + String(seq.next_serial + i).padStart(6, '0'));
         seq.next_serial += n;
         return ok(out);
       }
       case 'reclaim_serials': return ok();
+      case 'builder_names': return ok(db.staff.filter(function(p){ return p.active && p.is_builder; }).map(function(p){ return { id: p.id, name: p.name }; }));
       case 'serial_floor': return ok(500);
       case 'next_batch_no': {
         const mine = db.batches.filter(function(b){ return String(b.order_id) === String(args.p_order); });
@@ -10762,7 +10822,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       renderTcTeam(); renderTcSummary();
     }
   });
-  function fmtDate(v){ if(!v) return ''; const d=new Date(v); return isNaN(d.getTime())?'':d.toLocaleDateString(); }
+  /* a date without a time is read at noon, so it does not land on the day before */
+  function fmtDate(v){ if(!v) return ''; const d=new Date(String(v).length <= 10 ? v + 'T12:00:00' : v); return isNaN(d.getTime())?'':d.toLocaleDateString(); }
 
   /* ================= COST & MARGINS (v29, admin only) ================= */
   let mgIsAdmin = false, mgInited = false;
@@ -11969,7 +12030,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   let brRange = '30';
   let brPlat = null, brState = null, brErr = '', brAt = 0, brItems = [];
   let brBy = 'week', brWk = false, brAvg = 0;
-  let brHoursOk = false, brHours = null;
+  let brHoursOk = false, brHours = null, brWho = null;
   function brKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function brSpan(span){ return span === 182 ? '6 months' : span === 365 ? 'year' : span + ' days'; }
   /* how far a day's number, or a week's per-workday number, is from the average workday */
@@ -11990,12 +12051,16 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       sbSoft(sbAll(function(){ return SB.from('ss_platform_shipments').select('ship_date,units').eq('voided', false).gte('ship_date', brKey(from)).order('shipment_id'); })),
       sbSoft(SB.from('ss_platform_state').select('last_ok_at,last_error,last_error_at,history_to').limit(1)),
       brHoursOk ? sbSoft(sbAll(function(){ return SB.from('tc_hours').select('user_id,hours,period_ending').gte('period_ending', brKey(from)).order('id'); }))
-                : Promise.resolve({ data:null, error:null })
+                : Promise.resolve({ data:null, error:null }),
+      /* who built what: order managers only, as the database allows */
+      ordPerm.manage ? sbSoft(sbAll(function(){ return SB.from('unit_builders').select('unit_id,staff_id,builder,created_at').gte('created_at', from.toISOString()).order('unit_id'); }))
+                     : Promise.resolve({ data:null, error:null })
     ]);
     brErr = res[0].error ? (res[0].error.message || String(res[0].error)) : '';
     brPlat = res[0].data || [];
     brState = (!res[1].error && res[1].data && res[1].data[0]) || null;
     brHours = (brHoursOk && !res[2].error) ? (res[2].data || []) : null;
+    brWho = res[3].error ? null : res[3].data;
     brAt = Date.now();
   }
   function brAgo(iso){
@@ -12176,6 +12241,22 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (!brErr && brState && brState.history_to) txt += ' Older ShipStation history is still being copied in.';
     note.textContent = txt;
     note.classList.toggle('bad', bad);
+
+    /* ---- by builder: B2B units whose builder was named when they were marked built ---- */
+    document.getElementById('brWhoCard').style.display = brWho ? '' : 'none';
+    if (brWho){
+      const who = {}, named = brWho.filter(function(r){ return new Date(r.created_at) >= cur[0].d; });
+      named.forEach(function(r){ const k = r.staff_id || r.builder; (who[k] || (who[k] = { n:0 })).n++; who[k].name = r.builder; });
+      const list = Object.keys(who).map(function(k){ return who[k]; }).sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name); });
+      document.getElementById('brWhoSub').textContent = named.length
+        ? 'B2B PCs marked built with a name, last ' + brSpan(span)
+        : 'No names in the last ' + brSpan(span) + '. They come from the window that opens when you press Mark built on a B2B order.';
+      document.getElementById('brWho').innerHTML = list.map(function(r){
+        return '<div class="br-dow-r"><span>' + esc(r.name) + '</span>' +
+          '<span class="br-dow-t"><i style="width:' + (r.n / list[0].n * 100).toFixed(1) + '%"></i></span>' +
+          '<span class="br-dow-v">' + CH.nf(r.n) + '</span></div>';
+      }).join('');
+    }
 
     /* ---- by weekday: which days run slow ---- */
     const dowNames = [1, 2, 3, 4, 5].map(function(wd){
@@ -14159,6 +14240,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   let ordLocPast = [];
   let ordCounts = {};                 // order_id -> {built, assigned, shipped}
   let ordUnits = [], ordBatches = [], ordTracking = [], ordLines = [];
+  let ordSheets = [], ordBuiltBy = {}, ordPeople = null;   /* build sheets and builders of the open order; everyone who builds, once loaded */
   let ordFilter = '', ordQuery = '';
   let ordSel = new Set(), ordPoolCfg = '';
   /* Rows per page in the pool and batch tables. Thirty keeps a 150-unit batch
@@ -15254,11 +15336,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const knownB = ordAllBatches.filter(function(b){ return b.order_id === id; }).map(function(b){ return b.id; });
     const pTr = knownB.length ? trOf(knownB) : null;
     const pPay = (ordPerm.admin && !obPays[id]) ? sbSoft(obLoadPays(id)) : null;
-    const [un, ba, ln] = await Promise.all([
+    const [un, ba, ln, sh, by] = await Promise.all([
       sbAll(function(){ return SB.from('pc_log').select('*').eq('order_id', id).order('serial'); }),
       SB.from('batches').select('*').eq('order_id', id).order('batch_no'),
-      SB.from('order_lines').select('*').eq('order_id', id).order('position')
+      SB.from('order_lines').select('*').eq('order_id', id).order('position'),
+      sbSoft(sbAll(function(){ return SB.from('build_sheets').select('*').eq('order_id', id).order('id'); })),
+      ordPerm.manage ? sbSoft(sbAll(function(){ return SB.from('unit_builders').select('unit_id,staff_id').eq('order_id', id).order('unit_id'); })) : { data:[] }
     ]);
+    ordSheets  = sh.data || [];
+    ordBuiltBy = {}; (by.data || []).forEach(function(r){ ordBuiltBy[r.unit_id] = r.staff_id; });
     ordUnits   = un.data || [];
     ordBatches = ba.data || [];
     /* a selection must never outlive its units' place in the pool: anything
@@ -15353,10 +15439,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const lineHtml = lines.length ? lines.map(function(l){
       const made = madeBy[l.config_id] || 0;
       const left = Math.max(0, (+l.qty_ordered || 0) - made);
+      const out = gated ? 0 : ordSheetsBy(l).total, pct = function(n){ return Math.min(100, Math.round(n / Math.max(1, +l.qty_ordered || 1) * 100)); };
       return '<div class="ord-line">' +
         '<div class="ord-line-main"><div class="ord-line-n">' + ordCfgLabel(l.config_id, cfgName[l.config_id] || 'Unknown config') +
-          (left && !gated
-            ? '<button class="ghost ord-line-pr" data-buildlbl="' + esc(l.id) + '" type="button" title="Print a 4\u00d76 build label: ' + ordNum(left) + ' to build" aria-label="Print build label">' +
+          (ordPerm.manage && left && !gated
+            ? '<button class="ghost ord-line-pr" data-buildlbl="' + esc(l.id) + '" type="button" title="Print build sheets, one 4\u00d76 per PC" aria-label="Print build sheets">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>'
             : '') + '</div>' +
           (function(){
@@ -15381,11 +15468,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           : '') +
         '<div class="ord-line-q' + (left ? '' : ' done') + '">' +
           '<span><b>' + ordNum(made) + '</b> / ' + ordNum(l.qty_ordered) + ' built</span>' +
+          (out ? '<' + (ordPerm.manage ? 'button type="button" data-sheetsout="' + esc(l.id) + '"' : 'span') + ' class="ord-line-out" title="Build sheets printed, not marked built yet"><i></i>' + ordNum(out) + ' in progress</' + (ordPerm.manage ? 'button>' : 'span>') : '') +
           '<span class="ord-line-qs">' + (left ? ordNum(left) + ' to go' : 'complete') + '</span>' +
         '</div>' +
         '<div class="ord-prog' + (left ? '' : ' done') + '" role="progressbar"' +
-          ' aria-valuemin="0" aria-valuemax="' + (+l.qty_ordered || 0) + '" aria-valuenow="' + made + '">' +
-          '<span style="width:' + Math.min(100, Math.round((made / Math.max(1, +l.qty_ordered || 1)) * 100)) + '%"></span>' +
+          ' aria-valuemin="0" aria-valuemax="' + (+l.qty_ordered || 0) + '" aria-valuenow="' + made + '"' + (out ? ' aria-valuetext="' + made + ' built, ' + out + ' in progress"' : '') + '>' +
+          '<span style="width:' + pct(made) + '%"></span>' + (out ? '<i class="sheets" style="width:' + pct(out) + '%"></i>' : '') +
         '</div>' +
       '</div>';
     }).join('') : '<p class="muted-sm">No line items on this order.</p>';
@@ -15992,81 +16080,280 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     }).join('');
   }
   function ordCfgById(id){ return ordConfigs.find(function(c){ return c.id === id; }); }
-  /* 4x6 bench label: how many of one build are still needed, and the full spec */
-  function ordBuildLabel(lineId){
+  /* ---------- build sheets: one 4x6 per PC, and who built what ----------
+     How many sheets are still out is never stored. It is worked out from what was printed,
+     taken back and marked built, in the order it happened, so it cannot drift. */
+  function ordLineLeft(l){
+    return Math.max(0, (+l.qty_ordered || 0) - ordUnits.filter(function(u){ return u.config_id === l.config_id; }).length);
+  }
+  /* who holds the sheets that are still out: each named person, and the blank ones (key 0) */
+  function ordSheetsBy(l){
+    const held = {}, names = {}, left = ordLineLeft(l);
+    /* a built PC uses up one of its builder's sheets, else a blank one, else one from whoever holds the most */
+    const use = function(id){
+      const k = held[id] ? id : held[0] ? 0 : Object.keys(held).sort(function(a, b){ return held[b] - held[a]; })[0];
+      if (held[k]) held[k]--;
+    };
+    ordSheets.filter(function(s){ return s.config_id === l.config_id; })
+      .map(function(s){ return { t:+new Date(s.created_at), sheet:s }; })
+      .concat(ordUnits.filter(function(u){ return u.config_id === l.config_id; })
+        .map(function(u){ return { t:+new Date(u.created_at || 0), unit:u }; }))
+      .sort(function(a, b){ return a.t - b.t; })
+      .forEach(function(e){
+        if (e.unit){ use(ordBuiltBy[e.unit.id]); return; }
+        const k = e.sheet.staff_id || 0, n = (held[k] || 0) + +e.sheet.qty;
+        names[k] = e.sheet.builder; held[k] = Math.max(0, n);
+        /* view-only staff can't see who built what, so a take-back can come up short on one name: the rest comes off the others */
+        if (!ordPerm.manage) for (let x = n; x < 0; x++) use();
+      });
+    let total = Object.keys(held).reduce(function(a, k){ return a + held[k]; }, 0);
+    for (; total > left; total--) use();   /* the order was cut after printing */
+    const who = Object.keys(held).filter(function(k){ return +k && held[k]; }).map(function(k){ return { id:+k, name:names[k], n:held[k] }; });
+    return { total:total, who:who, blank:held[0] || 0 };
+  }
+  /* people ticked Builder on Admin > People, read each time a window opens; the last list stands in if that fails */
+  async function ordPeopleLoad(){
+    const r = await sbSoft(SB.rpc('builder_names'));
+    if (!r.error) ordPeople = r.data || [];
+    return ordPeople || [];
+  }
+  function bsNames(list){
+    return '<div class="bs-p">' + list.map(function(p){
+      return '<label><span>' + esc(p.name) + '</span>' + (p.out ? '<small>' + ordNum(p.out) + ' out</small>' : '') +
+        '<input type="number" inputmode="numeric" min="0" max="1000" placeholder="0" data-bsp="' + esc(p.id) + '" value="' + (p.n || '') + '"></label>';
+    }).join('') + '</div>';
+  }
+  function bsRead(root, list){
+    return list.map(function(p){
+      const f = root.querySelector('[data-bsp="' + p.id + '"]');
+      return { id:p.id, name:p.name, n:Math.max(0, parseInt(f && f.value, 10) || 0) };
+    }).filter(function(p){ return p.n; });
+  }
+  function bsTotal(who){ return who.reduce(function(a, p){ return a + p.n; }, 0); }
+  /* sign -1 takes sheets back */
+  async function ordSheetSave(o, l, who, sign){
+    const r = await SB.from('build_sheets').insert(who.map(function(p){
+      return { order_id:o.id, config_id:l.config_id, staff_id:p.id, builder:p.name, qty:p.n * sign };
+    }));
+    if (r.error){ toast('The number of sheets in progress was not saved: ' + (r.error.message || r.error), 'bad', 9000); return false; }
+    if (ordCurrentId === o.id) await ordReload(o.id);
+    return true;
+  }
+
+  async function ordSheetModal(lineId, tab){
     const l = ordLines.find(function(x){ return String(x.id) === String(lineId); });
     const o = ordOrders.find(function(x){ return x.id === ordCurrentId; });
-    if (!l || !o){ toast('That line item could not be found.', 'warn'); return; }
-    const cfg = ordCfgById(l.config_id);
-    const made = ordUnits.filter(function(u){ return u.config_id === l.config_id; }).length;
-    const left = Math.max(0, (+l.qty_ordered || 0) - made);
-    const cust = ordCustomers.find(function(c){ return c.id === o.customer_id; });
-    const spec = ordCfgSpecObj(cfg);
+    const cfg = l && ordCfgById(l.config_id);
+    if (!l || !o || !cfg){ toast('That line item could not be found.', 'warn'); return; }
+    const people = await ordPeopleLoad(), back = [];
+    const bg = mgModal(
+      mgModalHead('Build sheets', esc(cfg.name) + ' \u00b7 Invoice ' + esc(o.invoice_no || '\u2014') + ' \u00b7 ' + ordNum(ordLineLeft(l)) + ' to go') +
+      '<div class="mg-modal-body" id="bsBody"></div>' +
+      '<div class="mg-modal-foot"><button class="ghost" id="bsClose" type="button"></button>' +
+      '<button class="primary" id="bsGo" type="button" data-primary></button></div>');
+    const body = bg.querySelector('#bsBody'), go = bg.querySelector('#bsGo');
+    let by, cap;
+    const draw = function(t){
+      by = ordSheetsBy(l);
+      const fresh = ordLineLeft(l) - by.total;
+      tab = t || (fresh ? 'new' : 'out');
+      cap = tab === 'new' ? fresh : by.total;
+      const seg = by.total || back.length
+        ? '<div class="seg">' + [['new', 'Print new'], ['again', 'Reprint'], ['out', 'Still out (' + ordNum(by.total) + ')']].map(function(x){
+            return '<button class="seg-btn' + (x[0] === tab ? ' on' : '') + '" data-bstab="' + x[0] + '" type="button" aria-pressed="' + (x[0] === tab) + '">' + x[1] + '</button>';
+          }).join('') + '</div>' : '';
+      const form = tab !== 'out' && cap > 0;
+      go.style.display = form ? '' : 'none'; go.disabled = !form;
+      bg.querySelector('#bsClose').textContent = form ? 'Cancel' : 'Done';
+      if (tab === 'out'){
+        const held = by.who.concat(by.blank ? [{ id:null, name:null, n:by.blank }] : []);
+        body.innerHTML = seg + (held.length
+          ? '<p class="bs-h">Sheets not built yet <span>take back the ones that won\u2019t get done</span></p>' +
+            held.map(function(p, i){
+              return '<div class="bs-out"><span>' + esc(p.name || 'No name') + '</span>' +
+                '<input type="number" inputmode="numeric" min="1" max="' + p.n + '" value="' + p.n + '" aria-label="How many to take back from ' + esc(p.name || 'the blank ones') + '">' +
+                '<small>of ' + ordNum(p.n) + '</small><button class="ghost btn-sm" data-bstake="' + i + '" type="button">Take back</button></div>';
+            }).join('')
+          : '<p class="bs-h">No sheets are out <span>nothing is in progress on this line</span></p>') +
+          back.map(function(p, i){
+            return '<div class="bs-out was"><span>' + ordNum(p.n) + ' taken back from ' + esc(p.name || 'the blank ones') + '</span>' +
+              '<button class="ghost btn-sm" data-bsundo="' + i + '" type="button">Undo</button></div>';
+          }).join('');
+        const act = async function(btn, p, sign, done){
+          body.querySelectorAll('button, input').forEach(function(b){ b.disabled = true; });
+          if (await ordSheetSave(o, l, [p], sign)) done();
+          bg._dirty = false; draw('out');
+        };
+        body.querySelectorAll('[data-bstake]').forEach(function(b){ b.addEventListener('click', function(){
+          const p = held[+b.getAttribute('data-bstake')], n = Math.min(p.n, parseInt(b.parentNode.querySelector('input').value, 10) || 0);
+          if (n < 1){ toast('Type how many to take back.', 'warn'); return; }
+          const took = { id:p.id, name:p.name, n:n };
+          act(b, took, -1, function(){ back.push(took); });
+        }); });
+        body.querySelectorAll('.bs-out input').forEach(function(x){ x.addEventListener('keydown', function(e){ if (e.key === 'Enter') x.parentNode.querySelector('button').click(); }); });
+        body.querySelectorAll('[data-bsundo]').forEach(function(b){ b.addEventListener('click', function(){
+          const i = +b.getAttribute('data-bsundo');
+          act(b, back[i], 1, function(){ back.splice(i, 1); });
+        }); });
+      } else if (!form){
+        body.innerHTML = seg + '<p class="bs-h">' + (tab === 'new' ? 'Every PC left on this line already has a sheet' : 'No sheets are out to reprint') + '</p>';
+      } else {
+        const start = tab === 'new' ? Math.min(cap, 30) : 1;
+        body.innerHTML = seg +
+          '<p class="bs-h">' + (tab === 'new' ? 'How many are we building today?' : 'How many to print again? <span>these don\u2019t add to the count</span>') + '</p>' +
+          '<div class="bs-q"><input type="number" inputmode="numeric" id="bsN" min="1" max="' + cap + '" value="' + start + '" aria-label="How many sheets">' +
+          (tab === 'new' ? [10, 20, 30].filter(function(n){ return n < cap; }).map(function(n){ return [n, n]; }).concat([[cap, 'All ' + ordNum(cap)]]).map(function(x){
+            return '<button class="ghost btn-sm" data-bsn="' + x[0] + '" type="button">' + x[1] + '</button>'; }).join('') : '') + '</div>' +
+          (people.length ? '<p class="bs-h">Put names on them <span>optional</span></p>' + bsNames(people)
+            : ordPeople ? '<p class="bs-sum">To put names on them, an order admin first ticks Builder for each person in Admin \u203a People.</p>' : '') +
+          '<p class="bs-sum" id="bsSum"></p><div class="err" id="bsErr" role="alert"></div>';
+        const f = body.querySelector('#bsN');
+        const check = function(){
+          const n = parseInt(f.value, 10) || 0, t = bsTotal(bsRead(body, people));
+          const why = n < 1 ? 'Type how many sheets to print.'
+            : n > cap ? (tab === 'new' ? 'Only ' + ordNum(cap) + ' left without a sheet.' : 'Only ' + ordNum(cap) + ' sheets are out.')
+            : t > n ? 'The names add up to ' + ordNum(t) + ', but you are printing ' + ordNum(n) + '.' : '';
+          body.querySelector('#bsErr').textContent = why;
+          body.querySelector('#bsSum').innerHTML = why ? '' : t
+            ? '<b>' + ordNum(t) + '</b> with a name' + (n > t ? ' \u00b7 <b>' + ordNum(n - t) + '</b> blank, to write in by hand' : '')
+            : 'All blank, to write in by hand';
+          body.querySelectorAll('[data-bsn]').forEach(function(b){ const on = +b.getAttribute('data-bsn') === n; b.classList.toggle('soft', on); b.classList.toggle('ghost', !on); });
+          go.disabled = !!why;
+          go.textContent = (tab === 'new' ? 'Print ' : 'Reprint ') + (n < 1 ? '' : ordNum(n) + ' ') + (n === 1 ? 'sheet' : 'sheets');
+        };
+        body.querySelectorAll('input').forEach(function(x){ x.addEventListener('input', check); x.addEventListener('focus', function(){ x.select(); }); });
+        body.querySelectorAll('[data-bsn]').forEach(function(b){ b.addEventListener('click', function(){ f.value = b.getAttribute('data-bsn'); check(); }); });
+        check();
+      }
+      /* after the dialog has set its own focus */
+      setTimeout(function(){ (body.querySelector('#bsN') || bg.querySelector('#bsClose')).focus(); }, 60);
+      body.querySelectorAll('[data-bstab]').forEach(function(b){ b.addEventListener('click', function(){ draw(b.getAttribute('data-bstab')); }); });
+    };
+    bg.querySelector('#bsClose').addEventListener('click', mgCloseModal);
+    go.addEventListener('click', function(){
+      const n = parseInt(body.querySelector('#bsN').value, 10) || 0, who = bsRead(body, people), t = bsTotal(who), isNew = tab === 'new';
+      if (go.disabled || n < 1 || n > cap || t > n) return;
+      go.disabled = true;
+      if (n > t) who.push({ id:null, name:null, n:n - t });
+      let doc;
+      try { doc = ordSheetPdf(o, l, cfg, who, !isNew); }
+      catch(e){ go.disabled = false; toast('Could not make the sheets: ' + (e.message || e), 'bad', 7000); return; }
+      labelPreview(doc, 'build-sheets-' + String(cfg.name || '').replace(/[^\w-]+/g, '-').toLowerCase() + '.pdf', ordNum(n) + (n === 1 ? ' build sheet' : ' build sheets'), isNew);
+      if (!isNew) return;
+      /* they count as in progress once they are printed or downloaded, not when the preview opens */
+      let saved = false;
+      ['lblPrint', 'lblDl'].forEach(function(id){
+        document.getElementById(id).addEventListener('click', async function(){ if (saved) return; saved = true; saved = await ordSheetSave(o, l, who, 1); });
+      });
+    });
+    draw(tab);
+  }
+
+  function ordSheetPdf(o, l, cfg, who, again){
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit:'in', format:[4,6], orientation:'portrait' });
-    const M = 0.28, W = 4 - M * 2;
-    const fit = function(text, size, min, maxW){
-      doc.setFontSize(size);
-      while (doc.getTextWidth(text) > maxW && size > min){ size -= 0.5; doc.setFontSize(size); }
-      return size;
-    };
-    doc.setTextColor(0,0,0); doc.setDrawColor(0,0,0);
-
-    doc.setFont('helvetica','bold'); doc.setFontSize(11);
-    doc.text('BUILDS NEEDED', M, 0.42);
-    doc.setFont('helvetica','normal');
-    doc.text(new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }), 4 - M, 0.42, { align:'right' });
-    doc.setLineWidth(0.02); doc.line(M, 0.54, 4 - M, 0.54);
-
-    const nStr = String(left);
-    doc.setFont('helvetica','bold');
-    const nFs = fit(nStr, 104, 60, W);
-    const nTop = 0.62, nH = nFs / 72 * 0.72;
-    doc.text(nStr, 2, nTop + nH, { align:'center' });
-    doc.setFont('helvetica','normal'); doc.setFontSize(14);
-    let y = nTop + nH + 0.32;
-    doc.text(left === 1 ? 'unit to build' : 'units to build', 2, y, { align:'center' });
-
-    y += 0.3;
-    doc.setLineWidth(0.02); doc.line(M, y, 4 - M, y);
-    y += 0.42;
-    doc.setFont('helvetica','bold');
-    const name = (cfg && cfg.name) || 'Unknown config';
-    doc.setFontSize(20);
-    const nameLines = doc.splitTextToSize(name, W).slice(0, 2);
-    nameLines.forEach(function(t){ doc.text(t, M, y); y += 0.32; });
-
-    y += 0.08;
+    const M = 0.28, R = 4 - M, W = R - M, labW = 0.82, foot = 4.14;
+    const font = function(style, size){ doc.setFont('helvetica', style); doc.setFontSize(size); };
+    const fit = function(text, size, min, w){ while (doc.getTextWidth(text) > w && size > min){ size -= 0.5; doc.setFontSize(size); } return size; };
+    const cust = ordCustomers.find(function(c){ return c.id === o.customer_id; });
+    const qty = +l.qty_ordered || 0, left = ordLineLeft(l), made = qty - left, spec = ordCfgSpecObj(cfg);
+    const today = new Date().toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+    const due = o.due_date ? 'Due ' + new Date(o.due_date + 'T12:00:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }) : '';
     const rows = [['CASE','case'],['CPU','cpu'],['GPU','gpu'],['RAM','ram'],['STORAGE','storage']]
-      .filter(function(r){ return spec[r[1]]; });
-    const labW = 0.92;
-    rows.forEach(function(r){
-      doc.setFont('helvetica','bold'); doc.setFontSize(9);
-      doc.text(r[0], M, y);
-      doc.setFont('helvetica','normal'); doc.setFontSize(13);
-      const lines = doc.splitTextToSize(String(spec[r[1]]), W - labW).slice(0, 2);
-      lines.forEach(function(t, i){ doc.text(t, M + labW, y + i * 0.22); });
-      y += 0.22 * lines.length + 0.12;
+      .map(function(r){ return [r[0], locAscii(spec[r[1]])]; }).filter(function(r){ return r[1]; });
+    const names = [];
+    who.forEach(function(p){ for (let i = 0; i < p.n; i++) names.push(locAscii(p.name)); });
+
+    names.forEach(function(name, at){
+      if (at) doc.addPage([4,6], 'portrait');
+      doc.setTextColor(0,0,0); doc.setDrawColor(0,0,0); doc.setFillColor(0,0,0); doc.setLineWidth(0.02);
+      font('bold', 11);
+      doc.text(again ? 'BUILD SHEET - REPRINT' : 'BUILD SHEET', M, 0.42);
+      font('normal', 11); doc.text(today, R, 0.42, { align:'right' });
+      doc.line(M, 0.54, R, 0.54);
+
+      font('bold', 26);
+      const title = locAscii(cfg.name) || 'Unknown config', ts = fit(title, 26, 18, W);
+      let y = 0.95;
+      doc.splitTextToSize(title, W).slice(0, 2).forEach(function(t){ doc.text(t, M, y); y += ts * 0.0158; });
+      y -= Math.min(0.1, ts * 0.0158 - 0.24);
+      font('bold', 12); if (due) doc.text(due, M, y);
+      font('normal', 11);
+      const room = W - (due ? 1.15 : 0);
+      let sub = 'Invoice ' + locAscii(o.invoice_no) + (cust ? '  \u00b7  ' + locAscii(cust.name) : '');
+      fit(sub, 11, 8, room);
+      if (doc.getTextWidth(sub) > room){ while (doc.getTextWidth(sub + '...') > room) sub = sub.slice(0, -1); sub += '...'; }
+      doc.text(sub, R, y, { align:'right' });
+      y += 0.16; doc.line(M, y, R, y);
+
+      /* the biggest type that fits above the progress bar, with even gaps */
+      let size = 14.5, set, gap;
+      do {
+        size -= 0.5; font('normal', size);
+        set = rows.map(function(r){ return doc.splitTextToSize(r[1], W - labW - 0.06).slice(0, 3); });
+        gap = Math.min(0.3, (foot - y - 0.12 - set.reduce(function(a, x){ return a + x.length; }, 0) * size * 0.0165) / Math.max(1, rows.length));
+      } while (gap < 0.07 && size > 8);
+      y += 0.015 + gap / 2;
+      rows.forEach(function(r, k){
+        y += size * 0.0165;
+        font('bold', 8.5); doc.text(r[0], M, y);
+        font('normal', size);
+        set[k].forEach(function(t, n){ if (n) y += size * 0.0165; doc.text(t, M + labW, y); });
+        y += gap;
+      });
+      /* no specs saved on this build: lines to write them in */
+      if (!rows.length){ font('bold', 8.5); doc.text('SPECS', M, y + 0.04); doc.setLineWidth(0.012); for (let k = 1; k < 5; k++) doc.line(M, y + k * 0.54, R, y + k * 0.54); }
+
+      doc.setLineWidth(0.02); doc.line(M, foot, R, foot);
+      font('bold', 10); doc.text(ordNum(made) + ' / ' + ordNum(qty) + ' built', M, foot + 0.2);
+      font('normal', 10); doc.text(ordNum(left) + ' to go', R, foot + 0.2, { align:'right' });
+      doc.setLineWidth(0.012); doc.rect(M, foot + 0.28, W, 0.1);
+      if (made) doc.rect(M, foot + 0.28, W * Math.min(1, made / qty), 0.1, 'F');
+
+      if (name){ font('bold', 20); fit(name, 20, 11, W); doc.text(name, M, 5.05); }
+      doc.line(M, 5.13, R, 5.13); font('bold', 8); doc.text('BUILT BY', M, 5.26);
+      doc.setLineWidth(0.025); doc.rect(M, 5.44, 0.28, 0.28);
+      font('bold', 13); doc.text('QC PASSED', M + 0.4, 5.645);
     });
-    if (!rows.length){ doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.text('No specs on this config.', M, y); }
+    return doc;
+  }
 
-    const fy = 6 - 0.62;
-    doc.setLineWidth(0.02); doc.line(M, fy, 4 - M, fy);
-    doc.setFont('helvetica','bold'); doc.setFontSize(11);
-    const inv = 'Invoice ' + (o.invoice_no || '\u2014');
-    doc.text(inv, M, fy + 0.24);
-    doc.setFont('helvetica','normal');
-    doc.text(ordNum(made) + ' / ' + ordNum(l.qty_ordered) + ' built', 4 - M, fy + 0.24, { align:'right' });
-    const sub = [cust ? cust.name : '', o.due_date ? 'Due ' + new Date(o.due_date + 'T12:00:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }) : '']
-      .filter(Boolean).join('  \u00b7  ');
-    if (sub){ fit(sub, 10, 7, W); doc.text(sub, M, fy + 0.44); }
-
-    const file = 'build-' + String(name).replace(/[^\w-]+/g, '-').toLowerCase() + '.pdf';
-    try {
-      doc.autoPrint();
-      const w = window.open(doc.output('bloburl'), '_blank');
-      if (!w) doc.save(file);
-    } catch(e){ doc.save(file); }
+  /* Mark built asks who built them first. Names are optional, and only filled in when every sheet out is being marked. */
+  async function ordBuiltModal(lineId, count){
+    const l = ordLines.find(function(x){ return String(x.id) === String(lineId); });
+    const o = ordOrders.find(function(x){ return x.id === ordCurrentId; });
+    if (!l || !o) return;
+    count = Math.min(1000, parseInt(count, 10) || 0);
+    if (count < 1){ toast('Enter how many units to mark built.', 'warn'); return; }
+    const by = ordSheetsBy(l), all = count >= by.total;
+    const list = (await ordPeopleLoad()).map(function(p){ return { id:p.id, name:p.name }; });
+    by.who.forEach(function(w){
+      let p = list.find(function(x){ return x.id === w.id; });
+      if (!p) list.push(p = { id:w.id, name:w.name });
+      p.out = w.n; p.n = all ? w.n : 0;
+    });
+    if (!list.length){ ordGenerateUnits(lineId, count); return; }
+    const cfg = ordCfgById(l.config_id);
+    const bg = mgModal(
+      mgModalHead('Mark ' + ordNum(count) + ' built', esc(cfg ? cfg.name : '') + ' \u00b7 Invoice ' + esc(o.invoice_no || '\u2014')) +
+      '<div class="mg-modal-body"><p class="bs-h">Who built them? <span>optional</span></p>' + bsNames(list) +
+      '<p class="bs-sum" id="bsSum"></p><div class="err" id="bsErr"></div></div>' +
+      '<div class="mg-modal-foot"><button class="ghost" id="bsClose" type="button">Cancel</button>' +
+      '<button class="ghost" id="bsSkip" type="button">Skip names</button>' +
+      '<button class="primary" id="bsGo" type="button" data-primary>Mark ' + ordNum(count) + ' built</button></div>');
+    const go = bg.querySelector('#bsGo'), skip = bg.querySelector('#bsSkip');
+    const check = function(){
+      const t = bsTotal(bsRead(bg, list));
+      bg.querySelector('#bsErr').textContent = t > count ? 'The names add up to ' + ordNum(t) + ', but you are marking ' + ordNum(count) + '.' : '';
+      bg.querySelector('#bsSum').innerHTML = t > count ? '' : '<b>' + ordNum(t) + '</b> with a name' + (t < count ? ' \u00b7 <b>' + ordNum(count - t) + '</b> without' : '');
+      go.disabled = t > count;
+    };
+    bg.querySelectorAll('[data-bsp]').forEach(function(x){ x.addEventListener('input', check); x.addEventListener('focus', function(){ x.select(); }); });
+    const run = function(who){ go.disabled = skip.disabled = true; mgCloseModal(); ordGenerateUnits(lineId, count, who); };
+    bg.querySelector('#bsClose').addEventListener('click', mgCloseModal);
+    skip.addEventListener('click', function(){ run([]); });
+    go.addEventListener('click', function(){ run(bsRead(bg, list)); });
+    check();
   }
   function ordCfgSpecObj(cfg){
     if (!cfg) return { case:'', cpu:'', gpu:'', ram:'', storage:'' };
@@ -16179,7 +16466,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   }
 
   /* ---------- generate units ---------- */
-  async function ordGenerateUnits(lineId, count){
+  /* who: [{ id, name, n }], the builders named in the window; the rest are saved without a name */
+  async function ordGenerateUnits(lineId, count, who){
     const o = ordOrders.find(function(x){ return x.id === ordCurrentId; });
     const line = ordLines.find(function(l){ return l.id === lineId; });
     if (!o || !line) return;
@@ -16210,8 +16498,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
           order_id: o.id, config_id: cfg.id, unit_status: 'built'
         };
       });
-      const ins = await SB.from('pc_log').insert(rows);
+      const ins = await SB.from('pc_log').insert(rows).select('id');
       if (ins.error) throw ins.error;
+      if (who && who.length){
+        const ids = (ins.data || []).map(function(r){ return r.id; }), by = [];
+        who.forEach(function(p){ ids.splice(0, p.n).forEach(function(u){ by.push({ unit_id:u, order_id:o.id, staff_id:p.id, builder:p.name }); }); });
+        const wr = await SB.from('unit_builders').insert(by);
+        if (wr.error) toast('The units are marked built, but who built them was not saved: ' + (wr.error.message || wr.error), 'warn', 9000);
+        brAt = 0;   /* Build Rate reads the names again on its next visit */
+      }
 
       const deduct = o.deduct_inventory !== false;
       const res = deduct ? await deductForBuild(serials.length, o.invoice_no, ordCfgDeductSpec(cfg)) : null;
@@ -16514,13 +16809,15 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     if (gen){
       const id = gen.getAttribute('data-gen');
       const qty = ordDetailBody.querySelector('[data-genqty="' + id + '"]');
-      ordGenerateUnits(id, qty ? qty.value : 0);
+      ordBuiltModal(id, qty ? qty.value : 0);
       return;
     }
     const all = e.target.closest('[data-genall]');
-    if (all){ ordGenerateUnits(all.getAttribute('data-genall'), all.getAttribute('data-left')); return; }
+    if (all){ ordBuiltModal(all.getAttribute('data-genall'), all.getAttribute('data-left')); return; }
     const blbl = e.target.closest('[data-buildlbl]');
-    if (blbl){ ordBuildLabel(blbl.getAttribute('data-buildlbl')); return; }
+    if (blbl){ ordSheetModal(blbl.getAttribute('data-buildlbl')); return; }
+    const outb = e.target.closest('[data-sheetsout]');
+    if (outb){ ordSheetModal(outb.getAttribute('data-sheetsout'), 'out'); return; }
 
     /* the whole row is the target on a phone, not just the checkbox */
     const prow = e.target.closest('.ord-pool-table tbody tr');
@@ -20358,7 +20655,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       customers: 'Each customer has its own serial sequence and its own configs.',
       configs:   'Named build specs. Parts come from inventory so stock deducts correctly when units are generated.',
       dests:     'Ship-to stores. Star the ones you ship to often: only starred stores are listed when picking a batch destination. Any other is still found by typing it as a new one. Merge near-duplicates here.',
-      people:    'Employee logins are created in Supabase. This is where you set what each person can reach.',
+      people:    'Employee logins are created in Supabase. This is where you set what each person can reach. Only people ticked Builder are listed for build sheets.',
       logins:    'Read-only portal access for a customer. Create the login in Supabase first, then map it here.',
       rma:       'The technician we talk to at each customer, where their parts ship, and the Discord channel inbound activity posts to.',
       shipstation: 'Send to ShipStation on a batch creates an Awaiting Shipment order there with the store\u2019s address, the invoice and the units. On an RMA it does the same with the part\u2019s ship-to address. Labels are still bought in ShipStation.',
@@ -21358,7 +21655,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const me = session && session.user ? session.user.id : null;
     p.innerHTML =
       '<div class="table-wrap stack-wrap"><table class="hist-table stack adm-people"><thead><tr>' +
-        '<th>Name</th><th>Email</th><th title="Timeclock admin">TC&nbsp;admin</th>' +
+        '<th>Name</th><th>Email</th><th title="Listed by name on build sheets and Mark built">Builder</th><th title="Timeclock admin">TC&nbsp;admin</th>' +
         '<th>View orders</th><th>Manage orders</th><th>Order admin</th><th title="Customers, configs and destinations">Catalog</th><th title="Open, approve, ship and close RMAs">RMA</th><th>Margins</th><th title="Gov Bids: SAM.gov matches, the bid pipeline and the scanner settings">Gov&nbsp;bids</th><th>Active</th>' +
       '</tr></thead><tbody>' +
       admStaff.map(function(e){
@@ -21372,6 +21669,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
             (e.email ? '<br><button class="ghost mini" data-admreset="' + esc(e.id) + '" type="button">Reset password</button>' : '') + '</td>' +
           /* a narrow column breaks the address at @ and dots, not mid-word */
           '<td class="adm-spec" data-l="Email">' + esc(e.email).replace(/([@.])/g, '<wbr>$1') + '</td>' +
+          box('is_builder', e.is_builder, false, 'Builder') +
           box('is_admin', e.is_admin, self, 'TC admin') +
           box('can_view_orders', e.can_view_orders, false, 'View orders') +
           box('can_manage_orders', e.can_manage_orders, false, 'Manage orders') +
@@ -21570,7 +21868,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       const r = await SB.from('staff').update(patch).eq('id', row.id);
       if (r.error){ pb.checked = !val; toast(r.error.message || 'Could not save.', 'bad'); return; }
       row[field] = val;
-      toast((row.name || row.email || '') + ' \u00b7 ' + field.replace(/_/g, ' ') + (val ? ' on' : ' off'), 'ok', 3000);
+      toast((row.name || row.email || '') + ' \u00b7 ' + field.replace(/^is_/, '').replace(/_/g, ' ') + (val ? ' on' : ' off'), 'ok', 3000);
       return;
     }
   });
@@ -24061,7 +24359,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (ordPerm.admin) q.push(SB.rpc('order_billing'));
       return q;
     },
-    detail: function(){ return [SB.from('pc_log').select('id,serial,batch_id,unit_status' + (ordHasPrintedCol() ? ',printed_at' : '')).eq('order_id', ordCurrentId)]; },
+    detail: function(){ return [SB.from('pc_log').select('id,serial,batch_id,unit_status' + (ordHasPrintedCol() ? ',printed_at' : '')).eq('order_id', ordCurrentId),
+      SB.from('build_sheets').select('id').eq('order_id', ordCurrentId)]; },
     inventory: function(){ return [SB.from('inv_items').select('*').eq('archived', false), liveN('inv_moves')]; },
     timeclock: function(){
       return [SB.from('tc_employees').select('*'),
