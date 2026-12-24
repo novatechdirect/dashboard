@@ -7457,7 +7457,7 @@ window.ntBootSignIn = function(){
       <div class="brand page-brand">
         <div>
           <h1>Local</h1>
-          <p class="tagline">Shopify orders the customer picks up here. Print the sheet and hand it to the builder.</p>
+          <p class="tagline">Shopify orders the customer picks up here. Print the label and hand it to the builder.</p>
         </div>
       </div>
     </header>
@@ -8332,7 +8332,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const pc = function(title, color, gpu, cpu, ram, ssd, box){ return { title: title, variant: null, qty: 1, options: [],
       specs: { gpu_details: gpu, cpu_details: cpu, ram: ram, storage: ssd, psu: '550 W 80+ Bronze', pc_case: box, color: color, os: 'Windows 11 Pro' } }; };
     const row = function(id, kind, status, item, h, x){ return Object.assign({ shopify_id: id, order_number: '#' + id, kind: kind, status: status, items: [item], ordered_at: ago(h),
-      shopify_state: status === 'new' ? 'open' : status, cancelled_at: null, paid: 'PAID', note: null, attrs: [], fo_ids: [], printed_at: null, printed_by: null,
+      shopify_state: status === 'new' ? 'open' : status, cancelled_at: null, paid: 'PAID', note: null, attrs: [], fo_ids: [], customer: 'Sample Customer', printed_at: null, printed_by: null,
       ready_at: null, ready_by: null, picked_at: null, picked_by: null }, x || {}); };
     const R5 = 'AMD Ryzen 5 5500, 6 cores, 12 threads, up to 4.2 GHz';
     return [
@@ -22398,11 +22398,11 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      Shopify orders the customer collects. ShipStation never gets these, so a database
      job (local_tick) reads them from Shopify every 5 minutes into local_orders. Orders
      placed as shipping but tagged "Local pickup" or "Pick up" are included. The red
-     count is the orders whose sheet nobody has printed; opening the page does not clear it.
+     count is the orders whose label nobody has printed; opening the page does not clear it.
      Every active employee can use this page. */
   const LOC_ICO = document.querySelector('#navLocal svg').outerHTML;
   const LOC_HOURS = 24;   /* the pickup time Shopify promises at checkout (Settings, Shipping and delivery): change both together */
-  const LOC_SPECS = [['gpu', 'Graphics'], ['cpu', 'Processor'], ['ram', 'Memory'], ['storage', 'Storage'], ['psu', 'Power supply'], ['pc_case', 'Case'], ['color', 'Color'], ['os', 'Windows']];
+  const LOC_SPECS = [['pc_case', 'Case'], ['cpu', 'CPU'], ['gpu', 'GPU'], ['ram', 'RAM'], ['storage', 'Storage'], ['psu', 'PSU'], ['os', 'Windows']];
   let locShow = 10, locBusy = false, locSeq = 0;
   /* the long wording, led by the short one when it does not name the part ("12 cores, 24 threads") */
   function locSpec(i, k){
@@ -22416,7 +22416,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
   function locItems(o){ return (o.items || []).map(locItem).join(' + '); }
   function locFresh(){ return (locOrders || []).filter(function(o){ return o.status === 'new' && !o.printed_at && !o.cancelled_at; }); }
   function locDue(o){ return o.kind === 'pickup' ? new Date(o.ordered_at).getTime() + LOC_HOURS * 3600000 : null; }
-  /* a cancelled order stays in view for two days if its sheet was printed: someone may be building it */
+  /* a cancelled order stays in view for two days if its label was printed: someone may be building it */
   function locDone(o){ return o.status === 'picked' || (!!o.cancelled_at && !(o.printed_at && Date.now() - new Date(o.cancelled_at).getTime() < 2 * 86400000)); }
   /* what is wrong with the connection, if anything: a quiet page must never mean a broken one */
   function locTrouble(){
@@ -22455,12 +22455,12 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const b = function(act, label, cls){ return '<button type="button" class="' + (cls || 'ghost') + ' btn-sm" data-loc="' + act + '" data-id="' + esc(o.shopify_id) + '" aria-label="' + esc(label + ', order ' + o.order_number) + '">' + label + '</button>'; };
     const fresh = !o.printed_at && o.status === 'new';
     return '<div class="loc-row"><div><div class="loc-t"><span>' + esc(o.order_number) + ' \u00b7 ' + esc(locItems(o)) + '</span><span class="ord-chip ' + chip[0] + '">' + chip[1] + '</span></div>' +
-      (o.status === 'picked' ? '' : '<p>' + esc(['gpu', 'cpu', 'ram', 'storage'].map(function(k){ return locSpec(first, k).split(',')[0].replace(/ /g, '\u00a0'); }).filter(Boolean).join(' \u00b7 ')) + (its.length > 1 ? ' \u00b7 more on the sheet' : '') + '</p>') +
+      (o.status === 'picked' ? '' : '<p>' + esc(['gpu', 'cpu', 'ram', 'storage'].map(function(k){ return locSpec(first, k).split(',')[0].replace(/ /g, '\u00a0'); }).filter(Boolean).join(' \u00b7 ')) + (its.length > 1 ? ' \u00b7 more on the label' : '') + '</p>') +
       '<p' + (late ? ' class="late"' : '') + '>' + esc(when) + '</p>' +
       (o.note && o.status !== 'picked' ? '<p>Note: ' + esc(o.note) + '</p>' : '') + '</div>' +
       '<div class="loc-act">' +
         (locState && locState.shop ? '<a class="ghost btn-sm" target="_blank" rel="noopener" href="https://' + esc(locState.shop) + '/admin/orders/' + esc(o.shopify_id) + '">Shopify</a>' : '') +
-        (o.cancelled_at ? '' : (o.status === 'picked' ? '' : b('print', o.printed_at ? 'Print again' : 'Print sheet', fresh ? 'primary' : '')) +
+        (o.cancelled_at ? '' : (o.status === 'picked' ? '' : b('print', o.printed_at ? 'Print again' : 'Print label', fresh ? 'primary' : '')) +
           (o.status === 'new' ? b('ready', 'Ready for pickup', fresh ? '' : 'primary') : o.status === 'ready' ? b('picked', 'Picked up', 'primary') : '') +
           (o.status === 'new' ? '' : b('undo', 'Undo'))) +
       '</div></div>';
@@ -22490,38 +22490,84 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       (o2.length > locShow ? '<button type="button" class="ghost btn-sm" data-loc="more">Show more</button>' : '');
   }
 
-  /* ---- the sheet: plain black on white in every theme ---- */
-  const LOC_CSS = '@page{margin:.6in}*{box-sizing:border-box}body{font:15px/1.45 -apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;color:#000;background:#fff;margin:0;padding:28px;overflow-wrap:anywhere}' +
-    '@media print{body{padding:0}}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.flag{border:2px solid #000;padding:4px 12px;font-weight:700;font-size:17px}' +
-    'h1{font-size:46px;line-height:1.1;margin:16px 0 0}h2{font-size:24px;line-height:1.25;margin:16px 0 8px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-top:1px solid #bbb;vertical-align:top;font-size:17px}' +
-    'td:first-child{width:150px;color:#444}.pc{break-inside:avoid}.note{border:1px solid #000;padding:8px 12px;margin-top:16px;white-space:pre-wrap}.sign{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;margin-top:34px;break-inside:avoid}' +
-    '.sign div{border-top:1px solid #000;padding-top:4px;font-size:13px;color:#444}.r{text-align:right}';
-  function locSheet(o){
-    const kv = function(k, v){ return v ? '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>' : ''; };
-    const units = (o.items || []).reduce(function(a, i){ return a + (+i.qty || 0); }, 0);
-    let sign = '';
-    for (let i = 1; i <= Math.max(1, Math.min(units, 12)); i++) sign += '<div>Serial number' + (units > 1 ? ' ' + i : '') + '</div>';
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Local pickup ' + esc(o.order_number) + '</title><style>' + LOC_CSS + '</style></head><body>' +
-      '<div class="top"><div class="flag">LOCAL PICKUP \u2013 DO NOT SHIP</div><div class="r">Ordered ' + esc(rmaWhen(o.ordered_at)) + (locDue(o) ? '<br>Due ' + esc(rmaWhen(locDue(o))) : '') + '</div></div>' +
-      '<h1>' + esc(o.order_number) + '</h1>' +
-      (o.items || []).map(function(i){
-        return '<div class="pc"><h2>' + esc(i.qty > 1 ? locItem(i) : '1 \u00d7 ' + locItem(i)) + '</h2><table>' +
-          LOC_SPECS.map(function(s){ return kv(s[1], locSpec(i, s[0])); }).join('') +
-          (i.options || []).filter(function(x){ return !/^_/.test(x.key); }).map(function(x){ return kv(x.key, x.value); }).join('') + '</table></div>';
-      }).join('') +
-      (o.note ? '<div class="note"><b>Order note:</b> ' + esc(o.note) + '</div>' : '') +
-      (o.attrs || []).filter(function(x){ return x.value && !/^_/.test(x.key); }).map(function(x){ return '<div class="note"><b>' + esc(x.key) + ':</b> ' + esc(x.value) + '</div>'; }).join('') +
-      '<div class="sign"><div>Built by</div>' + sign + '<div>Customer name (photo ID checked)</div><div>Picked up on</div></div></body></html>';
+  /* ---- the label: 4x6, laid out like the B2B build label, one per PC ---- */
+  /* the PDF's built-in font only has Western European letters */
+  function locAscii(v){
+    const map = { '\u2018':"'", '\u2019':"'", '\u201c':'"', '\u201d':'"', '\u2013':'-', '\u2014':'-', '\u2192':'>', '\u0110':'D', '\u0111':'d', '\u0141':'L', '\u0142':'l' };
+    return String(v == null ? '' : v).replace(/[^\x00-\xff]/g, function(c){ return map[c] || c.normalize('NFD').replace(/[^\x00-\xff]/g, ''); }).trim();
+  }
+  function locLabel(o){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'in', format:[4,6], orientation:'portrait' });
+    const M = 0.28, R = 4 - M, W = 4 - M * 2, labW = 0.92, foot = 5.14;
+    const font = function(style, size){ doc.setFont('helvetica', style); doc.setFontSize(size); };
+    const fit = function(text, size, min){ while (doc.getTextWidth(text) > W && size > min){ size -= 0.5; doc.setFontSize(size); } return size; };
+    const all = o.items || [], pcs = all.filter(function(i){ return LOC_SPECS.some(function(s){ return locSpec(i, s[0]); }); });
+    const labels = [];
+    (pcs.length ? pcs : all.slice(0, 1)).forEach(function(i){ for (let n = 0; n < Math.max(1, +i.qty || 1); n++) labels.push(i); });
+    if (!labels.length) labels.push({ title: 'No items left on this order' });
+    const extra = all.filter(function(i){ return labels.indexOf(i) < 0; }).map(locItem).join(', ');
+    const num = locAscii(o.order_number), cust = locAscii(o.customer), due = locDue(o);
+
+    labels.forEach(function(item, at){
+      if (at) doc.addPage([4,6], 'portrait');
+      doc.setTextColor(0,0,0); doc.setDrawColor(0,0,0); doc.setLineWidth(0.02);
+      font('bold', 11);
+      doc.text('LOCAL PICKUP', M, 0.42); doc.text('DO NOT SHIP', R, 0.42, { align:'right' });
+      doc.line(M, 0.54, R, 0.54);
+
+      font('bold', 62);
+      let y = 0.66 + fit(num, 62, 30) / 72 * 0.72;
+      doc.text(num, 2, y, { align:'center' });
+      y += 0.36;
+      if (cust){ font('bold', 18); fit(cust, 18, 9); doc.text(cust, 2, y, { align:'center' }); }
+      else { doc.setLineWidth(0.01); doc.line(M + 0.5, y, R - 0.5, y); font('normal', 8); y += 0.13; doc.text('Customer name', 2, y, { align:'center' }); doc.setLineWidth(0.02); }
+      if (labels.length > 1){ font('normal', 12); y += 0.23; doc.text('PC ' + (at + 1) + ' of ' + labels.length, 2, y, { align:'center' }); }
+      y += 0.17;
+      doc.line(M, y, R, y);
+
+      y += 0.34;
+      font('bold', 20);
+      doc.splitTextToSize(locAscii(locItem(Object.assign({}, item, { qty: 1 }))), W).slice(0, 2).forEach(function(t){ doc.text(t, M, y); y += 0.3; });
+
+      const rows = LOC_SPECS.map(function(s){ return [s[1], locSpec(item, s[0])]; })
+        .concat((item.options || []).map(function(x){ return [x.key, x.value]; }), at ? [] : [['Also', extra]], [['Note', o.note]],
+          (o.attrs || []).filter(function(x){ return !/^pc finder$/i.test(x.key); }).map(function(x){ return [x.key, x.value]; }))
+        .map(function(r){ return [locAscii(r[0]).toUpperCase(), locAscii(r[1])]; })
+        .filter(function(r){ return r[1] && r[0].charAt(0) !== '_'; });
+      /* biggest type that fits above the footer */
+      let size = 12, set, high;
+      do {
+        size -= 0.5; font('normal', size);
+        set = rows.map(function(r){ return doc.splitTextToSize(r[1], W - labW); });
+        high = set.reduce(function(a, l){ return a + l.length * size * 0.017 + size * 0.0075; }, 0);
+      } while (y + high > foot && size > 7);
+      rows.forEach(function(r, k){
+        if (y > foot - 0.1) return;
+        font('bold', 9); doc.text(doc.splitTextToSize(r[0], labW - 0.08)[0], M, y);
+        font('normal', size);
+        set[k].forEach(function(t, n){
+          if (y > foot - 0.1) return;
+          const cut = y + size * 0.017 > foot - 0.1 && (n < set[k].length - 1 || k < rows.length - 1);
+          doc.text(cut ? '(more on the Local page)' : t, M + labW, y);
+          y += size * 0.017;
+        });
+        y += size * 0.0075;
+      });
+
+      doc.setLineWidth(0.02); doc.line(M, foot, R, foot);
+      font('bold', 10); doc.text(due ? 'Due ' + rmaWhen(due) : 'Local pickup', M, foot + 0.22);
+      font('normal', 10); doc.text('Ordered ' + rmaWhen(o.ordered_at), R, foot + 0.22, { align:'right' });
+      doc.setLineWidth(0.01); doc.line(M, 5.72, 1.9, 5.72); doc.line(2.1, 5.72, R, 5.72);
+      font('normal', 8); doc.text('Built by', M, 5.85); doc.text('Serial number', 2.1, 5.85);
+    });
+    return doc;
   }
   function locPrint(o){
-    const bg = mgModal(mgModalHead('Pickup sheet ' + esc(o.order_number), '') +
-      '<div class="mg-modal-body"><iframe class="label-pdf" title="Pickup sheet"></iframe></div>' +
-      '<div class="mg-modal-foot"><button class="ghost" id="locClose" type="button">Close</button><button class="primary" id="locGo" type="button" data-primary>Print</button></div>', true);
-    const fr = bg.querySelector('iframe'); fr.srcdoc = locSheet(o);
-    bg.querySelector('#locClose').addEventListener('click', mgCloseModal);
-    bg.querySelector('#locGo').addEventListener('click', function(){
-      fr.contentWindow.focus(); fr.contentWindow.print();
-      if (!o.printed_at) locCall('local_mark_printed', { p_id: o.shopify_id });
+    labelPreview(locLabel(o), 'pickup-' + locAscii(o.order_number).replace(/[^\w-]+/g, '') + '.pdf', 'Pickup label ' + esc(o.order_number));
+    ['lblPrint', 'lblDl'].forEach(function(id){
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', function(){ if (!o.printed_at) locCall('local_mark_printed', { p_id: o.shopify_id }); });
     });
   }
 
