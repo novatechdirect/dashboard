@@ -2160,6 +2160,31 @@ window.ntBootSignIn = function(){
   .bill-pay-row:last-child{ border-bottom:0; }
   .bill-pay-a{ font-family:var(--font-num); font-weight:600; font-variant-numeric:tabular-nums; min-width:96px; }
   .bill-pay-m{ color:var(--muted); flex:1; min-width:0; }
+  /* the computers on an invoice, laid out like the printed one; in the billing window the unit price is a field */
+  .bill-items{ margin-bottom:var(--s4); white-space:normal; }  /* table cells don't wrap; long specs must */
+  .bill-it{
+    display:grid; grid-template-columns:minmax(0,1fr) 48px 112px 120px; gap:2px var(--s3); align-items:baseline;
+    padding:var(--s3) 0; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .bill-it > :not(:first-child){ text-align:right; font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .bill-it b{ font-weight:600; }
+  .bill-it small{ display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+  .bill-it input{ text-align:right; }
+  .bill-it-h{ padding-top:0; font-size:12px; color:var(--muted); }
+  .bill-it-f{ border-bottom:0; font-weight:600; }
+  .bill-it-f > :first-child{ grid-column:span 3; }
+  .bill-items .bill-age{ margin:0 0 var(--s3); }
+  .bill-exp-in .bill-items{ padding:var(--s3) var(--s3) 0; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-sm); }
+  @media (max-width:700px){
+    /* the build on its own line, then quantity x price and the amount */
+    .bill-it{ grid-template-columns:52px minmax(0,1fr) 104px; row-gap:6px; }
+    .bill-it > :first-child{ grid-column:1 / -1; }
+    .bill-it:not(.bill-it-f) > :is(:nth-child(2), :nth-child(3)){ text-align:left; }
+    .bill-exp-in .bill-items{ padding-top:0; }
+    .bill-it:not(.bill-it-f) > :nth-child(2)::after{ content:' \00d7'; }
+    .bill-it-h{ display:none; }
+    .bill-it-f > :first-child{ grid-column:span 2; }
+  }
   /* invoiced vs collected, month by month */
   .bill-bars{ display:flex; align-items:flex-end; gap:var(--s3); height:170px; margin-top:var(--s4); }
   .bill-bar{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; height:100%; }
@@ -3223,6 +3248,11 @@ window.ntBootSignIn = function(){
   /* An open invoice carries payments and documents below it, which a 440px
      box cuts in half. Let the page take the scroll instead. */
   .bill-wrap{ max-height:none; overflow-y:visible; }
+  /* it also keeps to the width on screen when the table is wider, so its amounts are never cut off */
+  @media (min-width:701px){
+    .bill-wrap{ container-type:inline-size; }
+    .bill-exp-in{ position:sticky; left:0; width:100cqw; }
+  }
 
   /* select N */
   .ord-seln{ display:inline-flex; align-items:center; gap:var(--s2); }
@@ -8375,6 +8405,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       db.ss_platform_state = [{ id: 1, last_ok_at: new Date(Date.now() - 6 * 60000).toISOString(),
                                 last_error: null, last_error_at: null, history_to: null }];
     })();
+    db.order_line_prices = db.order_lines.map(function(l){ return { line_id: l.id, config_id: l.config_id, unit_price: l.unit_price }; });
     db.batches.forEach(function(b, i){ b.ship_speed = ['ground', 'ground', '2day', 'ground', '3day', 'ground', 'nextday', 'ground'][i % 8]; });
     db._me = ME; db._cust = CUST;
     return db;
@@ -8554,13 +8585,13 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     const ok = function(data){ return Promise.resolve({ data: data === undefined ? null : data, error: null }); };
 
     switch (name){
-      case 'order_billing': {
-        const o = db.orders.find(function(x){ return String(x.id) === String(args.p_order); });
-        if (!o) return ok([]);
-        const r = invRow(o);
-        return ok([{ invoice_total: r.invoice_total, paid: r.paid, balance: r.balance,
-                     due_date: r.due_date, hold_until_paid: r.held, days_late: r.days_late }]);
-      }
+      case 'order_billing':
+        return ok(db.orders.map(function(o){
+          const r = invRow(o), c = db.customers.find(function(x){ return x.id === o.customer_id; });
+          return { order_id: o.id, invoice_no: o.invoice_no, customer_id: o.customer_id, customer_name: c && c.name,
+                   invoice_date: String(o.created_at).slice(0, 10), due_date: o.due_date, invoice_total: r.invoice_total,
+                   paid: r.paid, hold: r.held, gated: r.held && !(r.balance <= 0.005 && r.balance != null) };
+        }));
       case 'order_payments_for':
       case 'portal_billing_payments':
         return ok(db.order_payments.filter(function(p){ return String(p.order_id) === String(args.p_order); })
@@ -9015,7 +9046,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       var _nb = document.getElementById('navBilling'); if (_nb) _nb.style.display = 'none';
       var _tb2 = document.getElementById('tileBilling'); if (_tb2) _tb2.style.display = 'none';
       var _bb = document.getElementById('tabBilling'); if (_bb) _bb.style.display = 'none';
-      obRows = []; obPays = {}; obDocs = {}; obCustDocs = {}; obLoaded = false;
+      obRows = []; obPrices = []; obPays = {}; obDocs = {}; obCustDocs = {}; obLoaded = false;
       mgIsAdmin = false; mgInited = false;
       var _na = document.getElementById('navAdmin'); if (_na) _na.style.display = 'none';
       var _ta = document.getElementById('tileAdmin'); if (_ta) _ta.style.display = 'none';
@@ -14481,7 +14512,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
      Money is deliberately quarantined. It loads through an RPC that checks
      the caller itself, it renders only behind ordPerm.admin, and none of it
      exists in the customer portal. */
-  let obRows = [], obPays = {}, obDocs = {}, obCustDocs = {}, obRange = localStorage.getItem('obRange') || 'all', obLoaded = false;
+  let obRows = [], obPrices = [], obPays = {}, obDocs = {}, obCustDocs = {}, obRange = localStorage.getItem('obRange') || 'all', obLoaded = false;
 
   function obMoney(n){
     const r = Math.round((+n || 0) * 100) / 100;
@@ -14503,7 +14534,9 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
 
   async function obLoad(){
     if (!ordPerm.admin) return;
-    const r = await SB.rpc('order_billing');
+    const [r, p] = await Promise.all([SB.rpc('order_billing'),
+      sbSoft(sbAll(function(){ return SB.from('order_line_prices').select('*').order('line_id'); }))]);
+    if (!p.error) obPrices = p.data;
     if (r.error){ obLoaded = false; obRows = []; return; }
     obRows = r.data || [];
     obLoaded = true;
@@ -14642,6 +14675,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
                   (obAging(r, bal) ? '<p class="bill-age">' + obAging(r, bal) + '</p>' : '') +
                   (r.gated ? '<p class="bill-age bill-hold"><span class="ord-chip warn">On hold</span><span class="bill-hold-t">Hidden from the customer portal until it is paid in full.</span></p>' : '') +
 
+                  '<h3 class="bill-exp-h">Computers</h3>' + obItemsHtml(obLines(r.order_id), tot) +
+
                   '<h3 class="bill-exp-h">Payments</h3>' +
                   (pays === undefined
                     ? '<div class="skel skel-line w60" style="margin:4px 0;" role="status" aria-label="Loading"></div>'
@@ -14667,7 +14702,8 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
 
                   '<div class="bill-exp-acts">' +
                     '<button class="primary btn-sm" data-obedit="' + esc(r.order_id) + '" type="button">' +
-                      (tot == null ? 'Set the total' : 'Record a payment') + '</button>' +
+                      (tot == null ? 'Set the prices' : 'Record a payment') + '</button>' +
+                    (tot == null ? '' : '<button class="ghost btn-sm" data-obedit="' + esc(r.order_id) + '" data-prices type="button">Edit prices</button>') +
                     '<button class="ghost btn-sm" data-obgo="' + esc(r.order_id) + '" type="button">Open the order</button>' +
                   '</div>' +
                 '</div>' +
@@ -14712,7 +14748,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
          having been loaded into memory */
       const o = ordOrders.find(function(x){ return String(x.id) === String(id); }) ||
                 { id:id, invoice_no:(r && r.invoice_no) || '', invoice_total:(r && r.invoice_total) };
-      obEditModal(o);
+      obEditModal(o, ed.hasAttribute('data-prices'));
       return;
     }
     const go = e.target.closest('[data-obgo]');
@@ -14880,6 +14916,50 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     }).join('') + '</div>';
   }
 
+  /* ---- what each PC costs on one invoice ----
+     Prices move from order to order, so a price belongs to a line of one
+     invoice and never to the build. They have their own admin-only table
+     because customers can read order_lines. A line switched to another build
+     since it was priced counts as not priced. */
+  function obLines(orderId){
+    return ordLines.filter(function(l){ return l.order_id === orderId; }).map(function(l){
+      const c = ordCfgById(l.config_id), s = ordCfgSpecObj(c);
+      const p = obPrices.find(function(x){ return x.line_id === l.id && x.config_id === l.config_id; });
+      return { id: l.id, config_id: l.config_id, qty: +l.qty_ordered || 0, name: c ? c.name : 'Unknown config',
+               spec: [s.gpu, s.ram, s.storage].filter(Boolean).join(' | '), price: p && p.unit_price != null ? +p.unit_price : null };
+    });
+  }
+  /* added up in whole cents; null until every line has a price */
+  function obSum(lines){
+    if (!lines.length || lines.some(function(l){ return l.price == null; })) return null;
+    return lines.reduce(function(a, l){ return a + Math.round(l.price * 100) * l.qty; }, 0) / 100;
+  }
+  console.assert(obSum([{ qty: 3, price: 1.1 }, { qty: 2, price: 0.35 }]) === 4 && obSum([{ qty: 1, price: null }]) === null, 'obSum');
+  function obCash(v){ return v == null ? '<span class="bill-none">\u2014</span>' : obMoney(v); }
+  function obItemsHtml(lines, tot, edit){
+    if (!lines.length) return edit ? '' : '<p class="muted-sm" style="margin:0 0 var(--s4);">No line items on this order.</p>';
+    const sum = obSum(lines), off = sum == null || tot == null ? 0 : tot - sum;
+    const pcs = lines.reduce(function(a, l){ return a + l.qty; }, 0);
+    return '<div class="bill-items"><div role="table" aria-label="Computers on this invoice">' +
+      '<div class="bill-it bill-it-h" role="row"><span role="columnheader">Description</span><span role="columnheader">Qty</span>' +
+        '<span role="columnheader">Unit price</span><span role="columnheader">Amount</span></div>' +
+      lines.map(function(l){
+        return '<div class="bill-it" role="row"><span role="cell"><b>' + esc(l.name) + '</b>' + (l.spec ? '<small>' + esc(l.spec) + '</small>' : '') + '</span>' +
+          '<span role="cell">' + ordNum(l.qty) + '</span>' +
+          '<span role="cell">' + (edit
+            ? '<input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" data-obprice="' + esc(l.id) + '" aria-label="Unit price of ' + esc(l.name) + '" value="' + (l.price == null ? '' : l.price.toFixed(2)) + '">'
+            : obCash(l.price)) + '</span>' +
+          '<span role="cell">' + obCash(obSum([l])) + '</span></div>';
+      }).join('') +
+      (edit ? '' : '<div class="bill-it bill-it-f" role="row"><span role="cell">Order total: ' +
+        ordNum(pcs) + (pcs === 1 ? ' PC' : ' PCs') + '</span><span role="cell">' + obCash(sum) + '</span></div>') +
+      '</div>' +
+      /* shipping, a discount, or a quantity changed after the total was set */
+      (!edit && Math.abs(off) > 0.005 ? '<p class="bill-age">The invoice total on file is <b>' + obMoney(tot) + '</b>, ' +
+        obMoney(Math.abs(off)) + (off > 0 ? ' more' : ' less') + ' than these prices add up to.</p>' : '') +
+    '</div>';
+  }
+
   /* ---- billing on one invoice ---- */
   function obFor(orderId){ return obRows.find(function(r){ return String(r.order_id) === String(orderId); }); }
   /* held AND still short. Once payments cover the total the hold is spent, so a
@@ -14945,7 +15025,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       : pd > 0.005 ? '<span class="ord-chip info">Part paid</span>'
       : '<span class="ord-chip warn">Unpaid</span>';
     const pays = obPays[o.id] || [];
-    return '<details class="card ord-pdf">' +
+    return '<details class="card ord-pdf" id="ordBillCard">' +
       '<summary>' +
         '<span>Billing</span>' +
         /* no figures in the summary: this section is on screen while you demo
@@ -14958,6 +15038,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         '<svg viewBox="0 0 24 24" class="ord-pdf-chev"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg>' +
       '</summary>' +
       '<div class="ord-pdf-in">' +
+        obItemsHtml(obLines(o.id), tot) +
         '<div class="bill-det">' +
           '<div><div class="bill-det-v">' + (tot == null ? '\u2014' : obMoney(tot)) + '</div><div class="bill-det-l">Invoice total</div></div>' +
           '<div><div class="bill-det-v" style="color:var(--ok-fg, var(--ok));">' + (pd ? obMoney(pd) : '\u2014') + '</div><div class="bill-det-l">Paid to date</div></div>' +
@@ -15090,19 +15171,24 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
     return ok;
   }
 
-  function obEditModal(o){
+  async function obEditModal(o, prices){
+    /* the total is worked out from the quantities and prices, so read both fresh: this page can sit open for hours */
+    const [ln] = await Promise.all([sbSoft(SB.from('order_lines').select('*').eq('order_id', o.id).order('position')), sbSoft(obLoad())]);
+    if (!ln.error) ordLines = ordLines.filter(function(l){ return l.order_id !== o.id; }).concat(ln.data || []);
+    const lines = obLines(o.id);
     const r = obFor(o.id);
     const tot = (r && r.invoice_total != null) ? +r.invoice_total : (o.invoice_total != null ? +o.invoice_total : null);
     const pays = obPays[o.id] || [];
     const paid = pays.reduce(function(a, p){ return a + (+p.amount || 0); }, 0);
     const bal = tot == null ? null : tot - paid;
     const bg = mgModal(
-      mgModalHead((tot == null ? 'Set the total' : 'Record a payment') + ' \u00b7 ' + esc(o.invoice_no || 'invoice'),
-        'The total on the invoice, and every payment against it') +
+      mgModalHead((prices || tot == null ? 'Set the prices' : 'Record a payment') + ' \u00b7 ' + esc(o.invoice_no || 'invoice'),
+        'What each PC costs on this invoice, the total, and every payment against it') +
       '<div class="mg-modal-body">' +
+        obItemsHtml(lines, null, true) +
         '<div class="field"><label for="obTotal">Invoice total</label>' +
-          '<input id="obTotal" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal"' + (tot == null ? ' autofocus' : '') + ' value="' + (tot == null ? '' : tot) + '">' +
-          '<div class="muted-sm" style="margin-top:6px;">Leave it empty if the invoice has not been priced yet.</div></div>' +
+          '<input id="obTotal" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal" value="' + (tot == null ? '' : tot) + '">' +
+          '<div class="muted-sm" style="margin-top:6px;">Adds itself up once every PC has a price. Type over it for shipping or a discount.</div></div>' +
 
         '<h3 class="card-title" style="margin:var(--s5) 0 var(--s2);">Payments</h3>' +
         (pays.length
@@ -15116,7 +15202,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
 
         '<div class="spec-grid" style="margin-top:var(--s4);">' +
           '<div class="field"><label for="obPayAmt">Add a payment</label>' +
-            '<input id="obPayAmt" type="number" min="0" step="0.01" inputmode="decimal"' + (tot != null ? ' autofocus' : '') + ' placeholder="' + (bal && bal > 0 ? bal.toFixed(2) : '0.00') + '"></div>' +
+            '<input id="obPayAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="' + (bal && bal > 0 ? bal.toFixed(2) : '0.00') + '"></div>' +
           '<div class="field"><label for="obPayOn">Received</label><input id="obPayOn" type="date" value="' + fmtYMD(new Date()) + '"></div>' +
           '<div class="field"><label for="obPayMethod">Method <span class="mobo-hint">optional</span></label>' +
             '<input id="obPayMethod" type="text" placeholder="Wire, ACH, Check #1042"></div>' +
@@ -15130,14 +15216,26 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         '<div class="err" id="obErr"></div>' +
       '</div>' +
       '<div class="mg-modal-foot"><button class="ghost" id="obCancel" type="button">Cancel</button>' +
-      '<button class="primary" id="obSave" type="button" data-primary>Save</button></div>');
+      '<button class="primary" id="obSave" type="button" data-primary>Save</button></div>', true);
 
-    const amt = bg.querySelector('#obPayAmt');
+    const amt = bg.querySelector('#obPayAmt'), totEl = bg.querySelector('#obTotal');
     /* start in the field this dialog is for (mgModal focuses the first input) */
-    const af = bg.querySelector('[autofocus]');
-    if (af) setTimeout(function(){ af.focus(); }, 40);
+    const af = bg.querySelector(prices || tot == null ? '[data-obprice], #obTotal' : '#obPayAmt');
+    setTimeout(function(){ af.focus(); }, 40);
     const full = bg.querySelector('#obPayFull');
-    if (full) full.addEventListener('click', function(){ amt.value = bal.toFixed(2); amt.focus(); });
+    if (full) full.addEventListener('click', function(){ amt.value = amt.placeholder; amt.focus(); });
+    /* a price moves its own amount, the total, and what is left to pay */
+    bg.addEventListener('input', function(e){
+      const l = lines.find(function(x){ return x.id === e.target.getAttribute('data-obprice'); });
+      if (l){
+        l.price = e.target.value === '' ? null : +e.target.value; l.moved = true;
+        e.target.closest('.bill-it').lastElementChild.innerHTML = obCash(obSum([l]));
+        const sum = obSum(lines);
+        if (sum != null) totEl.value = sum.toFixed(2);
+      }
+      amt.placeholder = Math.max(0, totEl.value - paid).toFixed(2);
+      if (full) full.textContent = 'Fill the remaining ' + obMoney(amt.placeholder);
+    });
 
     bg.querySelector('#obCancel').addEventListener('click', mgCloseModal);
 
@@ -15155,18 +15253,26 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
 
     bg.querySelector('#obSave').addEventListener('click', async function(){
       const err = bg.querySelector('#obErr'); err.textContent = '';
-      const tv = bg.querySelector('#obTotal').value.trim();
-      const av = amt.value.trim();
+      const tv = totEl.value.trim();
+      const av = amt.value.trim(), moved = lines.filter(function(l){ return l.moved; });
+      const bad = bg.querySelector('[data-obprice]:invalid');
+      if (bad){ err.textContent = 'A price needs to be a plain number, like 1099.99.'; bad.focus(); return; }
       if (tv !== '' && !(parseFloat(tv) >= 0)){ err.textContent = 'The total needs to be a number.'; return; }
       if (av !== '' && !(parseFloat(av) > 0)){ err.textContent = 'A payment has to be more than zero.'; return; }
       this.disabled = true; this.textContent = 'Saving\u2026';
       try {
         const newTotal = tv === '' ? null : Math.round(parseFloat(tv) * 100) / 100;
         /* nothing entered and nothing changed: say so rather than 'Billing updated' */
-        if (av === '' && newTotal === (tot == null ? null : tot)){
-          err.textContent = 'Enter the amount received, or change the total.';
+        if (av === '' && !moved.length && newTotal === (tot == null ? null : tot)){
+          err.textContent = 'Enter the amount received, or change a price or the total.';
           amt.focus(); this.disabled = false; this.textContent = 'Save';
           return;
+        }
+        if (moved.length){
+          const pr = await SB.from('order_line_prices').upsert(moved.map(function(l){
+            return { line_id: l.id, config_id: l.config_id, unit_price: l.price };
+          }), { onConflict: 'line_id' });
+          if (pr.error) throw pr.error;
         }
         if (newTotal !== (tot == null ? null : tot)){
           const up = await SB.from('orders').update({ invoice_total: newTotal }).eq('id', o.id);
@@ -24356,7 +24462,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         pc(), pc().eq('unit_status', 'shipped'), pc().eq('unit_status', 'assigned'), pc().not('batch_id', 'is', null),
         liveN('batch_tracking')
       ];
-      if (ordPerm.admin) q.push(SB.rpc('order_billing'));
+      if (ordPerm.admin) q.push(SB.rpc('order_billing'), SB.from('order_line_prices').select('*').order('line_id'));
       return q;
     },
     detail: function(){ return [SB.from('pc_log').select('id,serial,batch_id,unit_status' + (ordHasPrintedCol() ? ',printed_at' : '')).eq('order_id', ordCurrentId),
@@ -24371,7 +24477,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       return [SB.from('margin_channels').select('*'), SB.from('product_lines').select('*'),
         SB.from('builds').select('*'), SB.from('build_components').select('*')];
     },
-    billing: function(){ return [SB.rpc('order_billing')]; },
+    billing: function(){ return [SB.rpc('order_billing'), SB.from('order_lines').select('*'), SB.from('order_line_prices').select('*').order('line_id')]; },
     rma: function(){
       return [SB.from('rma_tickets').select('*').order('created_at', { ascending:false }).limit(2000),
         SB.from('rma_parts').select('*'), SB.from('rma_shipments').select('*'),
@@ -24397,7 +24503,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (mgDirty() || mgSaving){ if (!mgRemoteWaiting){ mgRemoteWaiting = true; mgRenderBar(); } throw new Error('deferred'); }
       await mgLoad(true);
     },
-    billing: async function(){ await obLoad(); obRender(); },
+    billing: async function(){ await ordLoadAll(true); obRender(); },
     rma: function(){ return rmaLoadAll(); },
     gov: function(){ return govLoadAll(true); }
   };
@@ -24464,6 +24570,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
       if (t.value && t.value !== t.defaultValue){ var k = liveKeyOf(t); if (k) drafts.push([k, t.value]); }
     });
     root.querySelectorAll('[id^="ordBatchBody_"]').forEach(function(b){ if (b.style.display !== 'none') open.push(b.id); });
+    var billOpen = !!root.querySelector('#ordBillCard[open]');
     for (var el = root; el; el = el.parentElement){ if (el.scrollTop) scrollers.push([el, el.scrollTop]); }
     if (a && a !== document.body){
       var fk = liveKeyOf(a);
@@ -24477,6 +24584,7 @@ window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@su
         var card = b.closest('.ord-batch'), btn = card && card.querySelector('[data-bexpand]');
         if (btn) btn.textContent = 'Hide';
       });
+      var bill = billOpen && document.getElementById('ordBillCard'); if (bill) bill.open = true;
       scrollers.forEach(function(s){ s[0].scrollTop = s[1]; });
       window.scrollTo(0, y);
       if (focus){
